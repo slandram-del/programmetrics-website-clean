@@ -276,6 +276,9 @@ Add-Check ($templateFeedbackScript.Contains("emailInput.value.trim()") -and $tem
 Add-Check ($templateFeedbackScript.Contains("form.reset()") -and $templateFeedbackScript.Contains("successMessage.hidden = false")) "Template feedback submission" "resets the form and presents confirmation after success"
 Add-Check ($templateFeedbackScript.Contains("hello@programmetrics.io") -and $templateFeedbackScript.Contains("without attaching files")) "Template feedback submission" "shows a bounded fallback after failure"
 Add-Check (((Read-RepoFile "privacy-policy.html") -match '(?i)Template feedback:</strong> Formspree processes[^<]*experience rating[^<]*email[^<]*consent')) "Template feedback privacy" "privacy policy discloses the feedback processor and fields"
+Add-Check (((Read-RepoFile "privacy-policy.html") -match '(?i)Template feedback:</strong>[^<]*paid Pro capabilities')) "Template feedback privacy" "explicitly discloses paid Pro capabilities"
+Add-Check (((Read-RepoFile "privacy-policy.html") -match '(?i)Template feedback:</strong>[^<]*feedback-use')) "Template feedback privacy" "explicitly discloses feedback-use agreement"
+Add-Check (((Read-RepoFile "privacy-policy.html") -match '(?i)Template feedback:</strong>[^<]*safety agreements?')) "Template feedback privacy" "explicitly discloses safety agreement"
 
 $betaApplication = Read-RepoFile "beta-testers.html"
 $betaScript = Read-RepoFile "beta-testers.js"
