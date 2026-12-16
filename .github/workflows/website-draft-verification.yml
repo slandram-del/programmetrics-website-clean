@@ -1,0 +1,36 @@
+name: Website draft verification
+
+on:
+  push:
+    branches:
+      - agent/essential-insights-public-contract
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  website-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out exact candidate revision
+        uses: actions/checkout@v4
+      - name: Run public surface regression
+        shell: pwsh
+        run: ./tests/public-surface-regression.ps1
+      - name: Run template artifact regression
+        shell: pwsh
+        run: ./tests/template-artifact-regression.ps1
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Verify desktop tablet and mobile rendering
+        run: node tests/website-visual-smoke.mjs
+      - name: Preserve visual verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-visual-verification
+          path: visual-verification/
+          if-no-files-found: ignore
