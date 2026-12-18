@@ -5577,3 +5577,8 @@ textarea:focus-visible,
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Ensure the planned-offer title remains legible on the dark hero card. */
+.pricing-offer-card h2 {
+  color: #ffffff;
+}
