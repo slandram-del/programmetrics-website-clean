@@ -4,7 +4,11 @@ on:
   push:
     branches:
       - agent/essential-insights-public-contract
+      - agent/pricing-accessibility-copy-20261218
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
