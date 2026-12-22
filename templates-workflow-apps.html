@@ -5,7 +5,7 @@
   <title>Templates &amp; Workflow Apps | ProgramMetrics</title>
   <meta name="description" content="ProgramMetrics Starter templates, future paid Pro templates, and a privacy-bounded template feedback form.">
   <link rel="stylesheet" href="styles-20260610.css?v=20260804-visible-content">
-  <script src="template-feedback.js?v=20260810-template-feedback" defer></script>
+  <script src="template-feedback.js?v=20261222-forms" defer></script>
 </head>
 <body>
 <header class="site-header"><a class="brand" href="index.html#top">ProgramMetrics</a><nav aria-label="Primary navigation">
@@ -89,6 +89,7 @@
             <input type="email" name="email" autocomplete="email" maxlength="150" placeholder="Only if you would like a reply" />
           </label>
         </div>
+        <p class="beta-form-error" id="template-feedback-error" role="alert" hidden></p>
         <label class="beta-confirmation">
           <input type="checkbox" name="followUpConsent" />
           <span>If I provide an email address, ProgramMetrics may contact me about this feedback. This does not subscribe me to unrelated marketing.</span>
@@ -102,7 +103,8 @@
           <span>I have not included a dataset, record-level information, names, identifiers, organization-specific confidential details, payment information, credentials, or regulated or sensitive information.</span>
         </label>
         <p class="beta-form-note">Feedback is submitted through Formspree and delivered to ProgramMetrics. Review the <a href="privacy-policy.html">Privacy Policy</a> and Formspree disclosure before submitting. This form does not provide a download, purchase, analysis, or customer account.</p>
-        <p class="beta-form-error" id="template-feedback-error" role="alert" tabindex="-1" hidden></p>
+        <p class="beta-form-error" id="template-feedback-failure" role="alert" tabindex="-1" hidden></p>
+        <p class="beta-form-note" id="template-feedback-edits" role="status" hidden>Your earlier feedback was submitted. Your latest edits are still here and have not been sent.</p>
         <p class="beta-form-success" id="template-feedback-success" role="status" tabindex="-1" hidden>Thank you. Your template feedback has been received. Please do not send a workbook, dataset, or record-level information in a follow-up message.</p>
         <button class="button primary beta-submit-button" type="submit">Send Template Feedback</button>
       </form>

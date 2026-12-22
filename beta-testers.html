@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles-20260610.css?v=20260812-beta-launch-copy-cleanup" />
-    <script src="beta-testers.js?v=20261117-beta-interest" defer></script>
+    <script src="beta-testers.js?v=20261222-forms" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -129,7 +129,8 @@
             </label>
 
             <fieldset>
-              <legend>Which features would you like to learn more about? <span aria-hidden="true">*</span></legend>
+              <legend>Which features would you like to learn more about? Choose at least one. <span aria-hidden="true">*</span></legend>
+              <p class="beta-form-error" id="beta-form-error" role="alert" hidden></p>
               <div class="beta-checkbox-grid">
                 <label><input type="checkbox" name="features" value="Data quality and cleaning guidance" /> Data quality and cleaning guidance</label>
                 <label><input type="checkbox" name="features" value="Automated analysis" /> Automated analysis</label>
@@ -155,7 +156,8 @@
             </label>
 
             <p class="beta-form-note">Formspree delivers this registration to ProgramMetrics.</p>
-            <p class="beta-form-error" id="beta-form-error" role="alert" tabindex="-1" hidden></p>
+            <p class="beta-form-error" id="beta-form-failure" role="alert" tabindex="-1" hidden></p>
+            <p class="beta-form-note" id="beta-form-edits" role="status" hidden>Your earlier registration was submitted. Your latest edits were not sent. Registration does not grant beta access.</p>
             <p class="beta-form-success" id="beta-form-success" role="status" tabindex="-1" hidden>Thank you for registering interest in ProgramMetrics. This does not provide beta access. If a beta is approved and you are invited, we will contact you with next steps. Please do not send or upload any data.</p>
             <button class="button primary beta-submit-button" type="submit">Register Interest</button>
           </form>
