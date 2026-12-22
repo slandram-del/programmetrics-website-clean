@@ -10,44 +10,96 @@
   const emailInput = form?.querySelector('input[name="email"]');
   const followUpConsent = form?.querySelector('input[name="followUpConsent"]');
 
+  const editsMessage = document.querySelector("#template-feedback-edits");
+  const failureMessage = document.querySelector("#template-feedback-failure");
+
   if (!form || !errorMessage || !successMessage || !submitButton || !emailInput || !followUpConsent) return;
+  if (!editsMessage || !failureMessage) return;
+
+  const submitLabel = submitButton.textContent;
+  const failureText = "We could not confirm your feedback submission. Your entries are still here. You can try again. If you need help, contact hello@programmetrics.io without attaching files or including sensitive information.";
+
+  function clearStatus() {
+    successMessage.hidden = true;
+    editsMessage.hidden = true;
+    failureMessage.hidden = true;
+  }
+
+  function clearValidation() {
+    errorMessage.hidden = true;
+    followUpConsent.removeAttribute("aria-describedby");
+  }
+
+  form.addEventListener("input", (event) => {
+    clearStatus();
+    if (event.target === emailInput || event.target === followUpConsent) clearValidation();
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    errorMessage.hidden = true;
-    successMessage.hidden = true;
+    if (submitButton.disabled) return;
 
+    clearStatus();
+    clearValidation();
     if (!form.reportValidity()) return;
 
     if (emailInput.value.trim() && !followUpConsent.checked) {
-      errorMessage.textContent = "Please confirm that ProgramMetrics may contact you about your feedback, or remove the optional email address.";
+      errorMessage.textContent = "Allow a reply below or remove your optional email address.";
       errorMessage.hidden = false;
+      followUpConsent.setAttribute("aria-describedby", errorMessage.id);
       followUpConsent.focus();
       return;
     }
 
+    // Compare the submitted fields with the current draft, including repeated checkboxes.
+    const body = new FormData(form);
+    const matchesSubmission = () =>
+      JSON.stringify([...body]) === JSON.stringify([...new FormData(form)]);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
     submitButton.disabled = true;
-    submitButton.textContent = "Submitting...";
+    submitButton.textContent = "Submitting…";
+    form.setAttribute("aria-busy", "true");
 
     try {
       const response = await fetch(form.action, {
         method: "POST",
-        body: new FormData(form),
+        body,
         headers: { Accept: "application/json" },
+        signal: controller.signal,
       });
 
+      if (response.status === 429) {
+        failureMessage.textContent = "Please wait a few minutes before trying again. Your entries are still here.";
+        failureMessage.hidden = false;
+        if (matchesSubmission()) failureMessage.focus();
+        return;
+      }
       if (!response.ok) throw new Error("Submission failed");
+
+      // A generic HTML page or an explicit rejection cannot confirm receipt.
+      const result = await response.json();
+      if (!result || result.ok === false || result.error || result.errors?.length) {
+        throw new Error("Submission unconfirmed");
+      }
+
+      if (!matchesSubmission()) {
+        editsMessage.hidden = false;
+        return;
+      }
 
       form.reset();
       successMessage.hidden = false;
       successMessage.focus();
     } catch {
-      errorMessage.textContent = "We could not submit your feedback. Please try again. If the problem continues, contact hello@programmetrics.io without attaching files or including sensitive information.";
-      errorMessage.hidden = false;
-      errorMessage.focus();
+      failureMessage.textContent = failureText;
+      failureMessage.hidden = false;
+      if (matchesSubmission()) failureMessage.focus();
     } finally {
+      clearTimeout(timeout);
+      form.removeAttribute("aria-busy");
       submitButton.disabled = false;
-      submitButton.textContent = "Send Template Feedback";
+      submitButton.textContent = submitLabel;
     }
   });
 })();
