@@ -64,7 +64,26 @@ try {
           if(!page.url().includes('templates-workflow-apps.html#offline-catalog'))throw new Error('Preview return link failed: '+id);
         }
       }
+      if(file==='reporting-quick-start.html'){
+        for(const stem of ['monthly-report-planner','data-quality-checklist']){
+          const pending=page.waitForEvent('download');
+          await page.locator('a[href="resources/'+stem+'.html"][download]').click();
+          const download=await pending;
+          const fs=await import('node:fs/promises');
+          const bytes=await fs.readFile(await download.path(),'utf8');
+          if(!bytes.includes('--turquoise:#5eead4'))throw new Error('Unbranded downloaded resource: '+stem);
+          await page.locator('a[href="resources/'+stem+'.html"]:not([download])').click();
+          const metrics=await page.evaluate(()=>({docWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,bg:getComputedStyle(document.body).backgroundImage}));
+          if(metrics.docWidth>metrics.viewportWidth+2||!metrics.bg.includes('rgb(7, 24, 39)'))throw new Error('Resource brand/layout: '+stem);
+          await page.emulateMedia({media:'print'});
+          if(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)!=='rgb(255, 255, 255)')throw new Error('Print background: '+stem);
+          await page.emulateMedia({media:'screen'});
+          await page.goBack();
+        }
+      }
       if(file==='resources/quick-data-tools.html'){
+        const theme=await page.evaluate(()=>getComputedStyle(document.body).backgroundImage);
+        if(!theme.includes('rgb(7, 24, 39)'))throw new Error('Free tool is not branded');
         await page.getByRole('button',{name:'Load fictional example'}).click();
         if(!await page.getByText('Exact duplicate rows (beyond first)',{exact:true}).isVisible()) throw new Error('CSV sample did not calculate');
         await page.locator('#mode').selectOption('rate');
@@ -73,6 +92,9 @@ try {
         const downloadPromise=page.waitForEvent('download');
         await page.getByRole('button',{name:'Download summary text'}).click();
         const download=await downloadPromise;
+        await page.emulateMedia({media:'print'});
+        if(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)!=='rgb(255, 255, 255)')throw new Error('Quick tool print background');
+        await page.emulateMedia({media:'screen'});
         if(download.suggestedFilename()!=='programmetrics-rate-summary.txt') throw new Error('Incorrect download filename');
       }
       await page.close();
