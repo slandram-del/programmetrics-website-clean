@@ -1,0 +1,32 @@
+PROGRAMMETRICS | DATA QUALITY CHECKLIST
+Free quick-start resource for your own internal use.
+
+1. BEFORE YOU OPEN THE FILE
+[ ] Confirm you are authorized to use the data for this task.
+[ ] Keep the original file unchanged; work on a copy.
+[ ] Document the source, date and reporting period.
+[ ] Remove or appropriately protect confidential and identifying information.
+
+2. CHECK STRUCTURE
+[ ] Column names are unique and meaningful.
+[ ] Each row represents the intended unit (person, event, order or other unit).
+[ ] Dates, numbers and categories use consistent formats.
+[ ] Leading zeros in identifiers have not been lost.
+[ ] Missing values, genuine zeros and not-applicable values are distinguishable.
+
+3. CHECK QUALITY
+[ ] Check duplicates using the correct key; do not assume all similar rows are duplicates.
+[ ] Check required fields and invalid or impossible values.
+[ ] Check category spelling and coding consistency.
+[ ] Check reporting-period limits and records outside the requested period.
+[ ] Review extreme values rather than deleting them automatically.
+
+4. BEFORE REPORTING
+[ ] Reconcile totals against the source and the chosen population.
+[ ] Confirm numerators, denominators and units for each rate.
+[ ] Mark unknown or undefined results rather than reporting them as zero.
+[ ] Consider small groups, indirect identifiers and disclosure risk.
+[ ] Record all changes and material limitations; save a separate final copy.
+
+This is a general review aid, not automated checking, analysis or compliance certification.
+Keep any working notes private. Do not send your dataset or completed record to ProgramMetrics.

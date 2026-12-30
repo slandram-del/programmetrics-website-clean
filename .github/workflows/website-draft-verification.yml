@@ -25,6 +25,8 @@ jobs:
       - name: Run template artifact regression
         shell: pwsh
         run: ./tests/template-artifact-regression.ps1
+      - name: Run storefront download regression
+        run: node --test tests/storefront-regression.mjs
       - name: Install isolated browser test dependency
         run: |
           npm install --no-save --no-package-lock playwright

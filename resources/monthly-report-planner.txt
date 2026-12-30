@@ -1,0 +1,39 @@
+PROGRAMMETRICS | MONTHLY REPORT PLANNER
+Free quick-start resource for your own internal planning.
+
+REPORT SETUP
+Report name:
+Reporting period (start and end):
+Audience:
+Due date:
+What decision should this report support?
+
+MEASURE REGISTER (repeat this block for each measure)
+Measure name:
+Definition / unit:
+Population or denominator:
+Reporting period:
+Target (if applicable):
+Actual aggregate result:
+Source reference (internal, non-identifying):
+Comparison period and result:
+Interpretation / limitation:
+Action needed:
+
+BEFORE SHARING
+[ ] Confirm dates, units and population match the reporting period.
+[ ] Reconcile headline totals with supporting summaries.
+[ ] Confirm that zero means measured zero; leave unavailable values marked unknown.
+[ ] Check that duplicate records have not inflated the result.
+[ ] Verify percentages against the correct denominator; undefined rates are not zero.
+[ ] Suppress or combine small groups where necessary to protect privacy.
+[ ] Explain material changes, missing information and limitations.
+[ ] Review the final version and retain it under your own approved policy.
+
+FINAL SUMMARY
+What changed?
+What still needs checking?
+What action should the reader take?
+
+This is a planning aid, not a formula-driven workbook, analysis, or compliance certification.
+Keep your completed copy in your own approved private location. Do not send it to ProgramMetrics.

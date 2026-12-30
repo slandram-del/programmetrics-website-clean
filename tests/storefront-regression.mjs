@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+const root=resolve(import.meta.dirname,'..');
+const read=p=>readFileSync(resolve(root,p),'utf8');
+const pages=['index.html','templates-workflow-apps.html','reporting-quick-start.html'];
+const resources=['resources/monthly-report-planner.txt','resources/data-quality-checklist.txt'];
+test('template-first navigation and old product boundaries',()=>{
+ const h=read('index.html');assert.match(h,/Get free resources/);assert.match(h,/Explore templates/);
+ assert.match(h,/Essential Insights/);assert.match(h,/\$49 per analysis order/);assert.match(h,/unrestricted public checkout is not yet available/);
+ const g=read('templates-workflow-apps.html');assert.match(g,/Starter workbook catalog/);assert.match(g,/Downloads are not yet available/);assert.match(g,/customer access is currently unavailable/);assert.match(g,/will not include an Essential Insights analysis/);
+ for(const path of ['program-evaluation-dashboard-template.html','monthly-reporting-automation-template.html','survey-reporting-template.html','referral-service-tracker-template.html'])assert.ok(g.includes(path));
+});
+test('download destinations are local, actual, distinct text aids',()=>{
+ const h=read('reporting-quick-start.html');for(const p of resources){assert.ok(existsSync(resolve(root,p)));assert.ok(h.includes('href="'+p+'" download='));const body=read(p);assert.ok(body.length>500);assert.match(body,/PROGRAMMETRICS/);assert.match(body,/not (?:a formula-driven workbook|automated checking)/);}
+ assert.equal([...h.matchAll(/\bdownload=/g)].length,2);
+ assert.doesNotMatch(h,/<(?:form|input|script)\b/i);
+ assert.match(h,/not formula-driven workbooks, automated analysis or compliance certification/);
+});
+test('no active checkout, uploads, or workbook links on storefront pages',()=>{
+ for(const p of pages){const h=read(p);assert.doesNotMatch(h,/<input\b[^>]*type="file"/i);assert.doesNotMatch(h,/href="[^"]+\.xlsx(?:[?#][^"]*)?"/i);assert.doesNotMatch(h,/(?:src|href|action)="https?:\/\/(?:checkout\.stripe\.com|buy\.stripe\.com|js\.stripe\.com|paypal\.com)/i);}
+});
+test('template feedback route and required safety agreements retained',()=>{
+ const g=read('templates-workflow-apps.html');assert.ok(g.includes('action="https://formspree.io/f/xlgqqdok" method="post"'));
+ for(const field of ['templateUsed','experienceRating','starterFeedback','feedbackUseAgreement','templateSafetyAgreement'])assert.match(g,new RegExp('name="'+field+'"[^>]*\\brequired\\b'));
+ assert.match(g,/Do not paste spreadsheet data/);assert.match(g,/does not provide a download, purchase, analysis, or customer account/);
+});

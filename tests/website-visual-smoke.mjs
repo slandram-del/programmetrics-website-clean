@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-const pages = ['index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html'];
+const pages = ['index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html'];
 const viewports = [
   {name:'mobile',width:390,height:844},
   {name:'tablet',width:768,height:1024},
@@ -36,3 +36,4 @@ writeFileSync('visual-verification/results.json',JSON.stringify(results,null,2))
 for (const r of results) console.log(JSON.stringify(r));
 console.log('PASS '+results.filter(r=>r.pass).length+'/'+results.length);
 if(results.some(r=>!r.pass)) process.exitCode=1;
+
