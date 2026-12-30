@@ -42,7 +42,7 @@ test('free offline tool is available without exposing paid modes or network acce
 });
 
 test('storefront uses the classic shared site header, footer and brand stylesheet',()=>{
- for(const p of pages){const h=read(p);assert.match(h,/href="styles-20260610\.css\?v=20260804-visible-content"/);assert.match(h,/<header class="site-header">/);assert.match(h,/<a class="brand" href="index\.html#top">ProgramMetrics<\/a>/);assert.match(h,/<nav class="footer-legal"/);assert.match(h,/storefront\.css\?v=20261230-refined/);}
+ for(const p of pages){const h=read(p);assert.match(h,/href="styles-20260610\.css\?v=20260804-visible-content"/);assert.match(h,/<header class="site-header">/);assert.match(h,/<a class="brand" href="index\.html#top">ProgramMetrics<\/a>/);assert.match(h,/<nav class="footer-legal"/);assert.match(h,/storefront\.css\?v=20261230-mobile/);}
  const css=read('storefront.css');assert.match(css,/linear-gradient\(135deg,var\(--navy\),var\(--navy-2\)\)/);
  assert.match(css,/\.sf-hero h1 em\{color:#5eead4\}/);
 });
@@ -53,4 +53,9 @@ test('catalog grouping and classic-themed bundle emphasis preserve all seven pla
  assert.equal([...section.matchAll(/Planned offline download/g)].length,7);
  assert.match(section,/not available for purchase yet/);
  const css=read('storefront.css');assert.match(css,/#offline-catalog \.sf-card:last-child\{grid-column:1\/-1/);
+});
+test('compact navigation keeps every public destination and no-script controls',()=>{
+ const paths=["index.html","templates-workflow-apps.html","reporting-quick-start.html","beta-testers.html","checkout.html","contact.html","monthly-reporting-automation-template.html","one-time-analytics.html","pricing.html","privacy-policy.html","program-evaluation-dashboard-template.html","program-evaluation-demo.html","referral-service-tracker-template.html","refund-liability-policy.html","security-data-use.html","studio-subscriptions.html","studio.html","survey-reporting-template.html","terms-of-service.html"];
+ for(const p of paths){const h=read(p);assert.match(h,/<details class="pm-mobile-menu">/);assert.match(h,/<summary><span>Menu<\/span>/);assert.match(h,/site-navigation\.css\?v=20261230-mobile/);assert.match(h,/<nav class="pm-desktop-nav" aria-label="Primary navigation">/);for(const href of ['index.html#top','templates-workflow-apps.html','reporting-quick-start.html','pricing.html','one-time-analytics.html','studio-subscriptions.html','security-data-use.html','contact.html'])assert.ok(h.includes('href="'+href+'"'),p+' '+href);}
+ assert.match(read('index.html'),/href="templates-workflow-apps.html#offline-catalog">Explore templates/);
 });
