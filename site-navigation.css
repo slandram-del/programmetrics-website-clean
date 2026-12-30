@@ -1,0 +1,25 @@
+/* Responsive navigation shared by the public ProgramMetrics pages.
+   Native details gives keyboard-operable, no-script mobile navigation. */
+.site-header:has(.pm-mobile-menu){padding:12px clamp(16px,4vw,64px);gap:16px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;min-height:64px;isolation:isolate}
+.site-header:has(.pm-mobile-menu) .brand{flex:none;line-height:1.2;font-size:clamp(1.12rem,2vw,1.35rem);white-space:nowrap}
+.site-header .pm-desktop-nav{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.site-header .pm-desktop-nav a{font-size:.86rem;padding:8px 9px;border-radius:7px}
+.site-header .pm-desktop-nav a:hover{background:rgba(94,234,212,.12);color:#5eead4}
+.site-header .pm-mobile-menu{display:none}
+@media(max-width:1180px){
+ .site-header:has(.pm-mobile-menu){min-height:64px;padding:10px 16px;gap:12px}
+ .site-header:has(.pm-mobile-menu) .pm-desktop-nav{display:none}
+ .site-header .pm-mobile-menu{display:block;position:static;margin:0;flex:none}
+ .site-header .pm-mobile-menu summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:8px 12px;color:#dbeafe;background:#1d3146;border:1px solid rgba(219,234,254,.24);border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:800;list-style:none}
+ .site-header .pm-mobile-menu summary::-webkit-details-marker{display:none}
+ .site-header .pm-menu-icon{width:18px;height:12px;display:block;border-top:2px solid #5eead4;border-bottom:2px solid #5eead4;position:relative}
+ .site-header .pm-menu-icon::after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid #5eead4}
+ .site-header .pm-mobile-menu[open] summary{background:#14384a;border-color:#5eead4;color:#fff}
+ .site-header .pm-mobile-menu nav{position:absolute;inset:100% 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:calc(100dvh - 72px);overflow:auto;padding:12px 16px 18px;background:#0f2740;border-bottom:1px solid rgba(94,234,212,.35);box-shadow:0 18px 30px rgba(7,24,39,.28)}
+ .site-header .pm-mobile-menu:not([open]) nav{display:none}
+ .site-header .pm-mobile-menu nav a{display:flex;align-items:center;min-height:48px;padding:10px 12px;border-radius:8px;color:#e2e8f0;background:#1b344b;font-size:.9rem;font-weight:700;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+ .site-header .pm-mobile-menu nav a:hover,.site-header .pm-mobile-menu nav a[aria-current="page"]{color:#5eead4;background:#183d4b;outline:1px solid #5eead4}
+ .site-header .pm-mobile-menu summary:focus-visible,.site-header .pm-mobile-menu nav a:focus-visible{outline:3px solid #5eead4;outline-offset:2px}
+}
+@media(max-width:360px){.site-header .pm-mobile-menu nav{grid-template-columns:1fr}}
+@media print{.site-header:has(.pm-mobile-menu){display:none}}

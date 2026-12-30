@@ -5,6 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const pages = ['index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
 const viewports = [
   {name:'mobile',width:390,height:844},
+  {name:'compact-phone',width:320,height:700},
   {name:'tablet',width:768,height:1024},
   {name:'desktop',width:1440,height:900},
 ];
@@ -27,6 +28,28 @@ try {
       const pass=metrics.headingVisible && metrics.docWidth<=metrics.viewportWidth+2 && metrics.brokenImages.length===0;
       results.push({file,viewport:viewport.name,pass,...metrics});
       if(viewport.name!=='tablet') await page.screenshot({path:'visual-verification/'+file.replaceAll('/','-').replace('.html','')+'-'+viewport.name+'.png',fullPage:true});
+      if(file!=='resources/quick-data-tools.html'){
+        const mobile=viewport.width<=1180;
+        const menu=page.locator('.pm-mobile-menu'),desktop=page.locator('.pm-desktop-nav');
+        if(mobile){
+          if(!await menu.isVisible()||await desktop.isVisible())throw new Error('Mobile navigation visibility: '+file);
+          const height=await page.locator('.site-header').evaluate(h=>h.getBoundingClientRect().height);
+          if(height>80)throw new Error('Mobile header exceeds 80px: '+file+' '+height);
+          if(await menu.locator('nav').isVisible())throw new Error('Menu must start closed: '+file);
+          await menu.locator('summary').click();
+          if(!await menu.getByRole('link',{name:'Free resources',exact:true}).isVisible())throw new Error('Menu missing free resources: '+file);
+          await menu.locator('summary').click();
+          if(await menu.locator('nav').isVisible())throw new Error('Menu did not close: '+file);
+        }else if(!await desktop.isVisible()||await menu.isVisible())throw new Error('Desktop navigation visibility: '+file);
+        if(file==='index.html'&&viewport.name==='mobile'){
+          const button=page.getByRole('link',{name:'Get free resources',exact:true});
+          const bottom=await button.evaluate(e=>e.getBoundingClientRect().bottom);
+          if(bottom>viewport.height)throw new Error('Primary action is below fold');
+          await menu.locator('summary').click();
+          await menu.getByRole('link',{name:'Templates & Workflow Apps',exact:true}).click();
+          if(!page.url().includes('templates-workflow-apps.html'))throw new Error('Mobile template navigation failed');
+        }
+      }
       if(file==='resources/quick-data-tools.html'){
         await page.getByRole('button',{name:'Load fictional example'}).click();
         if(!await page.getByText('Exact duplicate rows (beyond first)',{exact:true}).isVisible()) throw new Error('CSV sample did not calculate');
