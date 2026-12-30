@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 
 const pages = ['index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
 const viewports = [
@@ -9,13 +10,27 @@ const viewports = [
   {name:'tablet',width:768,height:1024},
   {name:'desktop',width:1440,height:900},
 ];
+// Real same-origin HTTP is required for HTML download attributes; file://
+ // can navigate rather than download in Chromium.
+const root=resolve('.');
+const server=createServer((req,res)=>{
+  try{
+    const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+    if(!path.startsWith(root+'/')){res.writeHead(403).end();return;}
+    const ext=path.split('.').pop();
+    const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',txt:'text/plain; charset=utf-8',svg:'image/svg+xml',png:'image/png'};
+    res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(readFileSync(path));
+  }catch{res.writeHead(404).end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const localOrigin='http://127.0.0.1:'+server.address().port;
 const browser = await chromium.launch({headless:true});
 mkdirSync('visual-verification',{recursive:true});
 const results=[];
 try {
   for (const viewport of viewports) {
     const context = await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
-    await context.route(/^https?:\/\//,route=>route.abort());
+    await context.route(/^https?:\/\//,route=>route.request().url().startsWith(localOrigin+'/')?route.continue():route.abort());
     for (const file of pages) {
       const page = await context.newPage();
       await page.goto('file://'+resolve(file),{waitUntil:'load'});
@@ -65,6 +80,7 @@ try {
         }
       }
       if(file==='reporting-quick-start.html'){
+        await page.goto(localOrigin+'/reporting-quick-start.html');
         for(const stem of ['monthly-report-planner','data-quality-checklist']){
           const pending=page.waitForEvent('download');
           await page.locator('a[href="resources/'+stem+'.html"][download]').click();
@@ -101,7 +117,7 @@ try {
     }
     await context.close();
   }
-} finally { await browser.close(); }
+} finally { await browser.close(); await new Promise(r=>server.close(r)); }
 writeFileSync('visual-verification/results.json',JSON.stringify(results,null,2));
 for (const r of results) console.log(JSON.stringify(r));
 console.log('PASS '+results.filter(r=>r.pass).length+'/'+results.length);
