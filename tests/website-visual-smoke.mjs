@@ -50,6 +50,20 @@ try {
           if(!page.url().includes('templates-workflow-apps.html'))throw new Error('Mobile template navigation failed');
         }
       }
+      if(file==='templates-workflow-apps.html'){
+        const ids=['kpi','monthly','survey','business','grant','project','complete-toolkit'];
+        for(const id of ids){
+          const card=page.locator('a.sf-product-link[href="preview-'+id+'.html"]');
+          await card.click();
+          if(!page.url().endsWith('preview-'+id+'.html'))throw new Error('Preview link failed: '+id);
+          if(!await page.getByRole('heading',{name:'Sample results'}).isVisible())throw new Error('Missing sample results: '+id);
+          const detail=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,scripts:document.scripts.length,table:getComputedStyle(document.querySelector('.table-wrap')).display,mobile:getComputedStyle(document.querySelector('.mobile-results')).display}));
+          if(detail.width>detail.viewport+2||detail.scripts!==0||((viewport.width<=640)!==(detail.mobile!=='none')))throw new Error('Preview layout or isolation: '+id+' '+JSON.stringify(detail));
+          if(viewport.name!=='tablet')await page.screenshot({path:'visual-verification/preview-'+id+'-'+viewport.name+'.png',fullPage:true});
+          await page.getByRole('link',{name:'← All reporting tools',exact:true}).click();
+          if(!page.url().includes('templates-workflow-apps.html#offline-catalog'))throw new Error('Preview return link failed: '+id);
+        }
+      }
       if(file==='resources/quick-data-tools.html'){
         await page.getByRole('button',{name:'Load fictional example'}).click();
         if(!await page.getByText('Exact duplicate rows (beyond first)',{exact:true}).isVisible()) throw new Error('CSV sample did not calculate');
