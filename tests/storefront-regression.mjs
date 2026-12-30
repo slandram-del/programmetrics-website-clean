@@ -59,3 +59,13 @@ test('compact navigation keeps every public destination and no-script controls',
  for(const p of paths){const h=read(p);assert.match(h,/<details class="pm-mobile-menu">/);assert.match(h,/<summary><span>Menu<\/span>/);assert.match(h,/site-navigation\.css\?v=20261230-mobile/);assert.match(h,/<nav class="pm-desktop-nav" aria-label="Primary navigation">/);for(const href of ['index.html#top','templates-workflow-apps.html','reporting-quick-start.html','pricing.html','one-time-analytics.html','studio-subscriptions.html','security-data-use.html','contact.html'])assert.ok(h.includes('href="'+href+'"'),p+' '+href);}
  assert.match(read('index.html'),/href="templates-workflow-apps.html#offline-catalog">Explore templates/);
 });
+
+test('all seven offline catalog cards link to safe, distinctive sample previews',()=>{
+ const h=read('templates-workflow-apps.html');
+ const ids=['kpi','monthly','survey','business','grant','project','complete-toolkit'];
+ const cards=[...h.matchAll(/class="sf-card sf-product-link" href="preview-([^"]+)\.html"/g)].map(m=>m[1]);
+ assert.deepEqual(cards,ids);
+ for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/not available for purchase yet/i);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p,/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
+ assert.match(read('preview-business.html'),/8,800/);
+ assert.match(read('preview-business.html'),/3,400/);
+});

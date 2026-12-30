@@ -148,3 +148,6 @@ body.storefront{margin:0;background:var(--sf-paper);color:var(--sf-ink);font-fam
  .sf-card-body{gap:9px}
 }
 @media(max-width:340px){.sf-hero .sf-actions{grid-template-columns:1fr}}
+
+/* Clickable offline product cards */
+#offline-catalog a.sf-product-link{display:block;color:var(--sf-ink);text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}#offline-catalog a.sf-product-link:hover{transform:translateY(-2px);box-shadow:0 14px 28px #07182718}#offline-catalog a.sf-product-link:focus-visible{outline:3px solid #0f766e;outline-offset:4px}.sf-preview-cta{color:#0f766e;font-weight:800;margin-top:4px;display:inline-block}
