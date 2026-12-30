@@ -14,7 +14,7 @@ test('template-first navigation and old product boundaries',()=>{
 });
 test('download destinations are local, actual, distinct text aids',()=>{
  const h=read('reporting-quick-start.html');for(const p of resources){assert.ok(existsSync(resolve(root,p)));assert.ok(h.includes('href="'+p+'" download='));const body=read(p);assert.ok(body.length>500);assert.match(body,/PROGRAMMETRICS/);assert.match(body,/not (?:a formula-driven workbook|automated checking)/);}
- assert.equal([...h.matchAll(/\bdownload=/g)].length,3);
+ assert.equal([...h.matchAll(/\bdownload=/g)].length,5);
  assert.doesNotMatch(h,/<(?:form|input|script)\b/i);
  assert.match(h,/not formula-driven workbooks, automated analysis or compliance certification/);
 });
@@ -68,4 +68,12 @@ test('all seven offline catalog cards link to safe, distinctive sample previews'
  for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/not available for purchase yet/i);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p,/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
  assert.match(read('preview-business.html'),/8,800/);
  assert.match(read('preview-business.html'),/3,400/);
+});
+
+test('every free HTML download uses the classic brand with white print output',()=>{
+ const page=read('reporting-quick-start.html');
+ for(const stem of ['monthly-report-planner','data-quality-checklist','quick-data-tools']){
+   const file='resources/'+stem+'.html',h=read(file);assert.match(h,/--navy:#071827/);assert.match(h,/--turquoise:#5eead4/);assert.match(h,/@media print/);assert.match(h,/body\{background:#fff!important/);assert.match(h,/default-src 'none'/);assert.ok(page.includes('href="'+file+'" download='));
+   if(stem!=='quick-data-tools'){assert.doesNotMatch(h,/<script\b|<form\b/);for(const line of read('resources/'+stem+'.txt').split(/\r?\n/).filter(x=>x.startsWith('[ ] ')))assert.ok(h.includes(line.slice(4)),line);}
+ }
 });

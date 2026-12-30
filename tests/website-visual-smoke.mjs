@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 
 const pages = ['index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
 const viewports = [
@@ -9,13 +10,27 @@ const viewports = [
   {name:'tablet',width:768,height:1024},
   {name:'desktop',width:1440,height:900},
 ];
+// Real same-origin HTTP is required for HTML download attributes; file://
+ // can navigate rather than download in Chromium.
+const root=resolve('.');
+const server=createServer((req,res)=>{
+  try{
+    const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+    if(!path.startsWith(root+'/')){res.writeHead(403).end();return;}
+    const ext=path.split('.').pop();
+    const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',txt:'text/plain; charset=utf-8',svg:'image/svg+xml',png:'image/png'};
+    res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(readFileSync(path));
+  }catch{res.writeHead(404).end();}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const localOrigin='http://127.0.0.1:'+server.address().port;
 const browser = await chromium.launch({headless:true});
 mkdirSync('visual-verification',{recursive:true});
 const results=[];
 try {
   for (const viewport of viewports) {
     const context = await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
-    await context.route(/^https?:\/\//,route=>route.abort());
+    await context.route(/^https?:\/\//,route=>route.request().url().startsWith(localOrigin+'/')?route.continue():route.abort());
     for (const file of pages) {
       const page = await context.newPage();
       await page.goto('file://'+resolve(file),{waitUntil:'load'});
@@ -64,22 +79,45 @@ try {
           if(!page.url().includes('templates-workflow-apps.html#offline-catalog'))throw new Error('Preview return link failed: '+id);
         }
       }
+      if(file==='reporting-quick-start.html'){
+        await page.goto(localOrigin+'/reporting-quick-start.html');
+        for(const stem of ['monthly-report-planner','data-quality-checklist']){
+          const pending=page.waitForEvent('download');
+          await page.locator('a[href="resources/'+stem+'.html"][download]').click();
+          const download=await pending;
+          const fs=await import('node:fs/promises');
+          const bytes=await fs.readFile(await download.path(),'utf8');
+          if(!bytes.includes('--turquoise:#5eead4'))throw new Error('Unbranded downloaded resource: '+stem);
+          await page.locator('a[href="resources/'+stem+'.html"]:not([download])').click();
+          const metrics=await page.evaluate(()=>({docWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,bg:getComputedStyle(document.body).backgroundImage}));
+          if(metrics.docWidth>metrics.viewportWidth+2||!metrics.bg.includes('rgb(7, 24, 39)'))throw new Error('Resource brand/layout: '+stem);
+          await page.emulateMedia({media:'print'});
+          if(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)!=='rgb(255, 255, 255)')throw new Error('Print background: '+stem);
+          await page.emulateMedia({media:'screen'});
+          await page.goBack();
+        }
+      }
       if(file==='resources/quick-data-tools.html'){
+        const theme=await page.evaluate(()=>getComputedStyle(document.body).backgroundImage);
+        if(!theme.includes('rgb(7, 24, 39)'))throw new Error('Free tool is not branded');
         await page.getByRole('button',{name:'Load fictional example'}).click();
         if(!await page.getByText('Exact duplicate rows (beyond first)',{exact:true}).isVisible()) throw new Error('CSV sample did not calculate');
         await page.locator('#mode').selectOption('rate');
         await page.getByRole('button',{name:'Load fictional example'}).click();
-        if(!await page.getByText('90%',{exact:true}).isVisible()) throw new Error('Rate sample did not calculate');
+        if(!await page.locator('#result .mobile-results:visible, #result .table-wrap:visible').getByText('90%',{exact:true}).isVisible()) throw new Error('Rate sample did not calculate');
         const downloadPromise=page.waitForEvent('download');
         await page.getByRole('button',{name:'Download summary text'}).click();
         const download=await downloadPromise;
+        await page.emulateMedia({media:'print'});
+        if(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)!=='rgb(255, 255, 255)')throw new Error('Quick tool print background');
+        await page.emulateMedia({media:'screen'});
         if(download.suggestedFilename()!=='programmetrics-rate-summary.txt') throw new Error('Incorrect download filename');
       }
       await page.close();
     }
     await context.close();
   }
-} finally { await browser.close(); }
+} finally { await browser.close(); await new Promise(r=>server.close(r)); }
 writeFileSync('visual-verification/results.json',JSON.stringify(results,null,2));
 for (const r of results) console.log(JSON.stringify(r));
 console.log('PASS '+results.filter(r=>r.pass).length+'/'+results.length);
