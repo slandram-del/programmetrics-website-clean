@@ -40,3 +40,9 @@ test('free offline tool is available without exposing paid modes or network acce
  const result=summarize('rate',[['A','18','20'],['B','0','0'],['C','5','3'],['D','','2']]);
  assert.equal(result.invalid,2);assert.equal(result.details[0][3],'90%');assert.equal(result.details[1][3],'Not available');
 });
+
+test('storefront uses the classic shared site header, footer and brand stylesheet',()=>{
+ for(const p of pages){const h=read(p);assert.match(h,/href="styles-20260610\.css\?v=20260804-visible-content"/);assert.match(h,/<header class="site-header">/);assert.match(h,/<a class="brand" href="index\.html#top">ProgramMetrics<\/a>/);assert.match(h,/<nav class="footer-legal"/);assert.match(h,/storefront\.css\?v=20261230-classic/);}
+ const css=read('storefront.css');assert.match(css,/linear-gradient\(135deg,var\(--navy\),var\(--navy-2\)\)/);
+ assert.match(css,/\.sf-hero h1 em\{color:#5eead4\}/);
+});
