@@ -14,7 +14,7 @@ test('template-first navigation and old product boundaries',()=>{
 });
 test('download destinations are local, actual, distinct text aids',()=>{
  const h=read('reporting-quick-start.html');for(const p of resources){assert.ok(existsSync(resolve(root,p)));assert.ok(h.includes('href="'+p+'" download='));const body=read(p);assert.ok(body.length>500);assert.match(body,/PROGRAMMETRICS/);assert.match(body,/not (?:a formula-driven workbook|automated checking)/);}
- assert.equal([...h.matchAll(/\bdownload=/g)].length,2);
+ assert.equal([...h.matchAll(/\bdownload=/g)].length,3);
  assert.doesNotMatch(h,/<(?:form|input|script)\b/i);
  assert.match(h,/not formula-driven workbooks, automated analysis or compliance certification/);
 });
@@ -25,4 +25,18 @@ test('template feedback route and required safety agreements retained',()=>{
  const g=read('templates-workflow-apps.html');assert.ok(g.includes('action="https://formspree.io/f/xlgqqdok" method="post"'));
  for(const field of ['templateUsed','experienceRating','starterFeedback','feedbackUseAgreement','templateSafetyAgreement'])assert.match(g,new RegExp('name="'+field+'"[^>]*\\brequired\\b'));
  assert.match(g,/Do not paste spreadsheet data/);assert.match(g,/does not provide a download, purchase, analysis, or customer account/);
+});
+test('free offline tool is available without exposing paid modes or network access',()=>{
+ const h=read('reporting-quick-start.html'),tool=read('resources/quick-data-tools.html');
+ assert.match(h,/href="resources\/quick-data-tools.html" download="quick-data-tools.html"/);
+ assert.match(tool,/connect-src 'none'/);assert.match(tool,/form-action 'none'/);
+ assert.deepEqual([...tool.matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]),['csv','rate']);
+ assert.doesNotMatch(tool,/const schemas=\{kpi|Revenue less costs|Grant outcome tracker|Project and deadline tracker/);
+ assert.doesNotMatch(tool,/\b(?:fetch\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/);
+ const scripts=[...tool.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+ const engine=scripts[0][1].split('const el=id=>')[0];
+ const {parseCSV,summarize}=new Function(engine+';return {parseCSV,summarize}')();
+ assert.equal(parseCSV('a,b\n1,2\n1,2\n3').duplicateRows,1);
+ const result=summarize('rate',[['A','18','20'],['B','0','0'],['C','5','3'],['D','','2']]);
+ assert.equal(result.invalid,2);assert.equal(result.details[0][3],'90%');assert.equal(result.details[1][3],'Not available');
 });

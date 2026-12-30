@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-const pages = ['index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html'];
+const pages = ['index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
 const viewports = [
   {name:'mobile',width:390,height:844},
   {name:'tablet',width:768,height:1024},
@@ -26,7 +26,18 @@ try {
       });
       const pass=metrics.headingVisible && metrics.docWidth<=metrics.viewportWidth+2 && metrics.brokenImages.length===0;
       results.push({file,viewport:viewport.name,pass,...metrics});
-      if(viewport.name!=='tablet') await page.screenshot({path:'visual-verification/'+file.replace('.html','')+'-'+viewport.name+'.png',fullPage:true});
+      if(viewport.name!=='tablet') await page.screenshot({path:'visual-verification/'+file.replaceAll('/','-').replace('.html','')+'-'+viewport.name+'.png',fullPage:true});
+      if(file==='resources/quick-data-tools.html'){
+        await page.getByRole('button',{name:'Load fictional example'}).click();
+        if(!await page.getByText('Exact duplicate rows (beyond first)',{exact:true}).isVisible()) throw new Error('CSV sample did not calculate');
+        await page.locator('#mode').selectOption('rate');
+        await page.getByRole('button',{name:'Load fictional example'}).click();
+        if(!await page.getByText('90%',{exact:true}).isVisible()) throw new Error('Rate sample did not calculate');
+        const downloadPromise=page.waitForEvent('download');
+        await page.getByRole('button',{name:'Download summary text'}).click();
+        const download=await downloadPromise;
+        if(download.suggestedFilename()!=='programmetrics-rate-summary.txt') throw new Error('Incorrect download filename');
+      }
       await page.close();
     }
     await context.close();
