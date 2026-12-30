@@ -104,7 +104,7 @@ try {
         if(!await page.getByText('Exact duplicate rows (beyond first)',{exact:true}).isVisible()) throw new Error('CSV sample did not calculate');
         await page.locator('#mode').selectOption('rate');
         await page.getByRole('button',{name:'Load fictional example'}).click();
-        if(!await page.getByText('90%',{exact:true}).isVisible()) throw new Error('Rate sample did not calculate');
+        if(!await page.locator('#result .mobile-results:visible, #result .table-wrap:visible').getByText('90%',{exact:true}).isVisible()) throw new Error('Rate sample did not calculate');
         const downloadPromise=page.waitForEvent('download');
         await page.getByRole('button',{name:'Download summary text'}).click();
         const download=await downloadPromise;
