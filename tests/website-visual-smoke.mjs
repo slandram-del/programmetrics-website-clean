@@ -18,7 +18,7 @@ const server=createServer((req,res)=>{
     const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
     if(!path.startsWith(root+'/')){res.writeHead(403).end();return;}
     const ext=path.split('.').pop();
-    const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',txt:'text/plain; charset=utf-8',svg:'image/svg+xml',png:'image/png'};
+    const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',txt:'text/plain; charset=utf-8',svg:'image/svg+xml',png:'image/png',webp:'image/webp'};
     res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(readFileSync(path));
   }catch{res.writeHead(404).end();}
 });
@@ -64,7 +64,7 @@ try {
       results.push({file,viewport:viewport.name,pass,...metrics});
       if(viewport.name!=='tablet') await page.screenshot({path:'visual-verification/'+file.replaceAll('/','-').replace('.html','')+'-'+viewport.name+'.png',fullPage:true});
       if(file!=='resources/quick-data-tools.html'){
-        const mobile=viewport.width<=1180;
+        const mobile=viewport.width<=1320;
         const menu=page.locator('.pm-mobile-menu'),desktop=page.locator('.pm-desktop-nav');
         if(mobile){
           if(!await menu.isVisible()||await desktop.isVisible())throw new Error('Mobile navigation visibility: '+file);

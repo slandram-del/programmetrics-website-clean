@@ -1,3 +1,4 @@
+import { arrow } from "./brand.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,8 +59,7 @@ const base = ({ title, subtitle, status, body }) => `<?xml version="1.0" encodin
   <rect width="1200" height="720" rx="30" fill="${C.light}"/>
   <rect width="1200" height="100" rx="30" fill="url(#header)"/>
   <rect y="72" width="1200" height="28" fill="url(#header)"/>
-  <rect x="42" y="25" width="52" height="52" rx="14" fill="${C.mint}"/>
-  ${text(68, 60, "PM", 23, 900, C.navy, "middle")}
+  ${arrow.replace('<svg ', '<svg x="28" y="30" width="75" height="41" ')}
   ${text(116, 50, title, 27, 800, C.paper)}
   ${text(116, 77, subtitle, 16, 500, "#cfe0f3")}
   ${pill(875, 29, 280, status, "#16344f", "#c9fff5")}

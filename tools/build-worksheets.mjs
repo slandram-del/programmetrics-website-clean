@@ -1,3 +1,4 @@
+import { offlineHeader, offlineStyle } from './brand.mjs';
 // Build two self-contained worksheets from the plain-text alternatives.
 // Nothing on the page submits, uploads or automatically stores an answer.
 import {readFileSync, writeFileSync} from 'node:fs';
@@ -180,8 +181,8 @@ for (const [slug,title,planner] of [['monthly-report-planner','Monthly report pl
   const html=`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<title>${title} | ProgramMetrics</title><style>${css}</style></head>
-<body data-filename="${slug}"><header><div class="wrap">ProgramMetrics <span>· Free resource</span></div></header>
+<title>${title} | ProgramMetrics.io</title><style>${css}${offlineStyle}</style></head>
+<body data-filename="${slug}">${offlineHeader('Free resource')}
 <main class="wrap"><h1>${title}</h1>
 <p class="lead">${planner?'Fill in your report and add a block for each measure.':'Check off each step and note what needs attention.'}</p>
 <p class="note">Use only non-identifying information. Nothing saves automatically. Save a private copy to edit later or print your answers on white paper.</p>

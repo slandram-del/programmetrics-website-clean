@@ -1,3 +1,4 @@
+import { brandHead, brandLink } from './brand.mjs';
 // Build read-only pages from public fictional aggregates. No workbook is required.
 import {readFileSync,writeFileSync} from 'node:fs';
 const root=new URL('../',import.meta.url);
@@ -53,11 +54,12 @@ for(const [id,s] of Object.entries(samples)){
   const html=`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>${s.title} | Sample dashboard | ProgramMetrics</title>
-<link rel="stylesheet" href="dashboard-sample.css?v=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>${s.title} | Sample dashboard | ProgramMetrics.io</title>
+<link rel="stylesheet" href="dashboard-sample.css?v=2">
+${brandHead}
 </head><body>
-<header><nav><a class="brand" href="index.html#top">ProgramMetrics<span>.io</span></a>
+<header><nav>${brandLink}
 <a class="back" href="${from}?v=3">About this workbook</a></nav></header>
 <main>
 <p class="eyebrow">Sample dashboard · Fictional data</p>

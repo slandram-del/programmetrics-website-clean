@@ -1,7 +1,8 @@
+import { brandHead, brandLink, offlineHeader } from '../tools/brand.mjs';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 const root=resolve(import.meta.dirname,'..');
 const read=p=>readFileSync(resolve(root,p),'utf8');
@@ -43,7 +44,7 @@ test('free offline tool is available without exposing paid modes or network acce
 });
 
 test('storefront uses the classic shared site header, footer and brand stylesheet',()=>{
- for(const p of pages){const h=read(p);assert.match(h,/href="styles-20260610\.css\?v=20260804-visible-content"/);assert.match(h,/<header class="site-header">/);assert.match(h,/<a class="brand" href="index\.html#top">ProgramMetrics<\/a>/);assert.match(h,/<nav class="footer-legal"/);assert.match(h,/storefront\.css\?v=20261230-mobile/);}
+ for(const p of pages){const h=read(p);assert.match(h,/href="styles-20260610\.css\?v=20260804-visible-content"/);assert.match(h,/<header class="site-header">/);assert.ok(h.includes(brandLink) && h.includes(brandHead),p);assert.match(h,/<nav class="footer-legal"/);assert.match(h,/storefront\.css\?v=20261230-mobile/);}
  const css=read('storefront.css');assert.match(css,/linear-gradient\(135deg,var\(--navy\),var\(--navy-2\)\)/);
  assert.match(css,/\.sf-hero h1 em\{color:#5eead4\}/);
 });
@@ -57,7 +58,7 @@ test('catalog grouping and classic-themed bundle emphasis preserve all seven pla
 });
 test('compact navigation keeps every public destination and no-script controls',()=>{
  const paths=["index.html","templates-workflow-apps.html","reporting-quick-start.html","beta-testers.html","checkout.html","contact.html","monthly-reporting-automation-template.html","one-time-analytics.html","pricing.html","privacy-policy.html","program-evaluation-dashboard-template.html","program-evaluation-demo.html","referral-service-tracker-template.html","refund-liability-policy.html","security-data-use.html","studio-subscriptions.html","studio.html","survey-reporting-template.html","terms-of-service.html"];
- for(const p of paths){const h=read(p);assert.match(h,/<details class="pm-mobile-menu">/);assert.match(h,/<summary><span>Menu<\/span>/);assert.match(h,/site-navigation\.css\?v=20261230-mobile/);assert.match(h,/<nav class="pm-desktop-nav" aria-label="Primary navigation">/);for(const href of ['index.html#top','templates-workflow-apps.html','reporting-quick-start.html','pricing.html','one-time-analytics.html','studio-subscriptions.html','security-data-use.html','contact.html'])assert.ok(h.includes('href="'+href+'"'),p+' '+href);}
+ for(const p of paths){const h=read(p);assert.match(h,/<details class="pm-mobile-menu">/);assert.match(h,/<summary><span>Menu<\/span>/);assert.match(h,/site-navigation\.css\?v=20261231-pm/);assert.match(h,/<nav class="pm-desktop-nav" aria-label="Primary navigation">/);for(const href of ['index.html#top','templates-workflow-apps.html','reporting-quick-start.html','pricing.html','one-time-analytics.html','studio-subscriptions.html','security-data-use.html','contact.html'])assert.ok(h.includes('href="'+href+'"'),p+' '+href);}
  assert.match(read('index.html'),/href="templates-workflow-apps.html#offline-catalog">Explore templates/);
 });
 
@@ -103,4 +104,22 @@ test('both workbook galleries lead to four read-only, fictional samples',()=>{
    assert.match(detail,/Email-verified downloads are not available yet/);
    assert.doesNotMatch(detail,/<(?:form|input|button|script)\b|\.xlsx|\bdownload\s*=/i);
  }
+});
+
+test('the arrow, wordmark and motto follow visitors across the site and offline',()=>{
+  for(const asset of ['brand.css','images/pm-icon.svg','images/pm-arrow.svg','images/programmetrics.webp']){
+    assert.ok(existsSync(resolve(root,asset)),asset);
+  }
+  assert.ok(brandLink.includes('href="index.html#top"') && brandLink.includes('alt="ProgramMetrics.io"') && brandLink.includes('Measure what matters'));
+  for(const file of readdirSync(root).filter(f=>f.endsWith('.html'))){
+    const html=read(file).replaceAll('\r','');
+    if(html.includes('http-equiv="refresh"'))continue;
+    assert.ok(html.includes(brandHead) && html.includes(brandLink),file);
+    if(html.includes('<header class="site-header">'))assert.ok(html.includes('class="pm-home" href="index.html#top"'),file);
+  }
+  for(const name of ['monthly-report-planner','data-quality-checklist','quick-data-tools']){
+    const html=read('resources/'+name+'.html').replaceAll('\r','');
+    assert.ok(html.includes(offlineHeader(name==='quick-data-tools'?'Free offline edition':'Free resource')),name);
+    assert.doesNotMatch(html,/<img\b|<link\b/i);
+  }
 });
