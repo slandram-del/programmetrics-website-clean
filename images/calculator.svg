@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" fill="none">
+  <defs>
+    <linearGradient id="accent" x1="0" x2="0.5" y1="0" y2="1"><stop stop-color="#b0a1ff"/><stop offset="1" stop-color="#7156d5"/></linearGradient>
+    <linearGradient id="sheet" x1="0" y1="0" x2="0.6" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#f3faff"/></linearGradient>
+    <filter id="lift" x="-40%" y="-35%" width="180%" height="190%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#102c52" flood-opacity=".16"/></filter>
+  </defs>
+  <g transform="rotate(-10 38 41)">
+    <rect x="10" y="12" width="48" height="58" rx="8" fill="url(#accent)"/>
+  </g>
+  <g filter="url(#lift)">
+    <rect x="19" y="12" width="47" height="59" rx="7" fill="url(#sheet)" stroke="#b0a1ff" stroke-opacity=".55"/>
+  </g>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="26" y="19" width="33" height="12" rx="3" fill="#304367"/>
+    <path d="M43 25h11" stroke="#e1e8ff" stroke-width="2.6"/>
+    <path d="M30 39h1m11 0h1m11 0h1M30 49h1m11 0h1M30 59h1m11 0h1" stroke="#a59adc" stroke-width="5"/>
+    <circle cx="64" cy="57" r="15" fill="url(#accent)" stroke="#fff" stroke-width="2"/>
+    <path d="m59 63 10-12" stroke="white" stroke-width="2.7"/><g fill="white"><circle cx="59" cy="52" r="2.3"/><circle cx="69" cy="62" r="2.3"/></g>
+  </g>
+</svg>
