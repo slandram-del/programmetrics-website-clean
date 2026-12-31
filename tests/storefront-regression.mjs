@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -9,7 +10,7 @@ const resources=['resources/monthly-report-planner.txt','resources/data-quality-
 test('template-first navigation and old product boundaries',()=>{
  const h=read('index.html');assert.match(h,/Get free resources/);assert.match(h,/Explore templates/);
  assert.match(h,/Essential Insights/);assert.match(h,/\$49 per analysis order/);assert.match(h,/unrestricted public checkout is not yet available/);
- const g=read('templates-workflow-apps.html');assert.match(g,/Starter workbook catalog/);assert.match(g,/Downloads are not yet available/);assert.match(g,/customer access is currently unavailable/);assert.match(g,/will not include an Essential Insights analysis/);
+ const g=read('templates-workflow-apps.html');assert.match(g,/Starter workbook catalog/);assert.match(g,/Downloads are not yet available/);assert.match(g,/preparing free delivery by verified email/);assert.match(g,/will not include an Essential Insights analysis/);
  for(const path of ['program-evaluation-dashboard-template.html','monthly-reporting-automation-template.html','survey-reporting-template.html','referral-service-tracker-template.html'])assert.ok(g.includes(path));
 });
 test('download destinations are local, actual, distinct text aids',()=>{
@@ -74,6 +75,26 @@ test('every free HTML download uses the classic brand with white print output',(
  const page=read('reporting-quick-start.html');
  for(const stem of ['monthly-report-planner','data-quality-checklist','quick-data-tools']){
    const file='resources/'+stem+'.html',h=read(file);assert.match(h,/--navy:#071827/);assert.match(h,/--turquoise:#5eead4/);assert.match(h,/@media print/);assert.match(h,/body\{background:#fff!important/);assert.match(h,/default-src 'none'/);assert.ok(page.includes('href="'+file+'" download='));
-   if(stem!=='quick-data-tools'){assert.doesNotMatch(h,/<script\b|<form\b/);for(const line of read('resources/'+stem+'.txt').split(/\r?\n/).filter(x=>x.startsWith('[ ] ')))assert.ok(h.includes(line.slice(4)),line);}
+   if(stem!=='quick-data-tools'){assert.doesNotMatch(h,/<form\b|<script[^>]+src=|\b(?:sendBeacon|XMLHttpRequest|localStorage|sessionStorage|indexedDB|fetch\()|\beval\(/i);
+     assert.match(h,/connect-src 'none'/);assert.match(h,/form-action 'none'/);
+     const scripts=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+     assert.equal(scripts.length,1);
+     assert.ok(h.includes("script-src 'sha256-"+createHash('sha256').update(scripts[0][1]).digest('base64')+"'"));
+     assert.equal([...h.matchAll(/<input type="checkbox"/g)].length,stem==='monthly-report-planner'?8:19);
+     assert.equal([...h.matchAll(/<textarea /g)].length,stem==='monthly-report-planner'?18:6);
+     assert.ok(h.includes('data-print')&&h.includes('data-save'));
+     for(const line of read('resources/'+stem+'.txt').split(/\r?\n/).filter(x=>x.startsWith('[ ] ')))assert.ok(h.includes(line.slice(4)),line);}
+ }
+});
+
+test('both workbook galleries lead to four read-only, fictional samples',()=>{
+ const names=['program-evaluation-dashboard','monthly-reporting-automation','referral-service-tracker','survey-reporting'];
+ for(const name of names){
+   const path=name+'-template.html', detail=read(path);
+   for(const g of ['index.html','templates-workflow-apps.html'])assert.ok(read(g).includes('<a class="sf-card sf-workbook" href="'+path+'">'));
+   assert.ok(detail.includes('href="#sample"') && detail.includes('id="sample"'));
+   assert.match(detail,/fictional/i);
+   assert.match(detail,/Email-verified downloads are not available yet/);
+   assert.doesNotMatch(detail,/<(?:form|input|button|script)\b|\.xlsx|\bdownload\s*=/i);
  }
 });

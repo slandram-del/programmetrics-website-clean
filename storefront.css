@@ -151,3 +151,8 @@ body.storefront{margin:0;background:var(--sf-paper);color:var(--sf-ink);font-fam
 
 /* Clickable offline product cards */
 #offline-catalog a.sf-product-link{display:block;color:var(--sf-ink);text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}#offline-catalog a.sf-product-link:hover{transform:translateY(-2px);box-shadow:0 14px 28px #07182718}#offline-catalog a.sf-product-link:focus-visible{outline:3px solid #0f766e;outline-offset:4px}.sf-preview-cta{color:#0f766e;font-weight:800;margin-top:4px;display:inline-block}
+
+.sf-workbook{color:var(--sf-ink);text-decoration:none}
+.sf-workbook:hover{border-color:#0d9488;box-shadow:0 14px 28px #07182718}
+.sf-workbook:focus-visible{outline:3px solid #0f766e;outline-offset:4px}
+.sf-workbook:hover .sf-link,.sf-workbook:focus-visible .sf-link{text-decoration:underline}

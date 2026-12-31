@@ -192,7 +192,7 @@ foreach ($redirectEntry in $legalRedirects.GetEnumerator()) {
 $templates = Read-RepoFile "templates-workflow-apps.html"
 Add-Check ($templates.Contains("will not include an Essential Insights analysis")) "Template boundary" "templates remain separate from analytics entitlements"
 Add-Check ($templates.Contains("Named compatibility")) "Template boundary" "compatibility is offer-specific"
-Add-Check ($templates.Contains("Downloads are not yet available") -and $templates.Contains("currently unavailable")) "Template availability" "downloads and customer access are unavailable"
+Add-Check ($templates.Contains("Downloads are not yet available") -and $templates.Contains("preparing free delivery by verified email")) "Template availability" "downloads and customer access are unavailable"
 Add-Check (-not [regex]::IsMatch($templates, '(?i)\b(?:the purchased item|before purchase)\b')) "Template availability" "no current-purchase wording"
 
 $security = Read-RepoFile "security-data-use.html"

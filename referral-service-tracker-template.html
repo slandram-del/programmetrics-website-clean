@@ -3,18 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Referral & Service Connection Tracker | ProgramMetrics.io</title>
+    <title>Referral &amp; Service Connection Tracker | ProgramMetrics.io</title>
     <meta
       name="description"
-      content="A planned free Starter referral and service connection workbook for de-identified operational tracking and follow-up. Downloads are not yet available."
+      content="See which referrals led to services and where your team needs to follow up. Preview an Excel Starter dashboard with fictional data."
     />
     <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="pragma" content="no-cache" />
     <meta http-equiv="expires" content="0" />
     <link rel="stylesheet" href="styles-20260610.css?v=20260804-visible-content" />
   <link rel="stylesheet" href="site-navigation.css?v=20261230-mobile">
+  <link rel="stylesheet" href="workbook-preview.css?v=20261230">
 </head>
-  <body>
+  <body class="wb-page">
     <header class="site-header">
   <a class="brand" href="index.html#top">ProgramMetrics.io</a>
   <nav class="pm-desktop-nav" aria-label="Primary navigation">
@@ -47,25 +48,43 @@
         <div class="product-hero-grid">
           <div>
             <p class="badge">Referral Tracker Template</p>
-            <h1>Track referrals, service connections, gaps, and follow-up outcomes.</h1>
-            <p class="hero-subtitle">
-              Built for clinics, social service agencies, care coordination teams, and community programs that need cleaner operational reporting.
-            </p>
+            <h1>Which referrals still need follow-up?</h1>
+            <p class="hero-subtitle">See which referrals led to services and where your team needs to follow up.</p>
             <div class="hero-actions">
-              <button class="button primary" type="button" disabled aria-disabled="true">Downloads not yet available</button>
-              <a class="button secondary" href="templates-workflow-apps.html">Review License &amp; Scope</a>
+              <a class="button primary" href="#sample">View sample dashboard</a>
+              <a class="button secondary" href="reporting-quick-start.html">Explore free resources</a>
             </div>
+            <p class="wb-note">Preview only. Email-verified downloads are not available yet.</p>
           </div>
-          <figure class="hero-dashboard">
-            <img src="images/referral-tracker-dashboard-preview.svg?v=20260812" alt="Concept preview of a Referral and Service Tracking dashboard using fictional data, with connections, elapsed days, follow-up status, and service gaps" />
-          </figure>
+          <section class="wb-dashboard" id="sample" tabindex="-1" aria-labelledby="sample-title">
+            <p class="wb-tag">Sample dashboard · Fictional data</p>
+            <h2 id="sample-title">Referral and service connections</h2>
+            <dl class="wb-metrics">
+              <div><dt>Referrals</dt><dd>30</dd></div>
+              <div><dt>Connection rate</dt><dd>83.3%</dd></div>
+              <div><dt>Average days to connect</dt><dd>3</dd></div>
+              <div><dt>Overdue follow-ups</dt><dd>6</dd></div>
+            </dl>
+            <h3>Referrals by status</h3>
+            <dl class="wb-bars">
+              <div><dt>Received</dt><dd><span aria-hidden="true" style="--amount:3.333%"></span>1</dd></div>
+              <div><dt>In progress</dt><dd><span aria-hidden="true" style="--amount:3.333%"></span>1</dd></div>
+              <div><dt>Connected</dt><dd><span aria-hidden="true" style="--amount:83.333%"></span>25</dd></div>
+              <div><dt>Closed</dt><dd><span aria-hidden="true" style="--amount:6.667%"></span>2</dd></div>
+              <div><dt>Unable to connect</dt><dd><span aria-hidden="true" style="--amount:3.333%"></span>1</dd></div>
+            </dl>
+            <details>
+              <summary>How is the connection rate calculated?</summary>
+              <p>Of the 30 referrals, 25 reached a service. Dividing 25 by 30 gives 83.3%. Follow-up deadlines are tracked separately, so a connected referral can still need attention.</p>
+            </details>
+          </section>
         </div>
       </section>
 
       <section class="section product-detail">
         <div class="product-columns">
           <article>
-            <h2>What It Helps Answer</h2>
+            <h2>What it helps answer</h2>
             <ul class="checklist">
               <li>Which referral sources, service types, or sites are most active?</li>
               <li>How often do referrals turn into completed service connections?</li>
@@ -74,16 +93,16 @@
             </ul>
           </article>
           <article class="about-box">
-            <h3>Release status</h3>
-            <p class="product-price">Free Starter release pending</p>
-            <p>The verified Starter workbook includes Start Here, Data Entry, Dashboard, and Codebook sheets; connection and follow-up formulas; synthetic sample records; validations; and privacy guidance. Download delivery is not active. A future paid Pro edition will add materially deeper capabilities; its price, license, fulfillment, updates, and support are not yet approved.</p>
+            <h2>What to check next</h2>
+            <p>Check the six overdue follow-ups against your reporting date. Assign each one to a team member before the next review.</p>
+            <a href="templates-workflow-apps.html#catalog">Explore all workbook previews →</a>
           </article>
         </div>
       </section>
     </main>
 
     <footer>
-      <p>Copyright 2026 ProgramMetrics.io | Downloadable Analytics Templates</p>
+      <p>Copyright 2026 ProgramMetrics.io | Excel Starter workbook previews</p>
     </footer>
   </body>
 </html>

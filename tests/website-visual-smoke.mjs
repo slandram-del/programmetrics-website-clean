@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
-const pages = ['index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
+const pages = ['program-evaluation-dashboard-template.html','monthly-reporting-automation-template.html','survey-reporting-template.html','referral-service-tracker-template.html','index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
 const viewports = [
   {name:'mobile',width:390,height:844},
   {name:'compact-phone',width:320,height:700},
@@ -24,7 +24,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const localOrigin='http://127.0.0.1:'+server.address().port;
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true,executablePath:process.env.PM_CHROMIUM || undefined});
 mkdirSync('visual-verification',{recursive:true});
 const results=[];
 try {
@@ -65,6 +65,15 @@ try {
           if(!page.url().includes('templates-workflow-apps.html'))throw new Error('Mobile template navigation failed');
         }
       }
+      if(file.endsWith('-template.html')){
+        await page.locator('a[href="#sample"]').first().click();
+        if(!page.url().endsWith('#sample') || !await page.locator('#sample').isVisible())throw new Error('Sample navigation failed: '+file);
+        const info=page.locator('main details summary').first();
+        if(await info.count()){
+          await info.click();
+          if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw new Error('Overflow in detail: '+file);
+        }
+      }
       if(file==='templates-workflow-apps.html'){
         const ids=['kpi','monthly','survey','business','grant','project','complete-toolkit'];
         for(const id of ids){
@@ -87,13 +96,33 @@ try {
           const download=await pending;
           const fs=await import('node:fs/promises');
           const bytes=await fs.readFile(await download.path(),'utf8');
-          if(!bytes.includes('--turquoise:#5eead4'))throw new Error('Unbranded downloaded resource: '+stem);
-          await page.locator('a[href="resources/'+stem+'.html"]:not([download])').click();
+          if(bytes!==readFileSync('resources/'+stem+'.html','utf8')||!bytes.includes('--turquoise:#5eead4'))throw new Error('Unbranded downloaded resource: '+stem);
+          await page.locator('a[href^="resources/'+stem+'.html"]:not([download])').click();
           const metrics=await page.evaluate(()=>({docWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,bg:getComputedStyle(document.body).backgroundImage}));
           if(metrics.docWidth>metrics.viewportWidth+2||!metrics.bg.includes('rgb(7, 24, 39)'))throw new Error('Resource brand/layout: '+stem);
+          await page.locator('textarea').first().fill('January target review');
+          await page.locator('input[type=checkbox]').first().check();
+          if(stem==='monthly-report-planner'){
+            await page.locator('#add').click();
+            await page.locator('.measure').nth(1).locator('textarea').first().fill('Second measure');
+          }
           await page.emulateMedia({media:'print'});
+          if(!await page.getByText('January target review',{exact:true}).isVisible() || !await page.locator('input:checked+.ink').isVisible())throw new Error('Worksheet print values: '+stem);
+          if(stem==='monthly-report-planner'&&!await page.getByText('Second measure',{exact:true}).isVisible())throw new Error('Extra measure missing');
           if(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)!=='rgb(255, 255, 255)')throw new Error('Print background: '+stem);
           await page.emulateMedia({media:'screen'});
+          const copyWait=page.waitForEvent('download');
+          await page.locator('[data-save]').first().click();
+          const copy=await copyWait;
+          if(copy.suggestedFilename()!==stem+'-filled.html')throw new Error('Editable copy filename: '+stem);
+          const fileName=resolve('visual-verification',stem+'-filled.html');
+          await copy.saveAs(fileName);
+          const saved=await context.newPage();
+          try {
+            await saved.goto('file://'+fileName);
+            if(!await saved.locator('html.ready').count() || await saved.locator('textarea').first().inputValue()!=='January target review'|| !await saved.locator('input').first().isChecked())throw new Error('Saved copy state: '+stem);
+            if(stem==='monthly-report-planner'&&await saved.locator('.measure').nth(1).locator('textarea').first().inputValue()!=='Second measure')throw new Error('Missing saved measure');
+          } finally {await saved.close();await fs.unlink(fileName);}
           await page.goBack();
         }
       }
