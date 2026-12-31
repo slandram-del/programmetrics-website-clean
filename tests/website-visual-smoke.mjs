@@ -28,6 +28,30 @@ const browser = await chromium.launch({headless:true,executablePath:process.env.
 mkdirSync('visual-verification',{recursive:true});
 const results=[];
 try {
+  // Some phones report a desktop width in portrait. Check both the stacked
+  // chart and the footer when a taller viewport has room for the entire page.
+  for (const [width,height] of [[980,1768],[1080,1920],[1024,1366]]) {
+    const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
+    await page.goto(localOrigin+'/index.html');
+    await page.evaluate(()=>document.fonts.ready);
+    const layout=await page.evaluate(()=>{
+      const box=selector=>document.querySelector(selector).getBoundingClientRect();
+      return {
+        gap:innerHeight-box('footer').bottom,
+        overflow:document.documentElement.scrollWidth-innerWidth,
+        stacked:box('.snapshot').top>=box('.lead-text').bottom,
+      };
+    });
+    if(layout.gap>1 || layout.overflow>1 || (width===980 && !layout.stacked)){
+      throw new Error('Homepage layout at '+width+'x'+height+' '+JSON.stringify(layout));
+    }
+    if(width===980){
+      await page.screenshot({path:'visual-verification/index-tall-portrait.png',fullPage:true});
+      await page.locator('.snapshot').getByText('Sessions',{exact:true}).tap();
+      if(await page.locator('.reading:visible strong').innerText()!=='42')throw new Error('Portrait chart did not switch to Sessions');
+    }
+    await page.close();
+  }
   for (const viewport of viewports) {
     const context = await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
     await context.route(/^https?:\/\//,route=>route.request().url().startsWith(localOrigin+'/')?route.continue():route.abort());
