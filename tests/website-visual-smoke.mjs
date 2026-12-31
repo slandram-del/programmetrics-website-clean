@@ -18,7 +18,7 @@ const server=createServer((req,res)=>{
     const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
     if(!path.startsWith(root+'/')){res.writeHead(403).end();return;}
     const ext=path.split('.').pop();
-    const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',txt:'text/plain; charset=utf-8',svg:'image/svg+xml',png:'image/png',webp:'image/webp'};
+    const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',txt:'text/plain; charset=utf-8',svg:'image/svg+xml',png:'image/png',webp:'image/webp',woff:'font/woff'};
     res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(readFileSync(path));
   }catch{res.writeHead(404).end();}
 });
@@ -50,6 +50,32 @@ try {
         await tab.goto(localOrigin+'/'+gallery);
       }
     }
+    // A tap should switch the story in place, with the summary and points in sync.
+    await tab.goto(localOrigin+'/index.html');
+    const snapshot=tab.locator('.snapshot');
+    for (const [name,value,change] of [['Sessions',42,68],['Completions',84,110],['Reach',248,60]]) {
+      await snapshot.getByText(name,{exact:true}).tap();
+      const panel=snapshot.locator('.reading:visible');
+      if (await panel.count()!==1)throw new Error('Expected a single selected series for '+name);
+      const values=await panel.locator('.plot b').evaluateAll(pts=>pts.map(p=>Number(p.textContent)));
+      const last=values.at(-1);
+      const gain=Math.round(100*(last/values[0]-1));
+      if (values.length!==6 || last!==value || gain!==change ||
+          Number(await panel.locator('strong').textContent())!==last ||
+          !((await panel.locator('.delta').innerText()).includes(change+'%'))) {
+        throw new Error('Inconsistent monthly example for '+name);
+      }
+      if(await tab.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw new Error('Sample overflow: '+name);
+    }
+    await tab.getByRole('link',{name:'Get free resources',exact:true}).tap();
+    await tab.waitForURL(localOrigin+'/index.html#resources');
+    for (const file of ['monthly-report-planner','data-quality-checklist','quick-data-tools']){
+      const tool=tab.locator('#resources a.tool[href^="resources/'+file+'.html"]');
+      await tool.tap();
+      await tab.waitForURL(localOrigin+'/resources/'+file+'.html*');
+      if(!await tab.locator('main h1').isVisible())throw new Error('Free tool did not open: '+file);
+      await tab.goto(localOrigin+'/index.html#resources');
+    }
     await touch.close();
     for (const file of pages) {
       const page = await context.newPage();
@@ -64,7 +90,7 @@ try {
       results.push({file,viewport:viewport.name,pass,...metrics});
       if(viewport.name!=='tablet') await page.screenshot({path:'visual-verification/'+file.replaceAll('/','-').replace('.html','')+'-'+viewport.name+'.png',fullPage:true});
       if(file!=='resources/quick-data-tools.html'){
-        const mobile=viewport.width<=1320;
+        const mobile=viewport.width<=(file==='index.html'?1000:1320);
         const menu=page.locator('.pm-mobile-menu'),desktop=page.locator('.pm-desktop-nav');
         if(mobile){
           if(!await menu.isVisible()||await desktop.isVisible())throw new Error('Mobile navigation visibility: '+file);
