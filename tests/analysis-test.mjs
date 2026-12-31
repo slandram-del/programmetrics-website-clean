@@ -142,3 +142,19 @@ test('board updates, selected measure and adjacent shifts stay grounded in the s
   assert.equal(answer(data,'How does May compare to June?').title,'Up 29');
   assert.match(answer({...data,target:200},'Board update').detail,/3 of 6/);
 });
+
+test('executive summaries are based on the selected values, target and missing rows', () => {
+  const data={...parse('Jan,80\nFeb,NA\nMar,85','percent','85'),name:'Satisfaction'};
+  const result=answer(data,'Generate executive summary');
+  assert.equal(result.title,'Executive summary');
+  assert.match(result.detail,/increased from 80% \(Jan\) to 85% \(Mar\)/);
+  assert.match(result.detail,/5 percentage points/);
+  assert.match(result.detail,/1 of 2 recorded values \(50%\)/);
+  assert.match(result.note,/1 of 3 entries were missing/);
+  const cost={...parse('Jan,33000\nFeb,30000\nMar,27000','usd','30000'),name:'Costs',lower:true};
+  const lower=answer(cost,'Executive summary');
+  assert.match(lower.detail,/2 of 3 recorded values \(66.67%\)/);
+  assert.match(lower.detail,/or less/);
+  assert.match(answer(parse('0\n0'),'Executive summary').detail,/No target was provided/);
+  assert.doesNotMatch(answer(parse('0\n10'),'Executive summary').detail,/Infinity|NaN/);
+});

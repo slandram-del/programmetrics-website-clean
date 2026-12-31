@@ -37,7 +37,8 @@ test('all public pages use the local accessibility panel, with no trackers or ne
      assert.ok(html.includes("connect-src 'none'; form-action 'none'"));
      for(const part of ['intent','series','analysis','ask']){
        const name='pm-'+part+'.js';
-       const tag='<script src="'+name+'?v=1" defer></script>';
+       const version=['analysis','ask'].includes(part)?2:1;
+       const tag='<script src="'+name+'?v='+version+'" defer></script>';
        assert.ok(remaining.includes(tag),name);
        remaining=remaining.replace(tag,'');
        assert.doesNotMatch(read(name),/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|innerHTML|eval)\b|document\.cookie|https?:\/\//i,name);

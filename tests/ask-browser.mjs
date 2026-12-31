@@ -67,6 +67,17 @@ export async function checkAssistant(browser, origin) {
     assert(!(await page.locator('main').isVisible()));
     await page.emulateMedia({media:'screen'});
     await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+    await source.selectOption('sales');
+    await page.locator('#ask-summary').tap();
+    await latest.filter({hasText:'Executive summary'}).waitFor();
+    assert.match(await latest.innerText(),/Monthly sales increased from \$38,000.00/);
+    assert.match(await latest.innerText(),/2 of 6 recorded values/);
+    await source.selectOption('cost');
+    await page.locator('#ask-summary').tap();
+    assert.match(await latest.innerText(),/3 of 6 recorded values/);
+    await source.selectOption('satisfaction');
+    await page.locator('#ask-summary').tap();
+    assert.match(await latest.innerText(),/11 percentage points/);
     await source.selectOption('sessions');
     await ask('What is the highest value?',/\b42\b/);
     await source.selectOption('completions');

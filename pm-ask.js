@@ -4,7 +4,7 @@
   const el = key => document.getElementById('ask-'+key);
   const panel = document.getElementById('ask');
   const launcher = document.querySelector('.snapshot .ask-open');
-  const link = document.querySelector('a[href="#ask"]');
+  const links = [...document.querySelectorAll('a[href="#ask"]')];
   if (!panel?.showModal || !globalThis.PMSeries || !globalThis.PMAnalysis || !globalThis.PMIntent) return;
   const node = (tag,text,cls) => {
     const element = document.createElement(tag);
@@ -138,7 +138,7 @@
   }
   function display(next) {
     data=next;
-    launcher.querySelector('span').textContent=data.example?'Ask AI about these numbers':'Resume my data chat';
+    launcher.querySelector('span').textContent=data.example?'Try free AI insights & summaries':'Resume my data chat';
     source.hidden=el('sample-label').hidden=!data.example;
     el('clear').hidden=el('own').hidden=el('name').hidden=!!data.example;
     el('name').textContent=data.example?'':data.name;
@@ -158,6 +158,17 @@
   }
   function sample(index){
     // Use the real plotted values and labels, so examples stay in sync.
+    const businessSamples=[
+      {name:'Monthly sales',example:'sales',unit:'usd',target:50000,values:[38000,42000,39000,48000,51000,56000]},
+      {name:'Operating costs',example:'cost',unit:'usd',target:30000,lower:true,values:[33000,31500,29800,30500,28000,27200]},
+      {name:'Customer satisfaction',example:'satisfaction',unit:'percent',target:85,values:[78,80,83,81,85,89]}
+    ];
+    if(index>=3){
+      const item=businessSamples[index-3];
+      activeSample=index;source.selectedIndex=index;raw='';clearEditor();
+      display({...item,rows:item.values.map((value,i)=>({label:['Jan','Feb','Mar','Apr','May','Jun'][i],value}))});
+      return;
+    }
     const points=document.querySelectorAll('#view-'+index+' .point');
     const rows=[...points].map(p=>({label:p.querySelector('span').textContent,value:Number(p.querySelector('b').textContent)}));
     activeSample=index;
@@ -213,15 +224,17 @@
     if(event.key==='Enter' && !event.isComposing){event.preventDefault();respond(question.value);}
   });
   el('reset').addEventListener('click',resetChat);
+  el('summary').addEventListener('click',()=>respond('Executive summary'));
   source.addEventListener('change',()=>{
-    document.getElementById('metric-'+source.selectedIndex).checked=true;
+    const radio=document.getElementById('metric-'+source.selectedIndex);
+    if(radio) radio.checked=true;
     sample(source.selectedIndex);
   });
 
   function show(trigger) {
     if(panel.open) return;
     opener=trigger;
-    if(!data || (data.example && activeSample!==sampleIndex())) sample(sampleIndex());
+    if(!data || (data.example && activeSample<3 && activeSample!==sampleIndex())) sample(sampleIndex());
     panel.showModal();
     el('close').focus({preventScroll:true});
   }
@@ -237,11 +250,12 @@
     opener?.focus({preventScroll:true});
   });
   el('close').addEventListener('click',close);
-  launcher.hidden=link.hidden=false;
+  launcher.hidden=false;
+  for (const link of links) link.hidden=false;
   launcher.addEventListener('click',()=>show(launcher));
-  link.addEventListener('click',event=>{
+  for (const link of links) link.addEventListener('click',event=>{
     event.preventDefault();
-    show(document.querySelector('.pm-mobile-menu summary'));
+    show(link.closest('.pm-mobile-menu') ? document.querySelector('.pm-mobile-menu summary') : link);
   });
   function handleLink(){if(location.hash==='#ask') show(launcher);}
   window.addEventListener('hashchange',handleLink);

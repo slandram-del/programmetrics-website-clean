@@ -40,6 +40,7 @@
   function answer(data, text) {
     const {rows,unit,target,lower=false} = data;
     const q = normalize(text).replace(/\b50th percentile\b/g,'median');
+    if (/^(?:(?:generate|write|create|draft) (?:an? |the )?)?executive summary[?!.]*$/.test(q)) return executiveSummary(data);
     const {refs,remainder} = references(rows,q);
     const rate = unit === 'percent';
     const f = v => fmt(v,unit);
@@ -82,10 +83,10 @@
     if (/\b(?:yesterday|today|(?:last|this|previous|current) (?:quarter|month|week|year))\b/.test(remainder)) {
       return result('Which period do you mean?', 'I can’t assume a calendar date from the row order. Use a label from the data or name two labels to compare.');
     }
-    if (data.example && /\b(?:money|financial|sales|costs?|profit|revenue|dollars?|expenses?|income|surveys?|referrals?|donations?|earnings?|cash|grants? raised|budget)\b/.test(q)) {
+    if (['reach','sessions','completions'].includes(data.example) && /\b(?:money|financial|sales|costs?|profit|revenue|dollars?|expenses?|income|surveys?|referrals?|donations?|earnings?|cash|grants? raised|budget)\b/.test(q)) {
       return result('That measure isn’t in this example.', 'Select “Use my data” to enter one set of totals for this question.');
     }
-    if (data.example) {
+    if (['reach','sessions','completions'].includes(data.example)) {
       // “Reach our goal” is a target question, independent of the measure.
       const topic = remainder.replace(/\breach(?:ed)? (?:(?:our|the|a|my) )?(?:target|goal|benchmark)\b/g,'');
       const metrics = [['reach',/\b(?:reach|people|serve|served)\b/],['sessions',/\bsessions?\b/],['completions',/\bcompletions?\b/]];
@@ -105,7 +106,7 @@
         intent = 'change';
         return change(refs[0],last);
       }
-      const plain = remainder.replace(/\b(?:what|happened|which|how|much|many|did|we|do|does|us|is|was|were|the|number|value|count|show|give|tell|me|in|at|of|for|on|during|and|to|with|from|vs|versus|between|compared?|against|difference|change|changed|growth|increase|decrease|rise|drop|fell|go|up|down|by|people|participants|served?|sessions|held|reach|program|completions|reached|percentage|percent|rate|it|our|please|attendance|results?)\b|[\s?.!,%]/g,'');
+      const plain = remainder.replace(/\b(?:what|happened|which|how|much|many|did|we|do|does|us|is|was|were|the|number|value|count|show|give|tell|me|in|at|of|for|on|during|and|to|with|from|vs|versus|between|compared?|against|difference|change|changed|growth|increase|decrease|rise|drop|fell|go|up|down|by|people|participants|served?|sessions|held|reach|program|completions|reached|percentage|percent|rate|it|our|please|attendance|revenue|sales|costs?|expenses?|satisfaction|results?)\b|[\s?.!,%]/g,'');
       if (refs.length===2 && !plain && refs[0]!==refs[1]) {
         intent = 'change';
         return change(...refs);
@@ -213,5 +214,25 @@
     return limit();
   }
 
-  globalThis.PMAnalysis = Object.freeze({answer,fmt});
+  function executiveSummary(data) {
+    const rows=data.rows, values=rows.filter(r=>r.value!==null);
+    const n=values.length, missing=rows.length-n;
+    const first=values[0], last=values.at(-1), f=v=>fmt(v,data.unit);
+    const delta=difference(last.value,first.value);
+    const gap=v=>data.unit==='percent'?decimal.format(v)+' percentage points':f(v);
+    const name=data.name || 'Selected measure';
+    const direction=delta===0?'was unchanged':delta>0?'increased':'decreased';
+    const relativeChange=first.value>0 && delta!==0? ' ('+relative.format(Math.abs(delta)/first.value*100)+'% relative change)':'';
+    const extrema=Math.min(...values.map(r=>r.value)), maximum=Math.max(...values.map(r=>r.value));
+    const range=extrema===maximum?'All recorded values were equal.': 'Recorded values ranged from '+f(extrema)+' to '+f(maximum)+'.';
+    const met=data.target==null?null:values.filter(r=>data.lower?r.value<=data.target:r.value>=data.target).length;
+    const goal=met===null?'No target was provided; performance against a goal cannot be assessed.':met+' of '+n+' recorded values ('+relative.format(met/n*100)+'%) met the target of '+f(data.target)+(data.lower?' or less.':' or more.');
+    const quality=missing?missing+' of '+rows.length+' entries were missing and excluded.':'All '+n+' entries contained numeric values.';
+    const next=missing?'Verify missing entries and compare like-for-like periods before acting.':met!==null && met<n?'Review the periods that missed the target and confirm what factors may have contributed.':met===null?'Set a measurable target and compare future results using consistent definitions.':'Continue monitoring the measure against its target and validate the source figures.';
+    return {intent:'executive',title:'Executive summary',
+      detail:name+' '+direction+' from '+f(first.value)+' ('+first.label+') to '+f(last.value)+' ('+last.label+')'+(delta!==0?', a change of '+gap(Math.abs(delta))+relativeChange:'')+'. '+range+' '+goal,
+      note:'Data quality: '+quality+' Recommended next step: '+next+' These descriptive results do not establish cause or predict future performance.',
+      math:'Last recorded value minus first: '+f(last.value)+' − ('+f(first.value)+') = '+gap(delta)+'. '+(met===null?'':met+' ÷ '+n+' × 100 = '+relative.format(met/n*100)+'% target attainment. ')+n+' numeric values; '+missing+' missing.'};
+  }
+  globalThis.PMAnalysis = Object.freeze({answer,fmt,executiveSummary});
 })();
