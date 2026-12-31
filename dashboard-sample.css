@@ -9,8 +9,7 @@ nav{min-height:66px}
 a{color:var(--teal);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 a:hover{text-decoration:underline;text-underline-offset:4px}
 nav a{color:white}
-.brand{font-size:1.18rem;letter-spacing:-.5px}
-.brand span,.eyebrow{color:var(--mint)}
+.eyebrow{color:var(--mint)}
 .back{font-size:.93rem}
 h1,h2,h3,p,dl,dd{margin:0}
 main{padding:clamp(24px,4vw,44px) 0}
@@ -52,7 +51,7 @@ footer{margin:12px 0 0;font-size:.94rem}
 @media(max-width:520px){
   nav,main{width:calc(100% - 28px)}
   nav{min-height:56px}
-  .brand{font-size:1rem}.back{font-size:.83rem}
+  .back{font-size:.83rem}
   .wb-metrics dt,.scale{font-size:.86rem}
   .wb-metrics div{padding:12px}
   label{font-size:.84rem;padding:8px 10px;margin:0 1px 6px 0}
@@ -63,7 +62,7 @@ footer{margin:12px 0 0;font-size:.94rem}
   .readout{padding:16px}
   footer{font-size:.85rem}
 }
-@media(max-width:370px){.brand span{display:none}label{padding:8px 7px}}
+@media(max-width:370px){label{padding:8px 7px}}
 @page{margin:14mm}
 @media print{
   :root{font:10.5pt/1.38 Arial,sans-serif}

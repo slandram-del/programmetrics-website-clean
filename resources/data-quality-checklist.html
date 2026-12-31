@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HLVMJwh7NpR5+6LveihiRBEm+Nci94Ml7SgPw/Jb2XI='; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<title>Data quality checklist | ProgramMetrics</title><style>
+<title>Data quality checklist | ProgramMetrics.io</title><style>
 :root{--navy:#071827;--turquoise:#5eead4;--muted:#c7d8e7;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 93% 4%,#0a4a4f,transparent 580px),linear-gradient(130deg,#071827,#0d2942) fixed;color:white;font:16px/1.52 system-ui,sans-serif}
@@ -63,8 +63,30 @@ footer{padding-top:12px}
   .tick input{display:none}.ink{display:inline-block;flex:none;text-align:center;border:1pt solid black;width:10pt;height:10pt;font:bold 9pt/9pt Arial;color:#000}
   .tick input:checked+.ink::before{content:"X"}
 }
+
+.pm-offline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:white;font:900 clamp(18px,5.3vw,24px)/1.1 Arial,Helvetica,sans-serif;letter-spacing:-.04em}
+.pm-offline svg{width:3em;height:auto}
+.pm-offline span{color:#00ead3}
+.pm-offline small{display:block;color:#e1eff8;font-size:max(.53em,11px);text-align:center;letter-spacing:.06em;font-weight:500;margin-top:3px}
+.pm-offline strong{margin-left:auto;letter-spacing:0;color:#c7d8e7;font:600 13px/1.2 system-ui,sans-serif}
+@media(max-width:495px){.pm-offline{justify-content:center}.pm-offline strong{width:100%;text-align:center}}
+@media print{.pm-offline,.pm-offline span,.pm-offline strong{color:#071827;font-size:10pt}.pm-offline strong{width:auto}.pm-offline small{display:none}.pm-offline svg path{fill:#071827}}
 </style></head>
-<body data-filename="data-quality-checklist"><header><div class="wrap">ProgramMetrics <span>· Free resource</span></div></header>
+<body data-filename="data-quality-checklist"><header><div class="wrap pm-offline">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 375" aria-hidden="true">
+  <defs>
+    <linearGradient id="pm-aqua" x1="0" x2=".04" y1="0" y2="1">
+      <stop stop-color="#73ffe7"/>
+      <stop offset=".5" stop-color="#00ecd1"/>
+      <stop offset="1" stop-color="#00cdb9"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#pm-aqua)" d="M269 375 305 275C395 274 463 207 469 110L524 225 651 69 612 53 768 0 703 375H619L661 154 492 373 420 237 372 375Z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M0 375 77 8H334C421 8 466 74 447 149 433 206 378 258 304 258H119L87 375ZM161 82 134 187H302C369 187 388 82 319 82Z"/>
+</svg>
+  <div>Program<span>Metrics</span>.io<small>Measure what matters</small></div>
+  <strong>Free resource</strong>
+</div></header>
 <main class="wrap"><h1>Data quality checklist</h1>
 <p class="lead">Check off each step and note what needs attention.</p>
 <p class="note">Use only non-identifying information. Nothing saves automatically. Save a private copy to edit later or print your answers on white paper.</p>

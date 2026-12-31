@@ -1,13 +1,12 @@
 /* Responsive navigation shared by the public ProgramMetrics pages.
    Native details gives keyboard-operable, no-script mobile navigation. */
-.site-header:has(.pm-mobile-menu){padding:12px clamp(16px,4vw,64px);gap:16px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;min-height:64px;isolation:isolate}
-.site-header:has(.pm-mobile-menu) .brand{flex:none;line-height:1.2;font-size:clamp(1.12rem,2vw,1.35rem);white-space:nowrap}
-.site-header .pm-desktop-nav{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
-.site-header .pm-desktop-nav a{font-size:.86rem;padding:8px 9px;border-radius:7px}
+.site-header:has(.pm-mobile-menu){padding:14px clamp(20px,3.2vw,58px);gap:16px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;min-height:64px;isolation:isolate}
+.site-header .pm-desktop-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(1px,.32vw,6px);flex-wrap:wrap}
+.site-header .pm-desktop-nav a{font-size:clamp(.79rem,1vw,.89rem);padding:8px clamp(5px,.54vw,10px);white-space:nowrap;border-radius:7px}
 .site-header .pm-desktop-nav a:hover{background:rgba(94,234,212,.12);color:#5eead4}
 .site-header .pm-mobile-menu{display:none}
-@media(max-width:1180px){
- .site-header:has(.pm-mobile-menu){min-height:64px;padding:10px 16px;gap:12px}
+@media(max-width:1320px){
+ .site-header:has(.pm-mobile-menu){min-height:64px;padding:10px 16px;gap:10px}
  .site-header:has(.pm-mobile-menu) .pm-desktop-nav{display:none}
  .site-header .pm-mobile-menu{display:block;position:static;margin:0;flex:none}
  .site-header .pm-mobile-menu summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:8px 12px;color:#dbeafe;background:#1d3146;border:1px solid rgba(219,234,254,.24);border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:800;list-style:none}
