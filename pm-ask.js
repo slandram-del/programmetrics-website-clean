@@ -15,7 +15,7 @@
   const source=el('source'), chat=el('chat'), editor=el('editor'), log=el('log');
   const scroll=el('scroll'), question=el('question'), rows=el('rows');
   let data, opener, activeSample, previous, raw='';
-  const sampleIndex = () => [...document.querySelectorAll('input[name="snapshot"]')].findIndex(item=>item.checked);
+  const sampleIndex = () => Number(document.querySelector('input[name="snapshot"]:checked').value);
   const label = () => (data.example ? 'Fictional example · ' : '') + data.name;
   const format = value => PMAnalysis.fmt(value,data.unit);
 
@@ -108,7 +108,7 @@
     const prompt=text.trim();
     if(!prompt){question.focus();return;}
     const explain = previous?.math && /^(?:explain (?:it|that|this)|what does (?:it|that|this) mean|show (?:me )?(?:the )?math|how did you (?:calculate|get) (?:it|that|this))[?!.]*$/i.test(prompt);
-    const result=explain ? {title:previous.title, detail:previous.math, note:previous.note,intent:previous.intent} : PMAnalysis.answer(data,prompt);
+    const result=explain ? {title:previous.title, detail:previous.math, note:previous.note,intent:previous.intent} : PMAnalysis.answer(data,data.example && /^what changed (in )?(june|jun|this month)\??$/i.test(prompt)?'Compare May and June':prompt);
     if(!explain) previous=result;
     const turn=node('div',undefined,'ask-turn');
     if(!initial) turn.append(node('p',prompt,'ask-prompt'));
@@ -138,7 +138,8 @@
   }
   function display(next) {
     data=next;
-    launcher.querySelector('span').textContent=data.example?'Try free AI insights & summaries':'Resume my data chat';
+    launcher.querySelector('span').textContent=data.example?'Ask a follow-up':'Resume my data chat';
+    document.querySelector('.start').textContent=data.example?'Try AI insights':'Resume my chat';
     source.hidden=el('sample-label').hidden=!data.example;
     el('clear').hidden=el('own').hidden=el('name').hidden=!!data.example;
     el('name').textContent=data.example?'':data.name;
@@ -157,25 +158,11 @@
     el('error').textContent='';
   }
   function sample(index){
-    // Use the real plotted values and labels, so examples stay in sync.
-    const businessSamples=[
-      {name:'Monthly sales',example:'sales',unit:'usd',target:50000,values:[38000,42000,39000,48000,51000,56000]},
-      {name:'Operating costs',example:'cost',unit:'usd',target:30000,lower:true,values:[33000,31500,29800,30500,28000,27200]},
-      {name:'Customer satisfaction',example:'satisfaction',unit:'percent',target:85,values:[78,80,83,81,85,89]}
-    ];
-    if(index>=3){
-      const item=businessSamples[index-3];
-      activeSample=index;source.selectedIndex=index;raw='';clearEditor();
-      display({...item,rows:item.values.map((value,i)=>({label:['Jan','Feb','Mar','Apr','May','Jun'][i],value}))});
-      return;
-    }
-    const points=document.querySelectorAll('#view-'+index+' .point');
-    const rows=[...points].map(p=>({label:p.querySelector('span').textContent,value:Number(p.querySelector('b').textContent)}));
     activeSample=index;
     source.selectedIndex=index;
     raw='';
     clearEditor();
-    display({name:source.options[index].textContent,example:source.value,rows,unit:'number',target:null});
+    display(pmExamples[index]);
   }
   function edit(){
     clearEditor();
@@ -227,15 +214,22 @@
   el('summary').addEventListener('click',()=>respond('Executive summary'));
   source.addEventListener('change',()=>{
     const radio=document.getElementById('metric-'+source.selectedIndex);
-    if(radio) radio.checked=true;
+    if(radio) {
+      radio.checked=true;
+      radio.dispatchEvent(new Event('change'));
+    }
     sample(source.selectedIndex);
   });
 
+  for(const radio of document.querySelectorAll('input[name="snapshot"]')){
+    radio.addEventListener('change',()=>{if(!panel.open && data?.example) sample(sampleIndex());});
+  }
   function show(trigger) {
     if(panel.open) return;
     opener=trigger;
-    if(!data || (data.example && activeSample<3 && activeSample!==sampleIndex())) sample(sampleIndex());
+    if(!data || (trigger===launcher && data.example && activeSample!==sampleIndex())) sample(sampleIndex());
     panel.showModal();
+    if(trigger===launcher && data.example && log.childElementCount===1) respond('Compare May and June');
     el('close').focus({preventScroll:true});
   }
   function close(){
@@ -257,7 +251,7 @@
     event.preventDefault();
     show(link.closest('.pm-mobile-menu') ? document.querySelector('.pm-mobile-menu summary') : link);
   });
-  function handleLink(){if(location.hash==='#ask') show(launcher);}
+  function handleLink(){if(location.hash==='#ask') show(document.querySelector('.start'));}
   window.addEventListener('hashchange',handleLink);
   window.addEventListener('pagehide',()=>{
     if(panel.open) panel.close();

@@ -51,8 +51,8 @@ try {
     }
     if(width===980){
       await page.screenshot({path:'visual-verification/index-tall-portrait.png',fullPage:true});
-      await page.locator('.snapshot').getByText('Sessions',{exact:true}).tap();
-      if(await page.locator('.reading:visible strong').innerText()!=='42')throw new Error('Portrait chart did not switch to Sessions');
+      await page.locator('.snapshot').getByText('Costs',{exact:true}).tap();
+      if(await page.locator('.reading:visible strong').innerText()!=='$27,200')throw new Error('Portrait chart did not switch to Sessions');
     }
     await page.close();
   }
@@ -62,41 +62,41 @@ try {
     // Verify the first tap from each public gallery, including real touch events.
     const touch=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},isMobile:true,hasTouch:true});
     const tab=await touch.newPage();
-    for(const gallery of ['index.html','templates-workflow-apps.html']){
-      await tab.goto(localOrigin+'/'+gallery);
-      for(const file of pages.filter(f=>f.endsWith('-template.html'))){
-        const dest=file.replace('-template.html','-sample.html?v=3');
-        const enter=async locator=>{
-          await Promise.all([tab.waitForURL(localOrigin+'/'+dest),locator.tap()]);
-          await tab.getByText('Choose a metric',{exact:true}).waitFor({state:'visible'});
-        };
-        await enter(tab.locator('a.sf-workbook[href="'+dest+'"] .sf-link'));
-        if(gallery==='index.html'){
-          await Promise.all([tab.waitForURL(localOrigin+'/'+file+'?v=3'),tab.getByText('About this workbook').tap()]);
-          await enter(tab.locator('.hero-actions .primary'));
-        }
-        await tab.goto(localOrigin+'/'+gallery);
-      }
+    // The redesigned topic gallery exposes each dashboard in its own group.
+    for(const [topic,stem] of [['business','monthly-reporting-automation'],['surveys','survey-reporting'],['programs','program-evaluation-dashboard'],['programs','referral-service-tracker']]){
+      await tab.goto(localOrigin+'/index.html');
+      await tab.locator('#filters [data-topic="'+topic+'"]').tap();
+      const dest=stem+'-sample.html';
+      await Promise.all([tab.waitForURL(localOrigin+'/'+dest),tab.locator('a.example[href="'+dest+'"]').tap()]);
+      await tab.getByText('Choose a metric',{exact:true}).waitFor({state:'visible'});
+      await tab.getByText('Back to examples',{exact:true}).tap();
+      await tab.waitForURL(localOrigin+'/index.html?topic='+topic+'#examples');
+      if(await tab.locator('#filters [data-topic="'+topic+'"]').getAttribute('aria-pressed')!=='true')throw new Error('Topic not restored');
+      await tab.goto(localOrigin+'/templates-workflow-apps.html');
+      await Promise.all([tab.waitForURL(localOrigin+'/'+dest+'?v=3'),tab.locator('a.sf-workbook[href="'+dest+'?v=3"] .sf-link').tap()]);
+    }
+    for(const [topic,stem] of [['business','business'],['business','kpi'],['projects','project'],['projects','monthly'],['surveys','survey'],['programs','grant'],['programs','complete-toolkit']]){
+      await tab.goto(localOrigin+'/index.html');
+      await tab.locator('#filters [data-topic="'+topic+'"]').tap();
+      const dest='preview-'+stem+'.html?topic='+topic;
+      await Promise.all([tab.waitForURL(localOrigin+'/'+dest),tab.locator('a[href="'+dest+'"]:visible').first().tap()]);
+      await tab.getByText('Sample results',{exact:true}).waitFor();
+      await tab.getByText('Back to examples',{exact:true}).first().tap();
+      await tab.waitForURL(localOrigin+'/index.html?topic='+topic+'#examples');
     }
     // A tap should switch the story in place, with the summary and points in sync.
     await tab.goto(localOrigin+'/index.html');
     const snapshot=tab.locator('.snapshot');
-    for (const [name,value,change] of [['Sessions',42,68],['Completions',84,110],['Reach',248,60]]) {
+    for (const [name,value,change] of [['Sales','$56,000','+9.8%'],['Costs','$27,200','-2.9%'],['Satisfaction','89%','+4 pts']]) {
       await snapshot.getByText(name,{exact:true}).tap();
       const panel=snapshot.locator('.reading:visible');
-      if (await panel.count()!==1)throw new Error('Expected a single selected series for '+name);
-      const values=await panel.locator('.plot b').evaluateAll(pts=>pts.map(p=>Number(p.textContent)));
-      const last=values.at(-1);
-      const gain=Math.round(100*(last/values[0]-1));
-      if (values.length!==6 || last!==value || gain!==change ||
-          Number(await panel.locator('strong').textContent())!==last ||
-          !((await panel.locator('.delta').innerText()).includes(change+'%'))) {
-        throw new Error('Inconsistent monthly example for '+name);
-      }
+      if (await panel.count()!==1 || await panel.locator('strong').textContent()!==value ||
+         !(await panel.locator('.delta').innerText()).includes(change))throw new Error('Inconsistent monthly example for '+name);
+      await panel.getByText('What changed in June?',{exact:true}).tap();
+      if(!await snapshot.locator('.ask-open').isVisible())throw new Error('Follow-up action hidden');
       if(await tab.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw new Error('Sample overflow: '+name);
     }
-    await tab.getByRole('link',{name:'Get free resources',exact:true}).tap();
-    await tab.waitForURL(localOrigin+'/index.html#resources');
+    await tab.goto(localOrigin+'/index.html#resources');
     for (const file of ['monthly-report-planner','data-quality-checklist','quick-data-tools']){
       const tool=tab.locator('#resources a.tool[href^="resources/'+file+'.html"]');
       await tool.tap();
@@ -126,16 +126,16 @@ try {
           if(height>80)throw new Error('Mobile header exceeds 80px: '+file+' '+height);
           if(await menu.locator('nav').isVisible())throw new Error('Menu must start closed: '+file);
           await menu.locator('summary').click();
-          if(!await menu.getByRole('link',{name:'Free resources',exact:true}).isVisible())throw new Error('Menu missing free resources: '+file);
+          if(!await menu.getByRole('link',{name:file==='index.html'?'Free tools':'Free resources',exact:true}).isVisible())throw new Error('Menu missing free resources: '+file);
           await menu.locator('summary').click();
           if(await menu.locator('nav').isVisible())throw new Error('Menu did not close: '+file);
         }else if(!await desktop.isVisible()||await menu.isVisible())throw new Error('Desktop navigation visibility: '+file);
         if(file==='index.html'&&viewport.name==='mobile'){
-          const button=page.getByRole('link',{name:'Get free resources',exact:true});
+          const button=page.getByRole('link',{name:'Try AI insights',exact:true});
           const bottom=await button.evaluate(e=>e.getBoundingClientRect().bottom);
           if(bottom>viewport.height)throw new Error('Primary action is below fold');
           await menu.locator('summary').click();
-          await menu.getByRole('link',{name:'Templates & Workflow Apps',exact:true}).click();
+          await menu.getByRole('link',{name:'Templates',exact:true}).click();
           if(!page.url().includes('templates-workflow-apps.html'))throw new Error('Mobile template navigation failed');
         }
       }

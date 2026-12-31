@@ -18,7 +18,7 @@ export async function checkAssistant(browser, origin) {
   page.setDefaultTimeout(6000);
   page.on('pageerror', error=>errors.push(error.message));
   page.on('websocket', ()=>requests.push('websocket'));
-  const open=page.locator('.snapshot .ask-open');
+  const open=page.locator('.lead-text .start');
   const panel=page.locator('#ask');
   const source=page.locator('#ask-source');
   const values=page.locator('#ask-values');
@@ -41,7 +41,7 @@ export async function checkAssistant(browser, origin) {
     assert.match(await latest.innerText(),expected,text);
   }
   async function cleared(){
-    assert(['reach','sessions','completions'].includes(await source.inputValue()),'Sample not restored');
+    assert(['sales','cost','satisfaction'].includes(await source.inputValue()),'Sample not restored');
     assert(!/Wave A37|Wave B82/i.test(await panel.textContent()),'Custom label retained in dialog');
     assert.doesNotMatch(await values.inputValue(),/Wave A37|Wave B82/);
     assert.equal(await question.inputValue(),'');
@@ -54,7 +54,8 @@ export async function checkAssistant(browser, origin) {
     await panel.waitFor();
     assert(await panel.evaluate(el=>el.matches(':modal') && el.contains(document.activeElement)));
     await fit();
-    assert.equal(await source.inputValue(),'reach');
+    assert.equal(await source.inputValue(),'sales');
+    await source.selectOption('reach');
     await ask('What is the highest value?',/\b248\b/,true);
     await ask('Compare Feb and May',/Up 31/,true);
     await ask('Explain that',/219.*188/,true);

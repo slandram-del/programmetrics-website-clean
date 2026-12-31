@@ -49,10 +49,10 @@ export async function checkDisplaySettings(browser, origin) {
     assert(await page.locator('.lead-text .intro').evaluate(el=>parseFloat(getComputedStyle(el).lineHeight)/parseFloat(getComputedStyle(el).fontSize)>1.8));
     assert.equal(await page.locator('.reading:visible .curve').evaluate(el=>getComputedStyle(el).animationName),'none');
     await page.locator('.pm-mobile-menu summary').tap();
-    await page.locator('.pm-mobile-menu a[href="#why"]').tap();
+    await page.locator('.pm-mobile-menu a[href="#examples"]').tap();
     assert(!await page.locator('.pm-mobile-menu nav').isVisible());
-    await page.locator('#why').waitFor();
-    assert(page.url().endsWith('#why'));
+    await page.locator('#examples').waitFor();
+    assert(page.url().endsWith('#examples'));
     await page.screenshot({path:'visual-verification/display-reading.png',fullPage:true});
 
     // Check real HTTP loading and persisted settings, including CSP-protected dashboards.

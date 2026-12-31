@@ -70,7 +70,7 @@ foreach ($page in $modelPages) {
 foreach ($page in $navigatedPages) {
     $content = Read-RepoFile $page
     foreach ($target in $navTargets) {
-        Add-Check ($content.Contains($target)) "Shared navigation" "$page contains $target"
+        Add-Check ($content.Contains($target) -or ($page -eq "index.html" -and $target -eq 'href="index.html#top">Home' -and $content.Contains('aria-label="ProgramMetrics.io home"'))) "Shared navigation" "$page contains $target"
     }
 }
 
@@ -328,7 +328,7 @@ foreach ($page in $linkPages) {
 $trackedFiles = @(& git -C $repoRoot ls-files)
 Add-Check ($LASTEXITCODE -eq 0) "Public repository scope" "tracked-file inventory is available"
 Add-Check (-not ($trackedFiles | Where-Object { $_ -match '^(?:docs|src)/' })) "Public repository scope" "internal documentation and application-source directories are not tracked"
-Add-Check (-not ($trackedFiles | Where-Object { [System.IO.Path]::GetExtension($_) -eq ".js" -and $_ -notin @("accessibility.js", "beta-testers.js", "template-feedback.js", "pm-intent.js", "pm-series.js", "pm-analysis.js", "pm-ask.js") })) "Public repository scope" "only the accessibility panel, local data assistant and reviewed form scripts are tracked"
+Add-Check (-not ($trackedFiles | Where-Object { [System.IO.Path]::GetExtension($_) -eq ".js" -and $_ -notin @("accessibility.js", "beta-testers.js", "template-feedback.js", "pm-intent.js", "pm-series.js", "pm-analysis.js", "pm-ask.js", "samples.js", "paths.js", "return.js") })) "Public repository scope" "only the accessibility panel, local data assistant, gallery navigation and reviewed form scripts are tracked"
 Add-Check (-not ($trackedFiles | Where-Object { $_ -match '(?i)^images/.*(?:screenshot|chatbot|prompt).*\.(?:png|jpe?g|webp)$' })) "Public repository scope" "internal working screenshots are not tracked"
 $corruptionScan = ($claimFiles + @("checkout.html", "terms-of-service.html")) | Select-Object -Unique
 foreach ($file in $corruptionScan) {

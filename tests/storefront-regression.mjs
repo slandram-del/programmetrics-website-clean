@@ -37,13 +37,22 @@ test('all public pages use the local accessibility panel, with no trackers or ne
      assert.ok(html.includes("connect-src 'none'; form-action 'none'"));
      for(const part of ['intent','series','analysis','ask']){
        const name='pm-'+part+'.js';
-       const version=['analysis','ask'].includes(part)?2:1;
+       const version=part==='ask'?3:part==='analysis'?2:1;
        const tag='<script src="'+name+'?v='+version+'" defer></script>';
        assert.ok(remaining.includes(tag),name);
        remaining=remaining.replace(tag,'');
        assert.doesNotMatch(read(name),/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|innerHTML|eval)\b|document\.cookie|https?:\/\//i,name);
      }
    }
+   if(file==='index.html'){
+     for(const name of ['samples','paths']){
+       const tag='<script '+(name==='paths'?'defer src="paths.js?v=1"':'src="samples.js?v=1" defer')+'></script>';
+       assert.ok(remaining.includes(tag),name);
+       remaining=remaining.replace(tag,'');
+       assert.doesNotMatch(read(name+'.js'),/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|innerHTML|eval)\b|document\.cookie|https?:\/\//i);
+     }
+   }
+   if(file.startsWith('preview-'))remaining=remaining.replace('<script src="return.js?v=1" defer></script>','');
    assert.doesNotMatch(remaining,/<script\b/i,file);
  }
  for(const file of readdirSync(resolve(root,'resources')).filter(f=>f.endsWith('.html'))){
@@ -51,8 +60,8 @@ test('all public pages use the local accessibility panel, with no trackers or ne
  }
 });
 
-test('template-first navigation and old product boundaries',()=>{
- const h=read('index.html');assert.match(h,/Get free resources/);assert.match(h,/Explore templates/);
+test('insights-first navigation and existing product boundaries',()=>{
+ const h=read('index.html');assert.match(h,/Try AI insights/);assert.match(h,/Browse examples/);
  assert.match(h,/Essential Insights/);assert.match(h,/\$49 per analysis order/);assert.match(h,/unrestricted public checkout is not yet available/);
  const g=read('templates-workflow-apps.html');assert.match(g,/Starter workbook catalog/);assert.match(g,/Downloads are not yet available/);assert.match(g,/preparing free delivery by verified email/);assert.match(g,/will not include an Essential Insights analysis/);
  for(const path of ['program-evaluation-dashboard-sample.html','monthly-reporting-automation-sample.html','survey-reporting-sample.html','referral-service-tracker-sample.html'])assert.ok(g.includes(path));
@@ -102,7 +111,7 @@ test('catalog grouping and classic-themed bundle emphasis preserve all seven pla
 test('compact navigation keeps every public destination and no-script controls',()=>{
  const paths=["index.html","templates-workflow-apps.html","reporting-quick-start.html","beta-testers.html","checkout.html","contact.html","monthly-reporting-automation-template.html","one-time-analytics.html","pricing.html","privacy-policy.html","program-evaluation-dashboard-template.html","program-evaluation-demo.html","referral-service-tracker-template.html","refund-liability-policy.html","security-data-use.html","studio-subscriptions.html","studio.html","survey-reporting-template.html","terms-of-service.html"];
  for(const p of paths){const h=read(p);assert.match(h,/<details class="pm-mobile-menu">/);assert.match(h,/<summary><span>Menu<\/span>/);assert.match(h,/site-navigation\.css\?v=20261231-pm/);assert.match(h,/<nav class="pm-desktop-nav" aria-label="Primary navigation">/);for(const href of ['index.html#top','templates-workflow-apps.html','reporting-quick-start.html','pricing.html','one-time-analytics.html','studio-subscriptions.html','security-data-use.html','contact.html'])assert.ok(h.includes('href="'+href+'"'),p+' '+href);}
- assert.match(read('index.html'),/href="templates-workflow-apps.html#offline-catalog">Explore templates/);
+ assert.match(read('index.html'),/href="templates-workflow-apps.html#offline-catalog">Templates/);
 });
 
 test('all seven offline catalog cards link to safe, distinctive sample previews',()=>{
@@ -110,7 +119,7 @@ test('all seven offline catalog cards link to safe, distinctive sample previews'
  const ids=['kpi','monthly','survey','business','grant','project','complete-toolkit'];
  const cards=[...h.matchAll(/class="sf-card sf-product-link" href="preview-([^"]+)\.html"/g)].map(m=>m[1]);
  assert.deepEqual(cards,ids);
- for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/not available for purchase yet/i);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p.replace(accessScript,''),/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
+ for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/not available for purchase yet/i);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p.replace(accessScript,'').replace('<script src="return.js?v=1" defer></script>',''),/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
  assert.match(read('preview-business.html'),/8,800/);
  assert.match(read('preview-business.html'),/3,400/);
 });
@@ -136,7 +145,9 @@ test('both workbook galleries lead to four read-only, fictional samples',()=>{
  for(const name of names){
    const path=name+'-template.html', detail=read(path);
    const target=name+'-sample.html',sample=read(target);
-   for(const g of ['index.html','templates-workflow-apps.html'])assert.ok(read(g).includes('<a class="sf-card sf-workbook" href="'+target+'?v=3">'));
+   assert.ok(read('templates-workflow-apps.html').includes('<a class="sf-card sf-workbook" href="'+target+'?v=3">'));
+   assert.ok(read('index.html').includes('<a class="example" href="'+target+'">'));
+   assert.match(sample,/href="index.html\?topic=(?:business|programs|surveys)#examples">Back to examples/);
    assert.ok(detail.includes('href="'+target+'?v=3">Open interactive dashboard'));
    assert.doesNotMatch(detail,/href="#sample"/);
    assert.ok(sample.includes('href="'+path+'?v=3"'));
@@ -165,4 +176,22 @@ test('the arrow, wordmark and motto follow visitors across the site and offline'
     assert.ok(html.includes(offlineHeader(name==='quick-data-tools'?'Free offline edition':'Free resource')),name);
     assert.doesNotMatch(html,/<img\b|<link\b/i);
   }
+});
+
+test('approved homepage gallery contains every public example and distinct topic filters',()=>{
+ const h=read('index.html');
+ assert.doesNotMatch(h,/noindex|reporting tools for nonprofits/i);
+ for(const topic of ['business','projects','surveys','programs']){
+   assert.ok(h.includes('data-topic="'+topic+'"'));
+   assert.ok(h.includes('id="set-'+topic+'"'));
+ }
+ for(const file of readdirSync(root).filter(f=>/^preview-.*\.html$|.*-sample\.html$/.test(f))){
+   assert.ok(h.includes('href="'+file+'"'),file);
+   assert.doesNotMatch(read(file),/noindex/i,file);
+ }
+ assert.ok(h.includes('id="why"'));
+ assert.ok(h.includes('id="ask-summary"'));
+ assert.match(h,/id="metric-3"[^>]*checked/);
+ assert.match(read('paths.js'),/history.replaceState/);
+ assert.match(read('return.js'),/index.html\?topic=/);
 });
