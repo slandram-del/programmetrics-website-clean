@@ -58,7 +58,7 @@ for(const [id,s] of Object.entries(samples)){
 <link rel="stylesheet" href="dashboard-sample.css?v=1">
 </head><body>
 <header><nav><a class="brand" href="index.html#top">ProgramMetrics<span>.io</span></a>
-<a class="back" href="${from}">← Back to template</a></nav></header>
+<a class="back" href="${from}?v=3">About this workbook</a></nav></header>
 <main>
 <p class="eyebrow">Sample dashboard · Fictional data</p>
 <h1>${s.title}</h1>
@@ -68,7 +68,7 @@ ${cards}
 ${controls}
 ${panels}
 </fieldset>
-<footer><a href="templates-workflow-apps.html#catalog">All workbook previews →</a><a href="reporting-quick-start.html">Free resources →</a></footer>
+<footer><a href="templates-workflow-apps.html?v=3#catalog">All workbook previews →</a><a href="reporting-quick-start.html">Free resources →</a></footer>
 </main></body></html>\n`;
   if(process.argv.includes('--check')){
     if(html!==readFileSync(file,'utf8'))throw new Error('Rebuild '+id);
