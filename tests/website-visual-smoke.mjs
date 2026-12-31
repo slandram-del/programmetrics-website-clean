@@ -66,8 +66,23 @@ try {
         }
       }
       if(file.endsWith('-template.html')){
-        await page.locator('a[href="#sample"]').first().click();
-        if(!page.url().endsWith('#sample') || !await page.locator('#sample').isVisible())throw new Error('Sample navigation failed: '+file);
+        const target=file.replace('-template.html','-sample.html');
+        await page.getByRole('link',{name:'View sample dashboard',exact:true}).click();
+        if(!page.url().endsWith('/'+target) || !await page.getByText('Sample dashboard · Fictional data',{exact:true}).isVisible())throw new Error('Sample navigation failed: '+file);
+        const views=new Set();
+        for(const metric of await page.locator('fieldset label').all()){
+          await metric.click();
+          if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw new Error('Dashboard overflow: '+target);
+          const selected=page.locator('section.panel:visible');
+          if(await selected.count()!==1)throw new Error('Missing chart: '+target);
+          views.add(await selected.locator('h2').innerText());
+        }
+        if(views.size!==3)throw new Error('Metric switch failed: '+target);
+        await page.emulateMedia({media:'print'});
+        if(!await page.locator('.panel:visible').isVisible() || await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)!=='rgb(255, 255, 255)')throw new Error('Dashboard print failed: '+target);
+        await page.emulateMedia({media:'screen'});
+        await page.getByRole('link',{name:/Back to template/}).click();
+        if(!page.url().endsWith('/'+file))throw new Error('Sample return failed: '+target);
         const info=page.locator('main details summary').first();
         if(await info.count()){
           await info.click();

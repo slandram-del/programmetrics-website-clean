@@ -92,7 +92,13 @@ test('both workbook galleries lead to four read-only, fictional samples',()=>{
  for(const name of names){
    const path=name+'-template.html', detail=read(path);
    for(const g of ['index.html','templates-workflow-apps.html'])assert.ok(read(g).includes('<a class="sf-card sf-workbook" href="'+path+'">'));
-   assert.ok(detail.includes('href="#sample"') && detail.includes('id="sample"'));
+   const target=name+'-sample.html',sample=read(target);
+   assert.ok(detail.includes('href="'+target+'">View sample dashboard'));
+   assert.doesNotMatch(detail,/href="#sample"/);
+   assert.ok(sample.includes('href="'+path+'"'));
+   assert.match(sample,/Sample dashboard · Fictional data/);
+   assert.equal((sample.match(/type="radio"/g)||[]).length,3);
+   assert.doesNotMatch(sample,/<(?:script|form|iframe)\b|\.xlsx|\bdownload\s*=/i);
    assert.match(detail,/fictional/i);
    assert.match(detail,/Email-verified downloads are not available yet/);
    assert.doesNotMatch(detail,/<(?:form|input|button|script)\b|\.xlsx|\bdownload\s*=/i);

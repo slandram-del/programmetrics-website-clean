@@ -47,7 +47,12 @@ foreach ($page in $productPages) {
     $path = Join-Path $root $page
     Assert-Template (Test-Path -LiteralPath $path -PathType Leaf) "$page exists"
     $content = Get-Content -LiteralPath $path -Raw
-    Assert-Template ($content.Contains('href="#sample"') -and $content.Contains('id="sample"')) "$page links to a dashboard sample"
+    $samplePage = $page.Replace('-template.html', '-sample.html')
+    $samplePath = Join-Path $root $samplePage
+    Assert-Template ($content.Contains('href="' + $samplePage + '">View sample dashboard') -and (Test-Path -LiteralPath $samplePath -PathType Leaf)) "$page opens a separate dashboard"
+    $sample = Get-Content -LiteralPath $samplePath -Raw
+    Assert-Template ($sample.Contains('href="' + $page + '"') -and $sample.Contains('Fictional data')) "$samplePage returns to its template and identifies the example"
+    Assert-Template (-not [regex]::IsMatch($sample, '(?i)<(?:script|form)\b|\bdownload\s*=|\.xlsx')) "$samplePage exposes no workbook, submissions or scripts"
     Assert-Template ($content.Contains("Email-verified downloads are not available yet.")) "$page states download availability"
     Assert-Template (-not [regex]::IsMatch($content, '(?i)<(?:form|input|button|script)\b|\bdownload\s*=')) "$page offers a preview without collection, disabled controls or distribution"
     Assert-Template (-not [regex]::IsMatch($content, '(?i)href="[^"]+\.xlsx(?:[?#][^"]*)?"')) "$page exposes no direct workbook link"

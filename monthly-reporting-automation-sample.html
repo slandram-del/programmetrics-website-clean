@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Monthly reporting | Sample dashboard | ProgramMetrics</title>
+<link rel="stylesheet" href="dashboard-sample.css?v=1">
+</head><body>
+<header><nav><a class="brand" href="index.html#top">ProgramMetrics<span>.io</span></a>
+<a class="back" href="monthly-reporting-automation-template.html">← Back to template</a></nav></header>
+<main>
+<p class="eyebrow">Sample dashboard · Fictional data</p>
+<h1>Monthly reporting</h1>
+<p class="period">January to June 2026</p>
+<dl class="wb-metrics">
+              <div><dt>Source-month records</dt><dd>18</dd></div>
+              <div><dt>On-time refresh rate</dt><dd>94.4%</dd></div>
+              <div><dt>Validation pass rate</dt><dd>94.4%</dd></div>
+              <div><dt>Open issues</dt><dd>3</dd></div>
+            </dl>
+<fieldset><legend>Choose a metric</legend>
+<input type="radio" name="metric" id="m0" checked><label for="m0">Issues</label>
+<input type="radio" name="metric" id="m1"><label for="m1">On time</label>
+<input type="radio" name="metric" id="m2"><label for="m2">Validation</label>
+<section class="panel p0" aria-labelledby="title0">
+      <div class="chart"><h2 id="title0">Open issues</h2>
+      <p class="scale">Month · Scale from 0 to 3</p>
+      <dl class="bars"><div class="bar"><dt>January</dt><dd><span aria-hidden="true" style="--fill:0.00%"></span>0</dd></div>
+<div class="bar"><dt>February</dt><dd><span aria-hidden="true" style="--fill:0.00%"></span>0</dd></div>
+<div class="bar"><dt>March</dt><dd><span aria-hidden="true" style="--fill:0.00%"></span>0</dd></div>
+<div class="bar"><dt>April</dt><dd><span aria-hidden="true" style="--fill:33.33%"></span>1</dd></div>
+<div class="bar"><dt>May</dt><dd><span aria-hidden="true" style="--fill:66.67%"></span>2</dd></div>
+<div class="bar"><dt>June</dt><dd><span aria-hidden="true" style="--fill:0.00%"></span>0</dd></div></dl></div>
+      <div class="readout"><h3>What stands out</h3><p>May accounts for two of the three open issues. April accounts for the other one.</p><p class="method">Issue counts are summed across three sources for each reporting month. One source can have multiple issues.</p></div>
+    </section>
+<section class="panel p1" aria-labelledby="title1">
+      <div class="chart"><h2 id="title1">On-time refresh rate</h2>
+      <p class="scale">Month · Scale from 0 to 100%</p>
+      <dl class="bars"><div class="bar"><dt>January</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>February</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>March</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>April</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>May</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>June</dt><dd><span aria-hidden="true" style="--fill:66.70%"></span>66.7%</dd></div></dl></div>
+      <div class="readout"><h3>What stands out</h3><p>Through May, all three sources were refreshed on time each month. In June, one refresh was still pending.</p><p class="method">Each monthly rate uses three source records. Overall, 17 of 18 refreshes were on time.</p></div>
+    </section>
+<section class="panel p2" aria-labelledby="title2">
+      <div class="chart"><h2 id="title2">Validation pass rate</h2>
+      <p class="scale">Month · Scale from 0 to 100%</p>
+      <dl class="bars"><div class="bar"><dt>January</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>February</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>March</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>April</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div>
+<div class="bar"><dt>May</dt><dd><span aria-hidden="true" style="--fill:66.70%"></span>66.7%</dd></div>
+<div class="bar"><dt>June</dt><dd><span aria-hidden="true" style="--fill:100.00%"></span>100%</dd></div></dl></div>
+      <div class="readout"><h3>What stands out</h3><p>In May one of the three sources had a validation warning, even though every source was refreshed on time.</p><p class="method">Only a pass counts toward this rate. Across the six months, 17 of 18 records passed.</p></div>
+    </section>
+</fieldset>
+<footer><a href="templates-workflow-apps.html#catalog">All workbook previews →</a><a href="reporting-quick-start.html">Free resources →</a></footer>
+</main></body></html>
