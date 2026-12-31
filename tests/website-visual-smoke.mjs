@@ -31,6 +31,26 @@ try {
   for (const viewport of viewports) {
     const context = await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
     await context.route(/^https?:\/\//,route=>route.request().url().startsWith(localOrigin+'/')?route.continue():route.abort());
+    // Verify the first tap from each public gallery, including real touch events.
+    const touch=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},isMobile:true,hasTouch:true});
+    const tab=await touch.newPage();
+    for(const gallery of ['index.html','templates-workflow-apps.html']){
+      await tab.goto(localOrigin+'/'+gallery);
+      for(const file of pages.filter(f=>f.endsWith('-template.html'))){
+        const dest=file.replace('-template.html','-sample.html?v=3');
+        const enter=async locator=>{
+          await Promise.all([tab.waitForURL(localOrigin+'/'+dest),locator.tap()]);
+          await tab.getByText('Choose a metric',{exact:true}).waitFor({state:'visible'});
+        };
+        await enter(tab.locator('a.sf-workbook[href="'+dest+'"] .sf-link'));
+        if(gallery==='index.html'){
+          await Promise.all([tab.waitForURL(localOrigin+'/'+file+'?v=3'),tab.getByText('About this workbook').tap()]);
+          await enter(tab.locator('.hero-actions .primary'));
+        }
+        await tab.goto(localOrigin+'/'+gallery);
+      }
+    }
+    await touch.close();
     for (const file of pages) {
       const page = await context.newPage();
       await page.goto('file://'+resolve(file),{waitUntil:'load'});
@@ -66,8 +86,8 @@ try {
         }
       }
       if(file.endsWith('-template.html')){
-        const target=file.replace('-template.html','-sample.html');
-        await page.getByRole('link',{name:'View sample dashboard',exact:true}).click();
+        const target=file.replace('-template.html','-sample.html?v=3');
+        await page.getByRole('link',{name:/^Open interactive dashboard/}).click();
         if(!page.url().endsWith('/'+target) || !await page.getByText('Sample dashboard · Fictional data',{exact:true}).isVisible())throw new Error('Sample navigation failed: '+file);
         const views=new Set();
         for(const metric of await page.locator('fieldset label').all()){
@@ -81,8 +101,8 @@ try {
         await page.emulateMedia({media:'print'});
         if(!await page.locator('.panel:visible').isVisible() || await page.evaluate(()=>getComputedStyle(document.body).backgroundColor)!=='rgb(255, 255, 255)')throw new Error('Dashboard print failed: '+target);
         await page.emulateMedia({media:'screen'});
-        await page.getByRole('link',{name:/Back to template/}).click();
-        if(!page.url().endsWith('/'+file))throw new Error('Sample return failed: '+target);
+        await page.getByRole('link',{name:'About this workbook'}).click();
+        if(!page.url().endsWith('/'+file+'?v=3'))throw new Error('Sample return failed: '+target);
         const info=page.locator('main details summary').first();
         if(await info.count()){
           await info.click();

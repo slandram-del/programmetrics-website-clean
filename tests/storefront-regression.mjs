@@ -11,7 +11,7 @@ test('template-first navigation and old product boundaries',()=>{
  const h=read('index.html');assert.match(h,/Get free resources/);assert.match(h,/Explore templates/);
  assert.match(h,/Essential Insights/);assert.match(h,/\$49 per analysis order/);assert.match(h,/unrestricted public checkout is not yet available/);
  const g=read('templates-workflow-apps.html');assert.match(g,/Starter workbook catalog/);assert.match(g,/Downloads are not yet available/);assert.match(g,/preparing free delivery by verified email/);assert.match(g,/will not include an Essential Insights analysis/);
- for(const path of ['program-evaluation-dashboard-template.html','monthly-reporting-automation-template.html','survey-reporting-template.html','referral-service-tracker-template.html'])assert.ok(g.includes(path));
+ for(const path of ['program-evaluation-dashboard-sample.html','monthly-reporting-automation-sample.html','survey-reporting-sample.html','referral-service-tracker-sample.html'])assert.ok(g.includes(path));
 });
 test('download destinations are local, actual, distinct text aids',()=>{
  const h=read('reporting-quick-start.html');for(const p of resources){assert.ok(existsSync(resolve(root,p)));assert.ok(h.includes('href="'+p+'" download='));const body=read(p);assert.ok(body.length>500);assert.match(body,/PROGRAMMETRICS/);assert.match(body,/not (?:a formula-driven workbook|automated checking)/);}
@@ -91,11 +91,11 @@ test('both workbook galleries lead to four read-only, fictional samples',()=>{
  const names=['program-evaluation-dashboard','monthly-reporting-automation','referral-service-tracker','survey-reporting'];
  for(const name of names){
    const path=name+'-template.html', detail=read(path);
-   for(const g of ['index.html','templates-workflow-apps.html'])assert.ok(read(g).includes('<a class="sf-card sf-workbook" href="'+path+'">'));
    const target=name+'-sample.html',sample=read(target);
-   assert.ok(detail.includes('href="'+target+'">View sample dashboard'));
+   for(const g of ['index.html','templates-workflow-apps.html'])assert.ok(read(g).includes('<a class="sf-card sf-workbook" href="'+target+'?v=3">'));
+   assert.ok(detail.includes('href="'+target+'?v=3">Open interactive dashboard'));
    assert.doesNotMatch(detail,/href="#sample"/);
-   assert.ok(sample.includes('href="'+path+'"'));
+   assert.ok(sample.includes('href="'+path+'?v=3"'));
    assert.match(sample,/Sample dashboard · Fictional data/);
    assert.equal((sample.match(/type="radio"/g)||[]).length,3);
    assert.doesNotMatch(sample,/<(?:script|form|iframe)\b|\.xlsx|\bdownload\s*=/i);

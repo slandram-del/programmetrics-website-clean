@@ -66,3 +66,11 @@
   .wb-page .wb-metrics dt,.wb-page .wb-tag,.wb-page .wb-note {font-size:1.15rem}
 }
 @media print {.wb-dashboard .wb-tag {display:none}}
+
+/* Keep the tap target stationary when a touch browser synthesizes hover. */
+.wb-page .hero-actions .button,.wb-page .hero-actions .button:hover {transform:none;transition:none;min-height:50px;touch-action:manipulation}
+.wb-page .hero-actions .button.primary:active {background:#b2f8ea}
+.wb-dashboard {position:relative;isolation:isolate}
+.wb-dashboard .wb-tag::after {content:"";position:absolute;inset:0;z-index:1;border-radius:18px}
+.wb-dashboard details {position:relative;z-index:2}
+.wb-dashboard .wb-tag:focus-visible::after {outline:3px solid #5eead4;outline-offset:3px}
