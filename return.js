@@ -5,4 +5,5 @@
     link.href='index.html?topic='+name+'#examples';
     link.textContent="Back to examples";
   }
+  PMLang.refresh();
 })();

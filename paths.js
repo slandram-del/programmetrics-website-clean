@@ -9,7 +9,7 @@
     for (const set of sets) set.hidden=set.id!==current.getAttribute("aria-controls");
     for (const link of document.querySelectorAll('a[href*="preview-"]')) link.search="?topic="+current.dataset.topic;
     const count = sets.find(set=>!set.hidden).children.length;
-    announcements.textContent = current.textContent+' · '+count+' examples';
+    announcements.textContent = current.textContent+' · '+count+(PMLang.lang==='es'?' ejemplos':' examples');
     if (save) {
       const url=new URL(location.href);
       url.searchParams.set("topic",current.dataset.topic);
@@ -22,6 +22,7 @@
   choices.hidden=false;
   for(const button of buttons)button.addEventListener("click",()=>choose(button.dataset.topic,true));
   window.addEventListener('pageshow',restore);
+  window.addEventListener('pm-language-change',restore);
   document.querySelectorAll('.reveal').forEach(item=>item.addEventListener('toggle',()=>{
     const button = document.querySelector('.ask-open');
     const opened = [...document.querySelectorAll('.reveal')].some(d=>d.open && d.offsetWidth);

@@ -1,0 +1,9 @@
+.pm-language{font:inherit;font-size:.82rem;font-weight:650;max-width:5.7rem;min-width:0;padding:.36rem .32rem;color:#e9fcff;background:#102d40;border:1px solid #46717e;border-radius:7px;cursor:pointer;flex-shrink:0}
+.pm-language:focus-visible{outline:2px solid #5eead4;outline-offset:3px}
+#pm-language-note{margin:0;padding:.55rem 1rem;text-align:center;background:#e1f7f3;color:#17413e;font-size:.84rem}
+#pm-language-note[hidden]{display:none}
+#ask .pm-language{margin-inline:.25rem}
+@media(max-width:600px){header .pm-language{width:47px;padding:.4rem .15rem}header #pm-access-open span{display:none}header #pm-access-open{min-width:0;padding:.45rem}header.site-header{gap:.35rem}}
+
+@media(max-width:540px){body header.site-header:has(.pm-language) .pm-signature{width:min(220px,calc(100% - 175px));flex-shrink:1}body header:not(.site-header):has(.pm-language) .pm-signature{width:min(220px,calc(100% - 120px))}#ask .pm-language{max-width:48px}#ask .ask-top{gap:5px}#ask .ask-top>div{min-width:0}#ask .ask-top h2{font-size:1.05em}}
+@media(max-width:373px){body header.site-header:has(.pm-language) .pm-signature{width:calc(100% - 153px)}}

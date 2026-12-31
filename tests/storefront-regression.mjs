@@ -13,6 +13,9 @@ const pages=['index.html','templates-workflow-apps.html','reporting-quick-start.
 const resources=['resources/monthly-report-planner.txt','resources/data-quality-checklist.txt'];
 const accessScript='<script src="accessibility.js?v=1" defer></script>';
 const digest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'accessibility.js'))).digest('base64');
+const languageDigest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'pm-language.js'))).digest('base64');
+const languageScript='<script src="pm-language.js?v=1" defer></script>';
+const sampleLanguageScript='<script src="pm-language.js?v=1" defer integrity="'+languageDigest+'"></script>';
 const sampleScript='<script src="accessibility.js?v=1" defer integrity="'+digest+'"></script>';
 
 test('all public pages use the local accessibility panel, with no trackers or new network calls',()=>{
@@ -31,13 +34,16 @@ test('all public pages use the local accessibility panel, with no trackers or ne
    assert.equal(html.split('<link rel="stylesheet" href="accessibility.css?v=1">').length,2,file);
    assert.equal(html.split(script).length,2,file);
    if(sample)assert.ok(html.includes("script-src '"+digest+"'"),file);
-   let remaining=html.replace(script,'');
+   const langScript=sample?sampleLanguageScript:languageScript;
+   assert.ok(html.includes(langScript),file);
+   if(sample)assert.ok(html.includes(languageDigest),file);
+   let remaining=html.replace(script,'').replace(langScript,'');
    if(formScripts[file])remaining=remaining.replace(formScripts[file],'');
    if(file==='index.html'){
      assert.ok(html.includes("connect-src 'none'; form-action 'none'"));
-     for(const part of ['intent','series','analysis','ask']){
+     for(const part of ['intent','series','analysis','analysis-es','ask']){
        const name='pm-'+part+'.js';
-       const version=part==='ask'?3:part==='analysis'?2:1;
+       const version=part==='ask'?4:part==='analysis'?2:1;
        const tag='<script src="'+name+'?v='+version+'" defer></script>';
        assert.ok(remaining.includes(tag),name);
        remaining=remaining.replace(tag,'');
@@ -69,7 +75,7 @@ test('insights-first navigation and existing product boundaries',()=>{
 test('download destinations are local, actual, distinct text aids',()=>{
  const h=read('reporting-quick-start.html');for(const p of resources){assert.ok(existsSync(resolve(root,p)));assert.ok(h.includes('href="'+p+'" download='));const body=read(p);assert.ok(body.length>500);assert.match(body,/PROGRAMMETRICS/);assert.match(body,/not (?:a formula-driven workbook|automated checking)/);}
  assert.equal([...h.matchAll(/\bdownload=/g)].length,5);
- assert.doesNotMatch(h.replace(accessScript,''),/<(?:form|input|script)\b/i);
+ assert.doesNotMatch(h.replace(accessScript,'').replace(languageScript,''),/<(?:form|input|script)\b/i);
  assert.match(h,/not formula-driven workbooks, automated analysis or compliance certification/);
 });
 test('no active checkout, uploads, or workbook links on storefront pages',()=>{
@@ -119,7 +125,7 @@ test('all seven offline catalog cards link to safe, distinctive sample previews'
  const ids=['kpi','monthly','survey','business','grant','project','complete-toolkit'];
  const cards=[...h.matchAll(/class="sf-card sf-product-link" href="preview-([^"]+)\.html"/g)].map(m=>m[1]);
  assert.deepEqual(cards,ids);
- for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/not available for purchase yet/i);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p.replace(accessScript,'').replace('<script src="return.js?v=1" defer></script>',''),/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
+ for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/not available for purchase yet/i);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p.replace(accessScript,'').replace(languageScript,'').replace('<script src="return.js?v=1" defer></script>',''),/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
  assert.match(read('preview-business.html'),/8,800/);
  assert.match(read('preview-business.html'),/3,400/);
 });
@@ -153,10 +159,10 @@ test('both workbook galleries lead to four read-only, fictional samples',()=>{
    assert.ok(sample.includes('href="'+path+'?v=3"'));
    assert.match(sample,/Sample dashboard · Fictional data/);
    assert.equal((sample.match(/type="radio"/g)||[]).length,3);
-   assert.doesNotMatch(sample.replace(sampleScript,''),/<(?:script|form|iframe)\b|\.xlsx|\bdownload\s*=/i);
+   assert.doesNotMatch(sample.replace(sampleScript,'').replace(sampleLanguageScript,''),/<(?:script|form|iframe)\b|\.xlsx|\bdownload\s*=/i);
    assert.match(detail,/fictional/i);
    assert.match(detail,/Email-verified downloads are not available yet/);
-   assert.doesNotMatch(detail.replace(accessScript,''),/<(?:form|input|button|script)\b|\.xlsx|\bdownload\s*=/i);
+   assert.doesNotMatch(detail.replace(accessScript,'').replace(languageScript,''),/<(?:form|input|button|script)\b|\.xlsx|\bdownload\s*=/i);
  }
 });
 

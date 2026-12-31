@@ -16,15 +16,16 @@
   const scroll=el('scroll'), question=el('question'), rows=el('rows');
   let data, opener, activeSample, previous, raw='';
   const sampleIndex = () => Number(document.querySelector('input[name="snapshot"]:checked').value);
-  const label = () => (data.example ? 'Fictional example · ' : '') + data.name;
-  const format = value => PMAnalysis.fmt(value,data.unit);
+  const t=s=>PMLang.t(s), es=()=>PMLang.lang==='es';
+  const label = () => (data.example ? t('Fictional example')+' · ' : '') + data.name;
+  const format = value => (es()?PMAnalysisEs:PMAnalysis).fmt(value,data.unit);
 
   function draw() {
     const chart=el('plot'), body=rows.querySelector('tbody');
     chart.replaceChildren();
     body.replaceChildren();
     rows.open=false;
-    rows.querySelector('summary').textContent = 'View '+data.rows.length+' rows'+(data.target===null?'':' · Target '+(data.lower?'≤ ':'≥ ')+format(data.target));
+    rows.querySelector('summary').textContent = (es()?'Ver ':'View ')+data.rows.length+(es()?' filas':' rows')+(data.target===null?'':' · '+t('Target')+' '+(data.lower?'≤ ':'≥ ')+format(data.target));
     const values=data.rows.map(r=>r.value).filter(v=>v!==null);
     const min=Math.min(...values,0),max=Math.max(...values,0);
     const range=max-min || 1;
@@ -62,9 +63,9 @@
     const prompts=el('chips');
     prompts.replaceChildren();
     for (const [id,text] of choices.slice(0,3)) {
-      const chip=node('button',text);
+      const chip=node('button',t(text));
       chip.type='button';
-      chip.addEventListener('click',()=>respond(id==='target'?'Did we meet the target?':text));
+      chip.addEventListener('click',()=>respond(t(id==='target'?'Did we meet the target?':text)));
       prompts.append(chip);
     }
   }
@@ -72,11 +73,11 @@
   function report(result, prompt, box) {
     const lines=[label(),prompt,result.title,result.detail,result.note,result.math].filter(Boolean);
     const tools=node('div',undefined,'ask-tools');
-    const copy=node('button','Copy'), print=node('button','Print');
+    const copy=node('button',t('Copy')), print=node('button',t('Print'));
     copy.addEventListener('click',async()=>{
       try{
         await navigator.clipboard.writeText(lines.join('\n'));
-        if(copy.isConnected) copy.textContent='Copied';
+        if(copy.isConnected) copy.textContent=t('Copied');
       } catch {
         const area=node('textarea');
         area.value=lines.join('\n');
@@ -107,19 +108,19 @@
   function respond(text,initial=false) {
     const prompt=text.trim();
     if(!prompt){question.focus();return;}
-    const explain = previous?.math && /^(?:explain (?:it|that|this)|what does (?:it|that|this) mean|show (?:me )?(?:the )?math|how did you (?:calculate|get) (?:it|that|this))[?!.]*$/i.test(prompt);
-    const result=explain ? {title:previous.title, detail:previous.math, note:previous.note,intent:previous.intent} : PMAnalysis.answer(data,data.example && /^what changed (in )?(june|jun|this month)\??$/i.test(prompt)?'Compare May and June':prompt);
+    const explain = previous?.math && (es()? /^(?:explícame eso|explicame eso|explica eso|ver el cálculo|cómo lo calculaste)[?!.]*$/i.test(prompt): /^(?:explain (?:it|that|this)|what does (?:it|that|this) mean|show (?:me )?(?:the )?math|how did you (?:calculate|get) (?:it|that|this))[?!.]*$/i.test(prompt));
+    const result=explain ? {title:previous.title, detail:previous.math, note:previous.note,intent:previous.intent} : es()?PMAnalysisEs.answer(data,prompt):PMAnalysis.answer(data,data.example && /^what changed (in )?(june|jun|this month)\??$/i.test(prompt)?'Compare May and June':prompt);
     if(!explain) previous=result;
     const turn=node('div',undefined,'ask-turn');
     if(!initial) turn.append(node('p',prompt,'ask-prompt'));
     const box=node('div',undefined,'ask-answer');
-    box.append(node('span',initial?'At a glance':label(),'ask-eyebrow'),node('h3',result.title),node('p',result.detail));
+    box.append(node('span',initial?t('At a glance'):label(),'ask-eyebrow'),node('h3',result.title),node('p',result.detail));
     if(result.note) box.append(node('p',result.note,'ask-note'));
     if(result.math){
       const calc=node('details');
-      calc.append(node('summary','Show the math'),node('p',result.math));
+      calc.append(node('summary',t('Show the math')),node('p',result.math));
       box.append(calc);
-      report(result,initial?'Overview':prompt,box);
+      report(result,initial?t('Overview'):prompt,box);
     }
     turn.append(box);
     log.append(turn);
@@ -134,16 +135,16 @@
   function resetChat(){
     clearPrint();
     log.replaceChildren();
-    respond('Overview',true);
+    respond(t('Overview'),true);
   }
   function display(next) {
     data=next;
-    launcher.querySelector('span').textContent=data.example?'Ask a follow-up':'Resume my data chat';
-    document.querySelector('.start').textContent=data.example?'Try AI insights':'Resume my chat';
+    launcher.querySelector('span').textContent=t(data.example?'Ask a follow-up':'Resume my data chat');
+    document.querySelector('.start').textContent=t(data.example?'Try AI insights':'Resume my chat');
     source.hidden=el('sample-label').hidden=!data.example;
     el('clear').hidden=el('own').hidden=el('name').hidden=!!data.example;
     el('name').textContent=data.example?'':data.name;
-    el('edit').textContent=data.example?'Use my data':'Edit data';
+    el('edit').textContent=t(data.example?'Use my data':'Edit data');
     editor.hidden=true;
     chat.hidden=false;
     draw();
@@ -162,7 +163,8 @@
     source.selectedIndex=index;
     raw='';
     clearEditor();
-    display(pmExamples[index]);
+    const base=pmExamples[index];
+    display({...base,name:t(base.name),rows:base.rows.map(r=>({...r,label:t(r.label)}))});
   }
   function edit(){
     clearEditor();
@@ -194,13 +196,13 @@
     try {
       next=PMSeries.parse(el('values').value,el('unit').value,el('target').value);
     } catch(error){
-      el('error').textContent=error.message;
+      el('error').textContent=es()?'Revisa el formato: incluye al menos dos valores numéricos, etiquetas únicas, una unidad consistente y punto decimal. Usa hasta 120 filas y NA para faltantes. ('+error.message+')':error.message;
       el('error').hidden=false;
       el('error').focus();
       return;
     }
     raw=el('values').value;
-    next.name=el('measure').value.trim() || 'My measure';
+    next.name=el('measure').value.trim() || t('My measure');
     next.lower=el('rule').value==='lower';
     clearEditor();
     display(next);
@@ -211,7 +213,7 @@
     if(event.key==='Enter' && !event.isComposing){event.preventDefault();respond(question.value);}
   });
   el('reset').addEventListener('click',resetChat);
-  el('summary').addEventListener('click',()=>respond('Executive summary'));
+  el('summary').addEventListener('click',()=>respond(t('Executive summary')));
   source.addEventListener('change',()=>{
     const radio=document.getElementById('metric-'+source.selectedIndex);
     if(radio) {
@@ -229,7 +231,7 @@
     opener=trigger;
     if(!data || (trigger===launcher && data.example && activeSample!==sampleIndex())) sample(sampleIndex());
     panel.showModal();
-    if(trigger===launcher && data.example && log.childElementCount===1) respond('Compare May and June');
+    if(trigger===launcher && data.example && log.childElementCount===1) respond(t('Compare May and June'));
     el('close').focus({preventScroll:true});
   }
   function close(){
@@ -257,5 +259,6 @@
     if(panel.open) panel.close();
     sample(sampleIndex());
   });
+  window.addEventListener('pm-language-change',()=>{if(!data)return;if(!editor.hidden){if(data.example){const base=pmExamples[activeSample];data={...base,name:t(base.name),rows:base.rows.map(r=>({...r,label:t(r.label)}))};}return;}if(data.example)sample(activeSample);else display(data);});
   handleLink();
 })();
