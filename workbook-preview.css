@@ -13,7 +13,7 @@
   box-shadow:0 0 0 6px #ffffff19,0 16px 42px #07182761;scroll-margin-top:124px;
   font-variant-numeric:tabular-nums;line-height:1.35;overflow-wrap:anywhere}
 .wb-dashboard:target,.wb-page .button:focus-visible,.wb-page .about-box a:focus-visible {outline:3px solid #5eead4;outline-offset:4px}
-.wb-tag {font-size:.82rem;color:var(--teal);font-weight:700;margin:0 0 6px}
+.wb-tag {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;font-size:.82rem;color:var(--teal);font-weight:700;margin:0 0 6px}
 .wb-dashboard h2 {font-size:clamp(1.4rem,2.1vw,2rem)}
 .wb-dashboard h3 {font-size:1rem;line-height:1.35}
 .wb-dashboard dd {margin:0}
@@ -33,7 +33,7 @@
 .wb-dashboard details p {margin:6px 0 0;line-height:1.5;font-size:.95rem}
 .wb-page .about-box h2 {font-size:1.45rem;color:white}
 .wb-page .about-box a {color:#5eead4;text-decoration:underline;text-underline-offset:4px}
-@media(max-width:960px) {
+@media(max-width:1050px) {
   .wb-page .product-hero-grid {grid-template-columns:minmax(0,1fr);max-width:650px}
   .wb-dashboard {scroll-margin-top:84px}
 }
@@ -58,3 +58,11 @@
   .wb-bars span::after {background:none;border-bottom:7px solid #1b665f;box-sizing:border-box}
   .wb-dashboard details:not([open]) {display:none}
 }
+
+/* Accommodate tall, desktop-width webviews on phones. */
+@media(min-width:800px) and (max-width:1050px) and (orientation:portrait) {
+  .wb-page .product-hero-grid {max-width:800px}
+  .wb-page .hero-subtitle,.wb-page .hero-actions a,.wb-page .wb-bars,.wb-page .wb-dashboard summary {font-size:1.28rem}
+  .wb-page .wb-metrics dt,.wb-page .wb-tag,.wb-page .wb-note {font-size:1.15rem}
+}
+@media print {.wb-dashboard .wb-tag {display:none}}
