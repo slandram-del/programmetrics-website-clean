@@ -30,6 +30,14 @@ body.home {
 .home .site-header .pm-desktop-nav a:last-child {border:1px solid #547487;padding:9px 22px;border-radius:9px}
 .home .site-header .pm-desktop-nav a:hover{color:var(--mint);border-color:var(--mint)}
 
+/* Share extra screen height between sections. Longer pages scroll normally. */
+@media screen {
+  body.home{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  .home main{display:flex;flex-direction:column;flex:1 0 auto}
+  .home :is(.lead-zone,.free-tools,.samples){display:flex;flex-direction:column;justify-content:center;flex:1 0 auto}
+  .home .lead-zone{flex-grow:2}
+}
+
 /* Hero */
 .lead-zone {
   position:relative;isolation:isolate;color:white;overflow:hidden;
@@ -203,7 +211,8 @@ body.home {
   .lead-text .intro{font-size:17px}
   .home .start-links a{font-size:14px;gap:5px}
 }
-@media(max-width:860px){
+/* Phones can present a desktop-width viewport even in tall portrait mode. */
+@media(max-width:860px), screen and (max-aspect-ratio: 7/10){
   .lead-wrap{display:flex;flex-direction:column;align-items:center;padding:52px 0;gap:37px}
   .lead-text{text-align:center}
   .home #headline{font-size:clamp(48px,9.2vw,68px)}
@@ -221,6 +230,8 @@ body.home {
   .snapshot .delta{display:flex;align-items:center;background:#13e1ae17;padding:5px 9px}
   .snapshot .delta span{font-size:13px}
   .chart-header>span{font-size:12px}
+}
+@media(max-width:860px){
   .home .free-tools{padding:33px 0}
   .tool-heading{margin-bottom:15px}
   .tool-strip{grid-template-columns:1fr}
@@ -236,6 +247,40 @@ body.home {
   .foot details,.foot summary{margin-inline:auto}
   .legal-row{flex-wrap:wrap-reverse;width:100%}
   .foot nav a,.foot .footer-legal a {padding-block:6px}
+}
+@media screen and (min-width:861px) and (max-aspect-ratio: 7/10){
+  .home .site-header .pm-mobile-menu summary{font-size:18px;min-height:54px;padding-inline:18px}
+  .home .site-header .pm-mobile-menu nav a{font-size:18px;min-height:56px}
+  .home #headline{font-size:clamp(68px,8.4vw,96px)}
+  .lead-text .overline{font-size:15px}
+  .lead-text .intro{font-size:23px;max-width:590px}
+  .home .start-links a{font-size:20px;min-height:63px}
+  .lead-text .reassurance{font-size:17px;gap:24px}
+  .snapshot{max-width:min(74vw,800px);padding:28px 32px}
+  .chart-header h2{font-size:25px}
+  .chart-header>span,.point>span,.point b{font-size:16px}
+  .snapshot label,.report-total>div span,.snapshot .delta,.snapshot .delta span{font-size:18px}
+  .snapshot label{min-height:48px}
+  .snapshot fieldset::before{height:52px}
+  .report-total strong{font-size:54px}
+  .plot{height:clamp(155px,17vw,210px)}
+  .home :is(.free-tools,.samples) h2{font-size:30px}
+  .home .tool-heading a,.home main .samples .sf-link{font-size:18px}
+  .home a.tool{flex-direction:column;text-align:center;text-wrap:balance;gap:10px}
+  .tool .glyph{display:none}
+  .tool img{width:68px}
+  .tool h3{font-size:20px}
+  .tool p{font-size:16px}
+  .samples>.page-width{display:block}
+  .dashboard-links{display:grid;grid-template-columns:1fr 1fr;margin-top:19px}
+  .samples .sf-workbook{min-height:66px;padding-inline:18px}
+  .foot nav a,.foot summary{font-size:16px}
+  .foot .footer-legal a,.legal-row p{font-size:14px}
+  .foot nav a{padding-block:8px}
+  @media(max-width:1000px){
+    .home .site-header .pm-signature{width:320px}
+    .home .pm-signature .pm-motto{font-size:14px}
+  }
 }
 @media(max-width:520px){
   body.home{--gutter:5vw}
