@@ -28,7 +28,7 @@ $productPages = @(
 
 Assert-Template ($gallery.Contains("Starter workbook catalog")) "gallery identifies the Starter workbook catalog"
 Assert-Template ($gallery.Contains("Downloads are not yet available")) "gallery keeps downloads unavailable"
-Assert-Template ($gallery.Contains("customer access is currently unavailable")) "gallery keeps customer access unavailable"
+Assert-Template ($gallery.Contains("preparing free delivery by verified email")) "gallery keeps customer access unavailable"
 Assert-Template ($gallery.Contains("will not include an Essential Insights analysis")) "gallery separates templates from analytics entitlements"
 Assert-Template (-not [regex]::IsMatch($gallery, '(?i)href="[^"]+\.xlsx(?:[?#][^"]*)?"')) "gallery exposes no direct workbook link"
 Assert-Template ($gallery.Contains('id="template-feedback-form"') -and $gallery.Contains('action="https://formspree.io/f/xlgqqdok"') -and $gallery.Contains('method="post"')) "feedback form uses the approved Formspree endpoint"
@@ -47,9 +47,9 @@ foreach ($page in $productPages) {
     $path = Join-Path $root $page
     Assert-Template (Test-Path -LiteralPath $path -PathType Leaf) "$page exists"
     $content = Get-Content -LiteralPath $path -Raw
-    Assert-Template ([regex]::IsMatch($content, '(?i)<button[^>]+disabled[^>]+aria-disabled="true"')) "$page disables its download control"
-    Assert-Template ($content.Contains("Downloads not yet available")) "$page states that downloads are unavailable"
-    Assert-Template ([regex]::IsMatch($content, '(?i)paid Pro edition.*price.*license.*fulfillment.*updates?.*support')) "$page identifies unresolved Pro release decisions"
+    Assert-Template ($content.Contains('href="#sample"') -and $content.Contains('id="sample"')) "$page links to a dashboard sample"
+    Assert-Template ($content.Contains("Email-verified downloads are not available yet.")) "$page states download availability"
+    Assert-Template (-not [regex]::IsMatch($content, '(?i)<(?:form|input|button|script)\b|\bdownload\s*=')) "$page offers a preview without collection, disabled controls or distribution"
     Assert-Template (-not [regex]::IsMatch($content, '(?i)href="[^"]+\.xlsx(?:[?#][^"]*)?"')) "$page exposes no direct workbook link"
     Assert-Template (-not [regex]::IsMatch($content, '(?i)mailto:[^"]*(?:buy|purchase|order)')) "$page exposes no purchase email shortcut"
 }
