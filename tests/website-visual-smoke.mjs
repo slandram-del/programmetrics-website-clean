@@ -1,3 +1,4 @@
+import { checkDisplaySettings } from './accessibility.mjs';
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
@@ -28,6 +29,7 @@ const browser = await chromium.launch({headless:true,executablePath:process.env.
 mkdirSync('visual-verification',{recursive:true});
 const results=[];
 try {
+  await checkDisplaySettings(browser,localOrigin);
   // Some phones report a desktop width in portrait. Check both the stacked
   // chart and the footer when a taller viewport has room for the entire page.
   for (const [width,height] of [[980,1768],[1080,1920],[1024,1366]]) {
@@ -166,8 +168,13 @@ try {
           await card.click();
           if(!page.url().endsWith('preview-'+id+'.html'))throw new Error('Preview link failed: '+id);
           if(!await page.getByRole('heading',{name:'Sample results'}).isVisible())throw new Error('Missing sample results: '+id);
-          const detail=await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,scripts:document.scripts.length,table:getComputedStyle(document.querySelector('.table-wrap')).display,mobile:getComputedStyle(document.querySelector('.mobile-results')).display}));
-          if(detail.width>detail.viewport+2||detail.scripts!==0||((viewport.width<=640)!==(detail.mobile!=='none')))throw new Error('Preview layout or isolation: '+id+' '+JSON.stringify(detail));
+          const detail=await page.evaluate(()=>({
+            width:document.documentElement.scrollWidth,viewport:innerWidth,
+            panelOnly:document.scripts.length===1 && document.scripts[0].outerHTML==='<script src="accessibility.js?v=1" defer=""></script>',
+            table:getComputedStyle(document.querySelector('.table-wrap')).display,
+            mobile:getComputedStyle(document.querySelector('.mobile-results')).display,
+          }));
+          if(detail.width>detail.viewport+2||!detail.panelOnly||((viewport.width<=640)!==(detail.mobile!=='none')))throw new Error('Preview layout or isolation: '+id+' '+JSON.stringify(detail));
           if(viewport.name!=='tablet')await page.screenshot({path:'visual-verification/preview-'+id+'-'+viewport.name+'.png',fullPage:true});
           await page.getByRole('link',{name:'← All reporting tools',exact:true}).click();
           if(!page.url().includes('templates-workflow-apps.html#offline-catalog'))throw new Error('Preview return link failed: '+id);

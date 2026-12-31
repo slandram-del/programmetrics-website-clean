@@ -1,0 +1,217 @@
+/* Keep the launcher in the header, clear of chart controls and form fields. */
+#pm-access-open, #pm-access button {
+  appearance:none; display:flex; align-items:center; justify-content:center; gap:9px;
+  width:auto; min-height:44px; min-width:44px; padding:0; margin:0; border:0;
+  background:none; color:inherit; font:inherit; text-transform:none; letter-spacing:normal;
+  box-shadow:none; cursor:pointer; border-radius:10px; transform:none;
+}
+#pm-access-open, #pm-access, #pm-access * {box-sizing:border-box}
+#pm-access-open svg, #pm-access svg {
+  width:24px; height:24px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+}
+#pm-access-open {
+  position:relative; flex:none; border:1px solid #49818a; border-radius:12px;
+  background:#0b303e; color:#78ffe2; font:700 15px/1.25 system-ui,sans-serif;
+}
+#pm-access-open:hover {background:#174859;border-color:#74ead4}
+#pm-access-open.pm-custom {color:#001c25;background:#69f1d5}
+#pm-access-open span {display:none}
+header .pm-desktop-nav {margin-left:auto}
+header .pm-desktop-nav + #pm-access-open {margin-left:auto}
+header:has(.preview-nav) #pm-access-open, header nav:has(.back) #pm-access-open {margin-left:0}
+@media (min-width:1001px){
+  .home header .pm-desktop-nav + #pm-access-open {margin-left:0}
+}
+@media (min-width:1321px){
+  header .pm-desktop-nav + #pm-access-open {margin-left:0}
+}
+@media (min-width:720px) and (max-width:1000px), (min-width:1190px){
+  body.home #pm-access-open, header:not(.site-header) #pm-access-open {padding-inline:12px}
+  body.home #pm-access-open span, header:not(.site-header) #pm-access-open span {display:inline}
+}
+@media (max-width:540px){
+  header.site-header:has(#pm-access-open) {gap:7px}
+  body header.site-header:has(#pm-access-open) .pm-signature {width:min(252px,100% - 150px)}
+  header.site-header:has(#pm-access-open) .pm-mobile-menu summary {padding-inline:9px;gap:7px}
+  header:not(.site-header):has(#pm-access-open) .pm-signature {width:min(242px,100% - 64px)}
+  header:not(.site-header) #pm-access-open {order:1;margin-left:auto}
+  header:not(.site-header):has(#pm-access-open) a:not(.pm-signature){order:2;flex-basis:100%}
+}
+@media (max-width:373px){
+  header.site-header:has(#pm-access-open) .pm-mobile-menu summary span:first-child {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  header.site-header:has(#pm-access-open) .pm-mobile-menu summary{min-width:44px}
+  body header.site-header:has(#pm-access-open) .pm-signature{width:calc(100% - 105px)}
+}
+.pm-skip, body.home a.skip {
+  position:fixed; top:8px; left:8px; z-index:100; transform:translateY(-200%);
+  background:white; color:#031a2e; border-radius:6px; padding:12px 18px; font-weight:700;
+}
+.pm-skip:focus, body.home a.skip:focus {transform:none}
+@media screen {
+  :is(a,button,summary,textarea,select,[tabindex]):focus-visible,
+  body :is(input:focus-visible + label, #pm-access input:focus-visible + span),
+  #pm-access-open:focus-visible, #pm-access button:focus-visible {
+    outline:3px solid #064bca !important; outline-offset:2px; box-shadow:0 0 0 6px #fff !important;
+  }
+  :is(a,button,summary,input,textarea,select,[tabindex]) {scroll-margin-top:96px}
+}
+
+/* Modal preferences, isolated from worksheet and dashboard control styles. */
+html:has(#pm-access[open]) {overflow:hidden !important}
+#pm-access {
+  width:min(410px,100% - 24px); padding:0; margin:auto;
+  max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px); overflow:auto;
+  overscroll-behavior:contain; background:white; border:1px solid #7c9eab; border-radius:20px;
+  color:#0b2638; color-scheme:light; font:500 1rem/1.45 "DM Sans",system-ui,sans-serif;
+  text-align:left; box-shadow:0 24px 84px #00142866;
+}
+#pm-access::backdrop {background:#00101fcc}
+#pm-access .pm-title {
+  display:flex; align-items:center; gap:10px; background:#061d31; color:#fff;
+  position:sticky; z-index:1; top:0; padding:14px 17px 14px 22px;
+}
+#pm-access .pm-title > svg {width:29px;height:29px;color:#65f6d8}
+#pm-access h2 {font:700 1.35rem/1.25 "DM Sans",system-ui,sans-serif;letter-spacing:-.025em;color:inherit;margin:0}
+#pm-access .pm-title button {margin-left:auto;background:#193649;border:1px solid #547183}
+#pm-access .pm-title button:hover {background:#305164}
+#pm-access .pm-options {padding:20px 24px 22px}
+#pm-access fieldset {min-width:0;margin:0 0 14px;padding:0;border:none;border-radius:0;background:none;box-shadow:none}
+#pm-access legend {float:none;width:auto;padding:0;margin:0 0 10px;font:inherit;font-weight:700;color:inherit}
+#pm-access .pm-sizes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pm-access .pm-sizes label {display:block;min-width:0;margin:0;padding:0;border:0;font:inherit;color:inherit;cursor:pointer}
+#pm-access .pm-sizes input, .pm-announce {position:absolute;clip-path:inset(50%);height:1px;width:1px;padding:0;overflow:hidden;margin:0}
+#pm-access .pm-sizes span {
+  display:grid;place-items:center;min-height:46px;border:1px solid #819aa6;
+  border-radius:10px; background:white;font-weight:700;
+}
+#pm-access .pm-sizes input:checked + span {border:2px solid #007268;background:#d5fbf3;color:#00483e;text-decoration:underline;text-underline-offset:4px}
+#pm-access .pm-setting {
+  width:100%;justify-content:flex-start;min-height:58px;border-radius:0;border-bottom:1px solid #dce5eb;
+  padding:8px 0;text-align:left;gap:13px;font-weight:700;
+}
+#pm-access .pm-setting svg {color:#086e69;width:21px;height:21px}
+#pm-access .pm-setting i {flex:none;margin-left:auto;width:46px;height:26px;padding:3px;border-radius:18px;background:#526a7b}
+#pm-access .pm-setting i::after {content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff}
+#pm-access [aria-checked=true] i {background:#00776b}
+#pm-access [aria-checked=true] i::after {margin-left:auto}
+#pm-access .pm-setting:disabled {opacity:1;cursor:default}
+#pm-access .pm-setting:enabled:hover {color:#02675e}
+#pm-access .pm-save {color:#435f71;font-size:.875rem;line-height:1.5;margin:16px 0}
+#pm-access .pm-actions {display:flex;justify-content:space-between;align-items:center;gap:12px}
+#pm-access .pm-actions button {min-height:48px;font-weight:700}
+#pm-access [data-action=reset] {text-decoration:underline;text-underline-offset:4px}
+#pm-access .pm-actions [data-action=close] {width:49%;color:#022630;background:#5eead4;border:1px solid #087e76}
+#pm-access .pm-actions [data-action=close]:hover {background:#8ef9e5}
+@media(max-width:360px){
+  #pm-access .pm-options {padding:14px 16px}
+  #pm-access .pm-title {padding:10px 12px}
+  #pm-access .pm-setting {gap:9px;min-height:54px}
+}
+@media(forced-colors:active){
+  #pm-access .pm-setting i {border:2px solid ButtonText;padding:1px}
+  #pm-access .pm-setting i::after {background:ButtonText;forced-color-adjust:none}
+  #pm-access .pm-sizes input:checked + span {outline:2px solid Highlight}
+}
+@media print {
+  #pm-access-open, #pm-access, #pm-access::backdrop, .pm-skip, body.home a.skip {display:none !important}
+}
+
+/* Display settings affect the web page only, never the printed copy. */
+@media screen {
+  html[data-pm-size="115"] {--pm-scale:1.15}
+  html[data-pm-size="130"] {--pm-scale:1.3}
+  html[data-pm-size]:not([data-pm-size="100"]) body > :is(main,footer) {
+    zoom:var(--pm-scale);overflow-wrap:anywhere;
+  }
+  html[data-pm-spacing] body :is(main,footer) :is(p,li,dd,dt,td,th,summary,legend,label,button,a,textarea,small) {
+    line-height:1.85 !important;
+  }
+  html[data-pm-spacing] main :is(h1,h2,h3,h4) {line-height:1.3 !important}
+  html[data-pm-links] body a[href]:not(.pm-signature,.pm-home),
+  html[data-pm-links] body a :is(h3,.sf-link,.sf-button) {
+    text-decoration:underline !important;text-underline-offset:.18em;text-decoration-thickness:.1em !important;
+  }
+  html[data-pm-motion], html[data-pm-motion] *, html[data-pm-motion] *::before, html[data-pm-motion] *::after {
+    transition:none !important; animation:none !important; scroll-behavior:auto !important;
+  }
+  html[data-pm-motion] :is(.tool:hover img, a:hover .glyph, .sf-card:hover) {transform:none !important}
+}
+@media screen and (forced-colors:none) {
+  html[data-pm-contrast] body, html[data-pm-contrast] body :is(header,main,footer,dialog,dialog *):not(svg *),
+  html[data-pm-contrast] body :is(header,main,footer) *:not(svg,svg *) {
+    color:#fff !important;background-color:#000 !important;background-image:none !important;
+    border-color:#fff !important;box-shadow:none !important;text-shadow:none !important;
+  }
+  html[data-pm-contrast] body::before, html[data-pm-contrast] .lead-zone::before,
+  html[data-pm-contrast] .lead-zone::after, html[data-pm-contrast] .snapshot fieldset::before {display:none !important}
+  html[data-pm-contrast] body :is(header,main,footer) :is(a[href],a[href] *,summary,button:enabled,label,summary *),
+  html[data-pm-contrast] body :is(.home .start-links a, .dashboard-links .sf-workbook .sf-link),
+  html[data-pm-contrast] body #pm-access-open, html[data-pm-contrast] #pm-access .pm-actions button {
+    color:#79ffec !important;text-decoration:underline !important;
+  }
+  html[data-pm-contrast] body :is(main,header) :is(button:enabled,input,select,textarea) {border:2px solid white !important}
+  html[data-pm-contrast] body main input:checked + label,
+  html[data-pm-contrast] #pm-access .pm-sizes input:checked + span,
+  html[data-pm-contrast] body main .plot .point i {background:#73ffe1 !important;color:#000 !important}
+  html[data-pm-contrast] #pm-access .pm-setting i {outline:2px solid white}
+  html[data-pm-contrast] #pm-access [aria-checked=true] i {background:#007065 !important}
+  html[data-pm-contrast] body main .wb-bars span::after, html[data-pm-contrast] body main .bar span::before {background:#73ffe1 !important}
+  html[data-pm-contrast] body :is(a,button,summary,textarea,select,[tabindex]):focus-visible,
+  html[data-pm-contrast] body input:focus-visible + :is(label,span){outline:3px solid #ffeb3b !important}
+}
+
+/* Maintain breathing room for the extra control on compact desktop headers. */
+@media screen and (min-width:1321px) and (max-width:1590px) {
+  body:not(.home) .site-header:has(#pm-access-open){padding-inline:2.2vw;gap:12px}
+  body:not(.home) .site-header:has(#pm-access-open) .pm-signature{width:245px}
+  body:not(.home) .site-header:has(#pm-access-open) .pm-desktop-nav {gap:4px}
+  body:not(.home) .site-header:has(#pm-access-open) .pm-desktop-nav a {padding-inline:4px;font-size:13px}
+}
+@media screen and (min-width:1001px) and (max-width:1390px) {
+  .home .site-header:has(#pm-access-open) .pm-desktop-nav{gap:clamp(4px,calc(9vw - 90px),16px)}
+  .home .site-header:has(#pm-access-open) .pm-desktop-nav a{padding-inline:6px}
+}
+@media screen and (forced-colors:none) {
+  html[data-pm-contrast] body main .plot .point {background:transparent !important}
+  html[data-pm-contrast] body main .plot .curve path:last-child {stroke:#78ffe2 !important}
+  html[data-pm-contrast] body main .plot .point,html[data-pm-contrast] body header a.pm-signature span {text-decoration:none !important}
+  html[data-pm-contrast] body main :is(.bar,.wb-bars) dd span {border:1px solid #fff !important}
+}
+@media screen and (max-width:1200px){
+  html:not([data-pm-size="100"])[data-pm-size] .home .lead-wrap {display:flex;flex-direction:column;gap:28px}
+  html:not([data-pm-size="100"])[data-pm-size] .home .why-wrap {grid-template-columns:1fr;gap:20px}
+  html:not([data-pm-size="100"])[data-pm-size] .home .dashboard-links {grid-template-columns:1fr 1fr}
+  html:not([data-pm-size="100"])[data-pm-size] .home .tool-strip {grid-template-columns:1fr}
+  html:not([data-pm-size="100"])[data-pm-size] .home .tool-strip .tool {flex-direction:row;text-align:left;padding:14px 0;border:none}
+  html:not([data-pm-size="100"])[data-pm-size] .home .tool-strip .tool+.tool {border-top:1px solid #dbe5eb}
+}
+@media screen and (max-width:580px) {
+  html[data-pm-size]:not([data-pm-size="100"]) {
+    & .home .snapshot label .glyph{display:none}
+    & .home .snapshot fieldset {grid-template-columns:.8fr 1fr 1.35fr}
+    & .home .reassurance,& .home .start-links {flex-wrap:wrap;row-gap:6px}
+    & .home .start-links a {width:100%}
+    & .home .tool-heading{flex-wrap:wrap}
+    & .home .dashboard-links{grid-template-columns:1fr}
+    & .home .samples .sf-workbook{display:flex;min-height:56px;align-items:center}
+    & .home .samples .sf-workbook .sf-link {flex:1}
+    & .home .why-rates span {text-wrap:balance}
+    & main .wb-metrics {grid-template-columns:1fr}
+    & main .wb-metrics div{gap:6px}
+    & main :is(.bar,.wb-bars div){grid-template-columns:1fr;row-gap:4px}
+    & .home .snapshot .report-total .delta {white-space:nowrap;display:block;padding:0;background:none}
+    & .home .snapshot .report-total .delta span {display:block}
+    & .home .chart-header {align-items:start;flex-direction:column;gap:2px}
+    & .home .snapshot fieldset {margin-top:12px}
+    & .home .snapshot {padding-inline:9px}
+  }
+}
+@media screen and (max-width:368px) {
+  html[data-pm-size="130"] .home .snapshot fieldset {display:flex;flex-direction:column}
+  html[data-pm-size="130"] .home .snapshot fieldset::before {display:none}
+  html[data-pm-size="130"] .home .snapshot label{background:#052135;margin:0}
+  html[data-pm-size="130"] .home .foot nav{grid-template-columns:1fr}
+}

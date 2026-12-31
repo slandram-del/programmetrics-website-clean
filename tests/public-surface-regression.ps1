@@ -152,10 +152,11 @@ foreach ($button in $subscriptionButtons) {
     Add-Check ($button.Value -match '(?i)\sdisabled(?:\s|=|>)') "Subscription checkout" "every checkout button is disabled"
 }
 
+$accessScript = '<script src="accessibility.js?v=1" defer></script>'
 $checkout = Read-RepoFile "checkout.html"
 Add-Check ($checkout.Contains("Public checkout unavailable")) "Checkout status" "unavailable state is explicit"
 Add-Check ($checkout.Contains("not accepting live public payments")) "Checkout status" "payment processing is inactive"
-Add-Check (-not [regex]::IsMatch($checkout, '(?i)<script\b')) "Checkout controls" "no checkout or payment scripts load"
+Add-Check (-not [regex]::IsMatch($checkout.Replace($accessScript, ''), '(?i)<script\b')) "Checkout controls" "no checkout or payment scripts load"
 Add-Check (-not [regex]::IsMatch($checkout, '(?i)<(?:form|input|select)\b')) "Checkout controls" "no form, input, or selector can transact"
 $checkoutButtons = [regex]::Matches($checkout, '(?is)<button\b[^>]*>')
 Add-Check ($checkoutButtons.Count -gt 0) "Checkout controls" "disabled status controls are present"
@@ -258,7 +259,7 @@ Add-Check ((Read-RepoFile "refund-liability-policy.html").Contains("no real cust
 
 $contact = Read-RepoFile "contact.html"
 Add-Check ($contact.Contains("English-only")) "Contact language" "contact page is explicitly English-only"
-Add-Check (-not [regex]::IsMatch($contact, '(?i)(?:google_translate|translate\.google|data-translate-lang|language-widget|<script\b)')) "Contact language" "translation controls and scripts are absent"
+Add-Check (-not [regex]::IsMatch($contact.Replace($accessScript, ''), '(?i)(?:google_translate|translate\.google|data-translate-lang|language-widget|<script\b)')) "Contact language" "no translation controls or scripts beyond the accessibility panel"
 Add-Check ($contact.Contains("One-Time Analytics") -and $contact.Contains("Studio Subscriptions") -and $contact.Contains("Templates &amp; Workflow Apps")) "Contact model" "three product lines are explicit"
 Add-Check ($contact.Contains("currently unavailable")) "Contact availability" "inactive capabilities are explicit"
 
@@ -290,7 +291,7 @@ foreach ($field in @("name", "email", "organizationType", "datasetSize", "dataTy
 Add-Check ($betaApplication -notmatch '(?i)<textarea\b' -and $betaApplication.Contains('<select name="dataType" required>') -and $betaApplication.Contains('<select name="challenge" required>')) "Beta interest" "uses bounded reporting choices"
 Add-Check ($betaApplication.Contains("only the fictional sample provided by ProgramMetrics") -and $betaApplication.Contains("requires an invitation") -and $betaApplication.Contains("testers pay nothing")) "Beta interest" "states test-data, admission and payment boundaries"
 Add-Check ($betaApplication.Contains('name="_gotcha"') -and $betaApplication.Contains('tabindex="-1"')) "Beta application" "honeypot field is present"
-Add-Check (-not [regex]::IsMatch($betaApplication, '(?i)<script\b(?![^>]*src="beta-testers\.js)')) "Beta application" "loads no unexpected scripts"
+Add-Check (-not [regex]::IsMatch($betaApplication.Replace($accessScript, '').Replace('<script src="beta-testers.js?v=20261117-beta-interest" defer></script>', ''), '(?i)<script\b')) "Beta application" "loads no unexpected scripts"
 Add-Check ($betaScript.Contains('headers: { Accept: "application/json" }') -and $betaScript.Contains('if (!response.ok)')) "Beta submission" "requests JSON and handles non-success responses"
 Add-Check ($betaScript.Contains('selectedFeatures.length === 0') -and $betaScript.Contains('Please select at least one feature')) "Beta submission" "requires at least one feature selection"
 Add-Check ($betaScript.Contains('form.reset()') -and $betaScript.Contains('successMessage.hidden = false')) "Beta submission" "resets the form and presents confirmation after success"
@@ -327,7 +328,7 @@ foreach ($page in $linkPages) {
 $trackedFiles = @(& git -C $repoRoot ls-files)
 Add-Check ($LASTEXITCODE -eq 0) "Public repository scope" "tracked-file inventory is available"
 Add-Check (-not ($trackedFiles | Where-Object { $_ -match '^(?:docs|src)/' })) "Public repository scope" "internal documentation and application-source directories are not tracked"
-Add-Check (-not ($trackedFiles | Where-Object { [System.IO.Path]::GetExtension($_) -eq ".js" -and $_ -notin @("beta-testers.js", "template-feedback.js") })) "Public repository scope" "only the reviewed beta and template form scripts are tracked"
+Add-Check (-not ($trackedFiles | Where-Object { [System.IO.Path]::GetExtension($_) -eq ".js" -and $_ -notin @("accessibility.js", "beta-testers.js", "template-feedback.js") })) "Public repository scope" "only the accessibility panel and the two reviewed form scripts are tracked"
 Add-Check (-not ($trackedFiles | Where-Object { $_ -match '(?i)^images/.*(?:screenshot|chatbot|prompt).*\.(?:png|jpe?g|webp)$' })) "Public repository scope" "internal working screenshots are not tracked"
 $corruptionScan = ($claimFiles + @("checkout.html", "terms-of-service.html")) | Select-Object -Unique
 foreach ($file in $corruptionScan) {

@@ -43,6 +43,11 @@ Assert-Template ($feedbackScript.Contains("emailInput.value.trim()") -and $feedb
 Assert-Template ($feedbackScript.Contains("form.reset()") -and $feedbackScript.Contains("successMessage.hidden = false")) "feedback script resets after success"
 Assert-Template ($feedbackScript.Contains("hello@programmetrics.io") -and $feedbackScript.Contains("without attaching files")) "feedback script provides a bounded fallback"
 
+$accessScript = '<script src="accessibility.js?v=1" defer></script>'
+$panelBytes = [System.IO.File]::ReadAllBytes((Join-Path $root 'accessibility.js'))
+$panelDigest = [Convert]::ToBase64String([System.Security.Cryptography.SHA256]::HashData($panelBytes))
+$sampleScript = '<script src="accessibility.js?v=1" defer integrity="sha256-' + $panelDigest + '"></script>'
+
 foreach ($page in $productPages) {
     $path = Join-Path $root $page
     Assert-Template (Test-Path -LiteralPath $path -PathType Leaf) "$page exists"
@@ -52,9 +57,9 @@ foreach ($page in $productPages) {
     Assert-Template ($content.Contains('href="' + $samplePage + '?v=3">Open interactive dashboard') -and (Test-Path -LiteralPath $samplePath -PathType Leaf)) "$page opens a separate dashboard"
     $sample = Get-Content -LiteralPath $samplePath -Raw
     Assert-Template ($sample.Contains('href="' + $page + '?v=3"') -and $sample.Contains('Fictional data')) "$samplePage returns to its template and identifies the example"
-    Assert-Template (-not [regex]::IsMatch($sample, '(?i)<(?:script|form)\b|\bdownload\s*=|\.xlsx')) "$samplePage exposes no workbook, submissions or scripts"
+    Assert-Template (-not [regex]::IsMatch($sample.Replace($sampleScript, ''), '(?i)<(?:script|form)\b|\bdownload\s*=|\.xlsx')) "$samplePage exposes no workbook, submissions or unapproved scripts"
     Assert-Template ($content.Contains("Email-verified downloads are not available yet.")) "$page states download availability"
-    Assert-Template (-not [regex]::IsMatch($content, '(?i)<(?:form|input|button|script)\b|\bdownload\s*=')) "$page offers a preview without collection, disabled controls or distribution"
+    Assert-Template (-not [regex]::IsMatch($content.Replace($accessScript, ''), '(?i)<(?:form|input|button|script)\b|\bdownload\s*=')) "$page offers a preview without collection, disabled controls or distribution"
     Assert-Template (-not [regex]::IsMatch($content, '(?i)href="[^"]+\.xlsx(?:[?#][^"]*)?"')) "$page exposes no direct workbook link"
     Assert-Template (-not [regex]::IsMatch($content, '(?i)mailto:[^"]*(?:buy|purchase|order)')) "$page exposes no purchase email shortcut"
 }

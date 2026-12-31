@@ -367,3 +367,35 @@ body.home {
   .home .browse .glyph{display:none}
   .home a.start {padding-inline:9px}
 }
+
+/* Pair the reporting promise with a worked example from the survey dashboard. */
+.why {background:linear-gradient(110deg,#eef9f8,#f1f7fa);border-top:1px solid #dfebef}
+.why-wrap{display:grid;grid-template-columns:1fr 1.12fr;gap:clamp(30px,6vw,88px);align-items:center;padding-block:42px}
+.why-copy h2,.why-example .why-tag{font-size:13px;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:#046c65;font-weight:700}
+.why-copy .why-lead{font-size:clamp(29px,2.5vw,39px);line-height:1.1;letter-spacing:-.045em;text-wrap:balance;font-weight:700;margin:10px 0 15px}
+.why-copy p:not(.why-lead), .why-example p:last-child{font-size:clamp(16px,1.15vw,18px);color:#344f63;line-height:1.52}
+.why-copy p+p{margin-top:10px}
+.home main .why-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;color:#00695d;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.why-example{border:1px solid #c7e1e3;border-radius:18px;background:white;padding:24px 28px;box-shadow:0 8px 24px #112e4109}
+.why-example .why-tag{display:flex;align-items:center;gap:7px;font-size:12px}
+.why-example .why-tag .glyph{width:18px;height:18px}
+.why-example h3{line-height:1.27;letter-spacing:-.025em;font-size:clamp(19px,1.54vw,24px);margin:8px 0 0}
+.why-rates{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:17px 0;padding:15px 0;border-block:1px solid #ddebed;line-height:1.25}
+.why-rates>div{text-align:center}
+.why-rates strong{display:block;font-size:clamp(30px,2.6vw,39px);line-height:1;letter-spacing:-.045em;color:#063252}
+.why-rates>div:last-child strong,.why-rates .glyph{color:#007466}
+.why-rates .glyph{width:25px;height:25px}
+.why-rates span{display:block;font-size:14px;color:#43596b;margin-top:6px}
+@media (max-width:860px){
+  .why-wrap{grid-template-columns:1fr;gap:20px;max-width:620px;margin-inline:auto!important;width:calc(100% - 2 * var(--gutter));padding-block:32px}
+}
+@media (max-width:540px){
+  .why-example{padding:19px 16px}
+  .why-rates span{font-size:13px}
+  .why-rates .glyph{width:19px}
+  .why-example .why-tag{font-size:11px}
+  .why-example p:last-child{font-size:15px}
+}
+@media print{
+  .home .why,.home .why-example{background:#fff;box-shadow:none;break-inside:avoid}
+}
