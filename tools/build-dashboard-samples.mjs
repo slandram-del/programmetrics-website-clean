@@ -1,7 +1,9 @@
 import { brandHead, brandLink } from './brand.mjs';
 // Build read-only pages from public fictional aggregates. No workbook is required.
+import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync} from 'node:fs';
 const root=new URL('../',import.meta.url);
+const panelHash='sha256-'+createHash('sha256').update(readFileSync(new URL('accessibility.js',root))).digest('base64');
 const samples={
   'survey-reporting':{
     title:'Survey results',group:'Survey wave',names:['Baseline','Midpoint','Follow-up'],
@@ -54,10 +56,12 @@ for(const [id,s] of Object.entries(samples)){
   const html=`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '${panelHash}'; img-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>${s.title} | Sample dashboard | ProgramMetrics.io</title>
 <link rel="stylesheet" href="dashboard-sample.css?v=2">
 ${brandHead}
+<link rel="stylesheet" href="accessibility.css?v=1">
+<script src="accessibility.js?v=1" defer integrity="${panelHash}"></script>
 </head><body>
 <header><nav>${brandLink}
 <a class="back" href="${from}?v=3">About this workbook</a></nav></header>

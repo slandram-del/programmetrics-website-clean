@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProgramMetrics.io | Measure what matters</title><meta name="description" content="Plan a monthly report, check your data and explore interactive dashboards for nonprofits. Free browser tools, no account or upload required."><link rel="stylesheet" href="styles-20260610.css?v=20260804-visible-content"><link rel="stylesheet" href="storefront.css?v=20261230-mobile-fillable1"><link rel="stylesheet" href="site-navigation.css?v=20261231-pm">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProgramMetrics.io | Measure what matters</title><meta name="description" content="Free nonprofit reporting tools for board meetings and grant updates. Check your numbers, explain what changed and print a report without uploading your data."><link rel="stylesheet" href="styles-20260610.css?v=20260804-visible-content"><link rel="stylesheet" href="storefront.css?v=20261230-mobile-fillable1"><link rel="stylesheet" href="site-navigation.css?v=20261231-pm">
 <link rel="icon" type="image/svg+xml" href="images/pm-icon.svg">
 <link rel="stylesheet" href="brand.css?v=20261231">
 <meta property="og:site_name" content="ProgramMetrics.io">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://programmetrics.io/">
 <meta property="og:title" content="Make your impact visible | ProgramMetrics.io">
-<meta property="og:description" content="Plan a report, check your numbers and explore sample dashboards. Free tools for nonprofits and community teams.">
+<meta property="og:description" content="Turn the numbers you already track into a clear board update. Free nonprofit reporting tools that work offline.">
 <meta property="og:image" content="https://programmetrics.io/images/programmetrics-reporting.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -17,7 +17,9 @@
 <meta name="twitter:description" content="Plan a report, check your numbers and explore sample dashboards. Free tools for nonprofits and community teams.">
 <meta name="twitter:image" content="https://programmetrics.io/images/programmetrics-reporting.jpg">
 <meta name="twitter:image:alt" content="ProgramMetrics.io. Make your impact visible. Sample report of monthly participation from January to June.">
-<link rel="stylesheet" href="home.css?v=20261231-portrait1">
+<link rel="stylesheet" href="home.css?v=20261231-why1">
+<link rel="stylesheet" href="accessibility.css?v=1">
+<script src="accessibility.js?v=1" defer></script>
 </head>
 <body class="storefront home">
 <a href="#top" class="skip">Skip to content</a>
@@ -41,6 +43,7 @@
     <span class="pm-type"><span class="pm-name"><img src="images/programmetrics.webp" alt="ProgramMetrics.io" width="1536" height="1409"></span><span class="pm-motto">Measure what matters</span></span>
   </a>
   <nav class="pm-desktop-nav" aria-label="Primary navigation">
+    <a href="#why">Why us</a>
     <a href="#resources">Free tools</a>
     <a href="templates-workflow-apps.html">Templates</a>
     <a href="#examples">Sample dashboards</a>
@@ -51,6 +54,7 @@
     <summary><span>Menu</span><span class="pm-menu-icon" aria-hidden="true"></span></summary>
     <nav aria-label="Mobile navigation">
       <a aria-current="page" href="index.html#top">Home</a>
+      <a href="#why">Why ProgramMetrics?</a>
       <a href="templates-workflow-apps.html">Templates &amp; Workflow Apps</a>
       <a href="reporting-quick-start.html">Free resources</a>
       <a href="pricing.html">Pricing</a>
@@ -67,7 +71,7 @@
       <div class="lead-text">
         <p class="overline">Reporting tools for nonprofits</p>
         <h1 id="headline">Make your<br><em>impact visible.</em></h1>
-        <p class="intro">Show your board and funders who you reached and what changed this month.</p>
+        <p class="intro">Turn the numbers you already track into a clear monthly update for your board and funders.</p>
         <div class="start-links">
           <a class="start" href="#resources">Get free resources<svg class="glyph" aria-hidden="true"><use href="#down"/></svg></a>
           <a class="browse" href="templates-workflow-apps.html#offline-catalog">Explore templates<svg class="glyph" aria-hidden="true"><use href="#forward"/></svg></a>
@@ -163,16 +167,37 @@
     <div class="tool-strip">
       <a class="tool" href="resources/monthly-report-planner.html?v=fillable1">
         <img src="images/planner.svg" width="76" height="76" alt="">
-        <div><h3>Monthly report planner</h3><p>Set targets and print your plan.</p></div><svg class="glyph" aria-hidden="true"><use href="#forward"/></svg>
+        <div><h3>Monthly report planner</h3><p>Compare goals with results.</p></div><svg class="glyph" aria-hidden="true"><use href="#forward"/></svg>
       </a>
       <a class="tool" href="resources/data-quality-checklist.html?v=fillable1">
         <img src="images/checklist.svg" width="76" height="76" alt="">
-        <div><h3>Data quality checklist</h3><p>Spot missing data early.</p></div><svg class="glyph" aria-hidden="true"><use href="#forward"/></svg>
+        <div><h3>Data quality checklist</h3><p>Catch gaps before you share.</p></div><svg class="glyph" aria-hidden="true"><use href="#forward"/></svg>
       </a>
       <a class="tool" href="resources/quick-data-tools.html">
         <img src="images/calculator.svg" width="76" height="76" alt="">
-        <div><h3>Quick data tools</h3><p>Check a CSV or calculate rates.</p></div><svg class="glyph" aria-hidden="true"><use href="#forward"/></svg>
+        <div><h3>Quick data tools</h3><p>Find duplicates or calculate rates.</p></div><svg class="glyph" aria-hidden="true"><use href="#forward"/></svg>
       </a>
+    </div>
+  </section>
+  <section id="why" class="why" aria-labelledby="why-title" tabindex="-1">
+    <div class="page-width why-wrap">
+      <div class="why-copy">
+        <h2 id="why-title">Why ProgramMetrics?</h2>
+        <p class="why-lead">Be ready for the next question.</p>
+        <p>A blank template gives you a place to put the numbers. Our free planner prompts you to check who’s counted, explain what changed and decide what to do next.</p>
+        <p>Keep your spreadsheet and work offline. Save an editable copy and print your report without a subscription.</p>
+        <a class="why-link" href="resources/monthly-report-planner.html?v=fillable1">Try the free planner<svg class="glyph" aria-hidden="true"><use href="#forward"/></svg></a>
+      </div>
+      <div class="why-example">
+        <p class="why-tag"><svg class="glyph" aria-hidden="true"><use href="#surveys"/></svg>Fictional survey example</p>
+        <h3>Did more people recommend the program?</h3>
+        <div class="why-rates">
+          <div><strong>36.4%</strong><span>4 of 11 at baseline</span></div>
+          <svg class="glyph" aria-hidden="true"><use href="#forward"/></svg>
+          <div><strong>40%</strong><span>4 of 10 at follow-up</span></div>
+        </div>
+        <p>Four people rated the program 9 or 10 each time. The percentage rose because one fewer person completed the survey.</p>
+      </div>
     </div>
   </section>
   <section id="examples" class="samples" aria-labelledby="samples-title">
