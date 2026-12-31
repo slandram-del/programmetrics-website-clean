@@ -1,3 +1,6 @@
+import './intent-test.mjs';
+import './series-test.mjs';
+import './analysis-test.mjs';
 import { brandHead, brandLink, offlineHeader } from '../tools/brand.mjs';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
@@ -30,6 +33,16 @@ test('all public pages use the local accessibility panel, with no trackers or ne
    if(sample)assert.ok(html.includes("script-src '"+digest+"'"),file);
    let remaining=html.replace(script,'');
    if(formScripts[file])remaining=remaining.replace(formScripts[file],'');
+   if(file==='index.html'){
+     assert.ok(html.includes("connect-src 'none'; form-action 'none'"));
+     for(const part of ['intent','series','analysis','ask']){
+       const name='pm-'+part+'.js';
+       const tag='<script src="'+name+'?v=1" defer></script>';
+       assert.ok(remaining.includes(tag),name);
+       remaining=remaining.replace(tag,'');
+       assert.doesNotMatch(read(name),/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|innerHTML|eval)\b|document\.cookie|https?:\/\//i,name);
+     }
+   }
    assert.doesNotMatch(remaining,/<script\b/i,file);
  }
  for(const file of readdirSync(resolve(root,'resources')).filter(f=>f.endsWith('.html'))){

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProgramMetrics.io | Measure what matters</title><meta name="description" content="Free nonprofit reporting tools for board meetings and grant updates. Check your numbers, explain what changed and print a report without uploading your data."><link rel="stylesheet" href="styles-20260610.css?v=20260804-visible-content"><link rel="stylesheet" href="storefront.css?v=20261230-mobile-fillable1"><link rel="stylesheet" href="site-navigation.css?v=20261231-pm">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProgramMetrics.io | Measure what matters</title><meta name="description" content="Free nonprofit reporting tools for board meetings and grant updates. Check your numbers, explain what changed and print a report without uploading your data."><link rel="stylesheet" href="styles-20260610.css?v=20260804-visible-content"><link rel="stylesheet" href="storefront.css?v=20261230-mobile-fillable1"><link rel="stylesheet" href="site-navigation.css?v=20261231-pm">
 <link rel="icon" type="image/svg+xml" href="images/pm-icon.svg">
 <link rel="stylesheet" href="brand.css?v=20261231">
 <meta property="og:site_name" content="ProgramMetrics.io">
@@ -17,9 +17,14 @@
 <meta name="twitter:description" content="Plan a report, check your numbers and explore sample dashboards. Free tools for nonprofits and community teams.">
 <meta name="twitter:image" content="https://programmetrics.io/images/programmetrics-reporting.jpg">
 <meta name="twitter:image:alt" content="ProgramMetrics.io. Make your impact visible. Sample report of monthly participation from January to June.">
-<link rel="stylesheet" href="home.css?v=20261231-why1">
+<link rel="stylesheet" href="home.css?v=20261231-ask1">
 <link rel="stylesheet" href="accessibility.css?v=1">
 <script src="accessibility.js?v=1" defer></script>
+<link rel="stylesheet" href="ask.css?v=1">
+<script src="pm-intent.js?v=1" defer></script>
+<script src="pm-series.js?v=1" defer></script>
+<script src="pm-analysis.js?v=1" defer></script>
+<script src="pm-ask.js?v=1" defer></script>
 </head>
 <body class="storefront home">
 <a href="#top" class="skip">Skip to content</a>
@@ -29,6 +34,7 @@
   <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
   <symbol id="trend" viewBox="0 0 24 24"><path d="m2 17 7-7 5 5 8-10m-7 0h7v7"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M9 4c1.2 6 2.8 7.7 8 9-5.2 1.3-6.8 3-8 9-1.2-6-2.8-7.7-8-9 5.2-1.3 6.8-3 8-9ZM18 2v6m-3-3h6M20 16v4m-2-2h4"/></symbol>
   <symbol id="bars" viewBox="0 0 24 24"><path d="M4 20v-7m7 7V4m7 16V9" stroke-width="3.3"/></symbol>
   <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 21v-2a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v2m0-17a3.5 3.5 0 0 1 0 6.5M18 14q4 1 4 5v2"/></symbol>
   <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 14h1m5 0h1m-7 3h1"/></symbol>
@@ -54,6 +60,7 @@
     <summary><span>Menu</span><span class="pm-menu-icon" aria-hidden="true"></span></summary>
     <nav aria-label="Mobile navigation">
       <a aria-current="page" href="index.html#top">Home</a>
+      <a href="#ask" hidden aria-haspopup="dialog">Ask ProgramMetrics AI</a>
       <a href="#why">Why ProgramMetrics?</a>
       <a href="templates-workflow-apps.html">Templates &amp; Workflow Apps</a>
       <a href="reporting-quick-start.html">Free resources</a>
@@ -155,6 +162,8 @@
         </div>
       </div>
       </fieldset>
+      <button class="ask-open" type="button" aria-haspopup="dialog" aria-controls="ask" hidden><svg class="glyph" aria-hidden="true"><use href="#spark"/></svg><span>Ask AI about these numbers</span><svg class="glyph" aria-hidden="true"><use href="#forward"/></svg></button>
+      <noscript>Enable JavaScript to ask questions about this chart.</noscript>
     </section>
     </div>
   </section>
@@ -233,4 +242,75 @@
     </div>
   </div>
 </footer>
+<dialog id="ask" aria-labelledby="ask-title">
+  <div class="ask-top">
+    <span class="ask-mark" aria-hidden="true"><svg class="glyph"><use href="#spark"/></svg></span>
+    <div><h2 id="ask-title">Ask ProgramMetrics</h2><p>AI data assistant · Runs on your device</p></div>
+    <button id="ask-close" aria-label="Close assistant" autofocus><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="ask-chat">
+    <div id="ask-scroll" role="region" aria-label="Your data and conversation" tabindex="0">
+      <div class="ask-card">
+        <div class="ask-row">
+          <label id="ask-sample-label" for="ask-source">Fictional example</label>
+          <b id="ask-own" hidden>Your data</b>
+          <div class="ask-actions">
+            <button id="ask-edit">Use my data</button>
+            <button id="ask-clear" hidden>Clear data</button>
+          </div>
+        </div>
+        <select id="ask-source" autocomplete="off">
+          <option value="reach">People served</option>
+          <option value="sessions">Sessions held</option>
+          <option value="completions">Program completions</option>
+        </select>
+        <h3 id="ask-name" hidden></h3>
+        <div id="ask-plot" aria-hidden="true"></div>
+        <details id="ask-rows">
+          <summary></summary>
+          <table aria-label="Values in input order"><thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead><tbody></tbody></table>
+        </details>
+      </div>
+      <div id="ask-log" role="log" aria-label="Questions and answers" aria-live="polite" aria-relevant="additions"></div>
+      <details class="ask-about">
+        <summary>What can I ask?</summary>
+        <p>Ask one question in English about a single measure. Try a total, average, median, range, trend, missing values or a goal check. Ask for a board update or follow up with “Explain that.” Compare two labels in order, such as “Compare Jan and Jun.”</p>
+        <p>A small model matches your question to examples on this device. The calculator uses your values in the order entered. Check the selected calculation and rounding before sharing. It can’t establish causes or predict outcomes.</p>
+        <p>Questions and values stay in this tab until you clear them or leave the page. Closing the panel keeps your work here. Copies and printouts are yours to protect.</p>
+      </details>
+    </div>
+    <div id="ask-compose">
+      <div id="ask-chips" aria-label="Suggested questions"></div>
+      <div class="ask-input">
+        <input id="ask-question" type="text" aria-label="Ask about these numbers" placeholder="Ask about these numbers…" autocomplete="off" spellcheck="false" autocorrect="off" maxlength="300" enterkeyhint="send">
+        <button id="ask-send" class="ask-primary" aria-label="Send question"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+      </div>
+      <div class="ask-row ask-fine"><span>No names or personal details.</span><button id="ask-reset">Clear chat</button></div>
+    </div>
+  </div>
+  <div id="ask-editor" hidden>
+    <h3 tabindex="-1">Use your own data</h3>
+    <p class="ask-privacy">Use only non-identifying group totals or rates. Leave out names, IDs and individual records. Nothing you enter goes to an AI service.</p>
+    <label for="ask-measure">Measure <small>(optional)</small></label>
+    <input id="ask-measure" type="text" placeholder="e.g. Workshops held" maxlength="60" autocomplete="off" spellcheck="false">
+    <label for="ask-values">Paste one measure in order</label>
+    <p id="ask-guide">Enter 2 to 120 rows. Use one number per line, or paste two columns with a tab or comma between label and value. Use NA for missing values.</p>
+    <textarea id="ask-values" rows="4" placeholder="Jan,155&#10;Feb,188&#10;Mar,176" aria-describedby="ask-guide" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <div class="ask-fields">
+      <div><label for="ask-unit">Units</label>
+        <select id="ask-unit" autocomplete="off"><option value="number">Numbers</option><option value="percent">Percent</option><option value="usd">US dollars</option></select>
+      </div>
+      <div><label for="ask-target">Target <small>(optional)</small></label><input id="ask-target" type="text" inputmode="decimal" placeholder="e.g. 200" maxlength="30" autocomplete="off"></div>
+    </div>
+    <p id="ask-rate-tip" hidden>For 75%, enter 75.</p>
+    <label for="ask-rule">Which direction is better?</label>
+    <select id="ask-rule" autocomplete="off"><option value="higher">Higher · at or above target</option><option value="lower">Lower · at or below target</option></select>
+    <p id="ask-error" role="alert" tabindex="-1" hidden></p>
+    <div class="ask-actions">
+      <button id="ask-apply" class="ask-primary">Explore my data</button>
+      <button id="ask-cancel">Cancel</button>
+    </div>
+  </div>
+</dialog>
+<div id="ask-print" hidden></div>
 </body></html>

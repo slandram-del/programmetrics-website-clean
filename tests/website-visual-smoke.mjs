@@ -1,3 +1,4 @@
+import { checkAssistant } from './ask-browser.mjs';
 import { checkDisplaySettings } from './accessibility.mjs';
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
@@ -29,6 +30,7 @@ const browser = await chromium.launch({headless:true,executablePath:process.env.
 mkdirSync('visual-verification',{recursive:true});
 const results=[];
 try {
+  await checkAssistant(browser,localOrigin);
   await checkDisplaySettings(browser,localOrigin);
   // Some phones report a desktop width in portrait. Check both the stacked
   // chart and the footer when a taller viewport has room for the entire page.
