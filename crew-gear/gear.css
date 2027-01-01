@@ -340,3 +340,9 @@ summary:focus-visible{outline:3px solid #207ad2;outline-offset:4px}
 .bar .alt-shop{color:#78f3dc;font-weight:700;white-space:nowrap;font-size:.96rem;text-decoration:none;padding:10px 0}
 .bar .alt-shop:hover{text-decoration:underline}
 @media(max-width:640px){.landing .bar .alt-shop{display:none}}
+
+@media screen{
+ body{background:#f6fbfd}
+ .hero,.landing .promo{background-color:#0c314a}
+ .hero:after{background-color:rgba(35,132,159,.115)}
+}

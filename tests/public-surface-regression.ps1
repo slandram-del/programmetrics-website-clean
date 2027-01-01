@@ -19,6 +19,7 @@ function Read-RepoFile {
 }
 
 $modelPages = @(
+    "custom.html",
     "index.html",
     "reporting.html",
     "reporting-quick-start.html",
@@ -32,6 +33,7 @@ $modelPages = @(
 $navigatedPages = @(
     "checkout.html",
     "contact.html",
+    "custom.html",
     "index.html",
     "reporting.html",
     "reporting-quick-start.html",
@@ -52,7 +54,8 @@ $navigatedPages = @(
     "terms-of-service.html"
 )
 
-$storefrontPages = @('index.html', 'reporting.html', 'reporting-quick-start.html', 'pricing.html', 'templates-workflow-apps.html')
+$policyPages = @('privacy-policy.html','terms-of-service.html','refund-liability-policy.html','security-data-use.html')
+$storefrontPages = @('index.html','reporting.html','reporting-quick-start.html','pricing.html','templates-workflow-apps.html','custom.html') + $policyPages
 $reportingPrices = [ordered]@{
     'preview-kpi.html' = 15
     'preview-monthly.html' = 19
@@ -169,7 +172,7 @@ Add-Check ($reportingContent.Contains("No names or personal details")) "Reportin
 Add-Check ($reportingContent -notmatch '(?i)gumroad\.com/l/') "Reporting" "samples open previews without direct checkout"
 $freeTools = Read-RepoFile "reporting-quick-start.html"
 Add-Check ($freeTools -notmatch '(?i)gumroad\.com/l/|checkout\.html' -and $freeTools.Contains('href="resources/shift-sheets.html"') -and $freeTools.Contains('href="resources/review-sheet.html"')) "Free tools" "both printable sheets are accessible without checkout"
-foreach ($page in @('index.html','reporting.html')) {
+foreach ($page in @('index.html','reporting.html','custom.html')) {
     $content = Read-RepoFile $page
     Add-Check ($content.Contains("connect-src 'none'") -and $content.Contains("form-action 'none'")) "Local processing" "$page blocks network requests and form submissions"
     Add-Check ($content -notmatch '(?i)\b(?:purchase a fixed package|use the private Studio workspace|choose a Studio subscription|choose a template or workflow app)\b') "Closed beta" "$page does not offer beta purchases or Studio access"
@@ -189,9 +192,9 @@ foreach ($page in $publicHtml) {
     if ($page -in @('pricing.html','templates-workflow-apps.html')) { $allowedPrices = @($reportingPrices.Values) + @('39') }
     if ($page -eq 'pricing.html') { $allowedPrices += @($individualTotal, $bundleSavings) }
     if ($page -in $crewGearPages) { $allowedPrices = @('39') }
-    if ($page -eq 'reporting.html') {
+    if ($page -eq 'reporting.html') { $allowedPrices = @($reportingPrices.Values) }
+    if ($page -in @('index.html','reporting.html')) {
         # Exclude only the fictional monthly chart and its sample inputs.
-        $allowedPrices = @($reportingPrices.Values)
         $priceText = [regex]::Replace($content, '(?is)<section class="snapshot".*?</section>', '')
     }
     if ($page -in $reportingPrices.Keys) {
@@ -399,7 +402,7 @@ foreach ($page in $availabilityPages) {
     }
 }
 
-$linkPages = $modelPages + @("contact.html", "studio.html", "studio-pricing.html")
+$linkPages = $modelPages + $policyPages + @("contact.html", "studio.html", "studio-pricing.html") | Select-Object -Unique
 foreach ($page in $linkPages) {
     $content = Read-RepoFile $page
     $matches = [regex]::Matches($content, 'href="([^"]+)"')
@@ -421,7 +424,7 @@ $approvedScripts = @(
     "pm-series.js", "pm-analysis.js", "pm-ask.js", "samples.js", "paths.js",
     "return.js", "pm-language.js", "pm-analysis-es.js", "price-compare.js", "welcome.js",
     "crew-gear/demo.js", "crew-gear/language.js", "crew-gear/sectors.js",
-    "resources/shift-sheets.js", "resources/review-sheet.js"
+    "resources/shift-sheets.js", "resources/review-sheet.js", "custom.js", "template-demo.js"
 )
 Add-Check (-not ($trackedFiles | Where-Object { [System.IO.Path]::GetExtension($_) -eq ".js" -and $_ -cnotin $approvedScripts })) "Public repository scope" "only reviewed public scripts are tracked"
 Add-Check (-not ($trackedFiles | Where-Object { $_ -match '(?i)^images/.*(?:screenshot|chatbot|prompt).*\.(?:png|jpe?g|webp)$' })) "Public repository scope" "internal working screenshots are not tracked"

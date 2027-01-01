@@ -1,0 +1,52 @@
+/* The contact page also uses this localized link. */
+html:not(:lang(es)) .custom-invite .txt-es, html:lang(es) .custom-invite .txt-en {display:none}
+.custom-invite {margin-top:12px}
+.custom-invite a {display:inline-flex;align-items:center;min-height:44px;color:#8ffff0;text-decoration:underline;text-underline-offset:.23em;font-weight:700}
+.custom-invite a:focus-visible {outline:3px solid #ffcd68;outline-offset:3px}
+
+.custom-page {min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#eef6fa;color:#071f34}
+.custom-page [hidden] {display:none!important}
+.custom-page header.site-header:has(.pm-mobile-menu) {background:#021324}
+.custom-page main {width:min(750px,91%);margin:auto;padding:clamp(28px,4vw,56px) 0 clamp(36px,5vw,70px);overflow-wrap:anywhere}
+.custom-page main:focus {outline:none}
+.custom-page #pm-language-note:not([hidden]) {margin:0 0 22px}
+.custom-page h1 {margin:0 0 10px;font-size:clamp(2rem,4.1vw,3.15rem);letter-spacing:-.052em}
+.custom-page h1 em {color:#006b61;font-style:normal}
+.custom-intro {font-size:clamp(1rem,1.8vw,1.12rem);line-height:1.42;color:#41596c;text-wrap:pretty}
+.custom-sr,.custom-skip:not(:focus) {position:absolute;clip-path:inset(50%);overflow:hidden;white-space:nowrap;width:1px;height:1px}
+.custom-skip:focus {position:fixed;top:10px;left:12px;z-index:9;background:white;padding:12px}
+.request-panel {margin-top:24px;padding:clamp(20px,3vw,34px);background:white;border:1px solid #d2e1e9;border-radius:16px;box-shadow:0 8px 32px #0a395507}
+.request-panel label {font-size:1.0625rem;font-weight:700;line-height:1.3}
+.request-panel svg {fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.request-tool,.request-panel textarea {margin-top:8px;border:1px solid #899faa;border-radius:8px;background:white;padding:11px 13px;color:var(--ink);line-height:1.45}
+.request-tool {position:relative;display:flex;gap:16px;align-items:center;justify-content:space-between;min-height:48px}
+/* Use the native picker, with a wrapping label for long Spanish titles. */
+.request-tool select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.request-tool:focus-within {outline:3px solid #207ad2;outline-offset:4px}
+.task-title {display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:21px}
+.request-panel textarea {display:block;width:100%;resize:vertical;min-height:100px}
+.request-panel textarea::placeholder {color:#536a78;opacity:1}
+.request-panel textarea[aria-invalid=true] {border-color:#9e352b}
+#count {font-size:.86rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.request-panel p {font-size:.93rem;line-height:1.46}
+.request-panel #privacy,.request-panel #error {margin-top:8px}
+.request-panel #error {color:#9e352b;font-weight:700}
+.request-actions {display:flex;flex-wrap:wrap;gap:11px;margin:24px 0 12px}
+.request-actions button {display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:48px;padding:11px 19px;border-radius:8px;line-height:1.3;font-weight:700;border:1px solid #83aaa8;background:white;color:#04665d}
+.request-actions button:hover {background:#ebfaf7}
+.request-actions #draft {background:#006b61;color:white;border-color:#006b61}
+.request-actions #draft:hover {background:#00544b}
+.request-panel #status:not(:empty) {margin-top:12px;color:#055e57;font-weight:700}
+.request-panel #manual,#manual-start p+p {margin-top:14px}
+.request-destination {display:flex;align-items:center;flex-wrap:wrap;gap:3px 11px;margin-top:21px;padding-top:12px;border-top:1px solid #d7e4e8;color:var(--muted);font-size:.95rem}
+.request-destination a {font-weight:700;min-height:32px;padding-block:5px}
+@media(max-width:570px){
+  .request-panel {margin-top:18px;padding:19px 16px}
+  .request-actions {flex-direction:column;gap:9px;margin-top:18px}
+  .request-actions button {width:100%;padding-inline:10px}
+  .request-destination {align-items:start;flex-direction:column}
+  .request-panel label {font-size:1rem}
+  .request-tool {gap:7px}
+  .request-panel p {font-size:.9rem}
+}
+@media print {.custom-page header,.custom-page footer,.custom-skip,.request-actions {display:none}}

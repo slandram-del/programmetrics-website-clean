@@ -71,10 +71,10 @@
     }
     find('#pc-saving').textContent = headline;
     find('#pc-decision').textContent = advice;
-    toolkit.textContent = t('Preview the ' + usd(bundle) + ' toolkit →', 'Ver el paquete de ' + usd(bundle) + ' →');
+    toolkit.textContent = t('Try the ' + usd(bundle) + ' toolkit →', 'Probar el paquete de ' + usd(bundle) + ' →');
     for (const { link, title } of controls) {
-      link.textContent = t('Preview', 'Vista previa');
-      link.setAttribute('aria-label', t('Preview ', 'Vista previa de ') + title.textContent);
+      link.textContent = t('Try demo', 'Probar demo');
+      link.setAttribute('aria-label', t('Try demo for ', 'Probar demo de ') + title.textContent);
     }
   }
   list.addEventListener('change', update);

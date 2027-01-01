@@ -4,17 +4,20 @@ import './series-test.mjs';
 import './analysis-test.mjs';
 import { brandHead, brandLink, offlineHeader } from '../tools/brand.mjs';
 import { createHash } from 'node:crypto';
+import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 const root=resolve(import.meta.dirname,'..');
 const read=p=>readFileSync(resolve(root,p),'utf8');
-const pages=['index.html','reporting.html','templates-workflow-apps.html','reporting-quick-start.html'];
+const pages=['index.html','reporting.html','templates-workflow-apps.html','reporting-quick-start.html','custom.html'];
 const previews=readdirSync(root).filter(name=>/^preview-.*\.html$/.test(name));
-const refreshed=[...pages,'pricing.html',...previews];
+const policies=['privacy-policy.html','terms-of-service.html','refund-liability-policy.html','security-data-use.html'];
+const refreshed=[...pages,'pricing.html',...policies,...previews];
 const resources=['resources/monthly-report-planner.txt','resources/data-quality-checklist.txt'];
 const accessScript='<script src="accessibility.js?v=1" defer></script>';
+const previewScripts=['<script src="return.js?v=1" defer></script>','<script src="template-demo.js?v=1" defer></script>'];
 const digest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'accessibility.js'))).digest('base64');
 const languageDigest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'pm-language.js'))).digest('base64');
 const languageScript='<script src="pm-language.js?v=2" defer></script>';
@@ -42,8 +45,13 @@ test('all public pages use the local accessibility panel, with no trackers or ne
    if(sample)assert.ok(html.includes(languageDigest),file);
    let remaining=html.replace(script,'').replace(langScript,'');
    if(formScripts[file])remaining=remaining.replace(formScripts[file],'');
+   if(file==='custom.html'){
+     const composer=/<script (?:defer src="custom\.js\?v=1"|src="custom\.js\?v=1" defer)><\/script>/;
+     assert.match(remaining,composer,'one local inquiry composer');
+     remaining=remaining.replace(composer,'');
+   }
    if(file==='pricing.html'){
-     const calculator='<script defer src="price-compare.js?v=2"></script>';
+     const calculator='<script defer src="price-compare.js?v=3"></script>';
      assert.equal(remaining.split(calculator).length,2,'one local price calculator');
      remaining=remaining.replace(calculator,'');
      const source=read('price-compare.js');
@@ -78,11 +86,98 @@ test('all public pages use the local accessibility panel, with no trackers or ne
        assert.doesNotMatch(read(name+'.js'),/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|innerHTML|eval)\b|document\.cookie|https?:\/\//i);
      }
    }
-   if(file.startsWith('preview-'))remaining=remaining.replace('<script src="return.js?v=1" defer></script>','');
+   if(file.startsWith('preview-')){
+     for(const tag of previewScripts){
+       assert.equal(remaining.split(tag).length,2,file+' must load exactly one '+tag);
+       remaining=remaining.replace(tag,'');
+     }
+   }
    assert.doesNotMatch(remaining,/<script\b/i,file);
  }
  for(const file of readdirSync(resolve(root,'resources')).filter(f=>f.endsWith('.html'))){
    assert.doesNotMatch(read('resources/'+file),/accessibility\.(?:js|css)/i,file);
+ }
+});
+
+test('custom inquiries prepare local email drafts with no upload or submission endpoint',()=>{
+ const html=read('custom.html');
+ const source=read('custom.js');
+ const policy=html.match(/<meta\b[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"/i)?.[1];
+ assert.ok(policy,'a CSP is required on the inquiry page');
+ const directives=policy.split(';').map(d=>d.trim());
+ for(const rule of ["connect-src 'none'","form-action 'none'","script-src 'self'","object-src 'none'","base-uri 'none'"]){
+   assert.ok(directives.includes(rule),rule);
+ }
+ assert.match(html,/href="custom\.css\?v=1"/);
+ assert.ok(read('custom.css').trim());
+ assert.doesNotMatch(html,/<(?:iframe|object|embed)\b|<form\b[^>]*\b(?:action|method)=|<input\b[^>]*\btype=["']?(?:file|password)\b|\bon(?:click|submit|load)\s*=/i);
+ assert.doesNotMatch(source,/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|postMessage|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|caches|serviceWorker|innerHTML|eval|importScripts)\b|document\.cookie|\.(?:requestSubmit|submit)\s*\(|https?:\/\//i);
+ assert.match(source,/mailto:/i);
+ assert.match(html,/hello@programmetrics\.io/);
+ assert.match(source,/hello@programmetrics\.io/);
+ const addresses=[...(html+'\n'+source).matchAll(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi)].map(m=>m[0]);
+ assert.deepEqual([...new Set(addresses)],['hello@programmetrics.io']);
+ assert.doesNotMatch(html+'\n'+source,/gumroad\.com\/l\/|formspree\.io|(?:\?|&)(?:bcc|cc|to)=/i);
+});
+
+test('bilingual policies distinguish paid tools from beta access and protect private data',()=>{
+ for(const file of policies){
+   const page=read(file);
+   const main=page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+   assert.ok(main,file);
+   assert.doesNotMatch(main,/<(?:form|input|iframe|script)\b|gumroad\.com\/l\//i,file);
+   const titles=[];
+   for(const lang of ['en','es']){
+     const article=main.match(new RegExp('<article\\b[^>]*lang="'+lang+'"[^>]*>([\\s\\S]*?)</article>'))?.[1];
+     assert.ok(article,file+' '+lang);
+     assert.match(article,/<h1\b/,file);
+     titles.push(article.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]);
+     assert.match(article,/Gumroad/,file);
+     assert.match(article,/Essential Insights/,file);
+     assert.match(article,lang==='es'?/beta controlada/i:/controlled beta/i,file);
+     assert.match(article,lang==='es'?/invitación/i:/invite-only|invitation only/i,file);
+     if(file==='privacy-policy.html'||file==='security-data-use.html'){
+       assert.ok(article.includes('href="custom.html?lang='+lang+'"'),file);
+       assert.match(article,/Formspree/,file);
+       assert.match(article,lang==='es'?/portapapeles/i:/clipboard/i,file);
+       assert.match(article,lang==='es'?/contraseñas/i:/passwords/i,file);
+       assert.match(article,/FERPA/,file);
+     }
+     if(file==='privacy-policy.html')assert.match(article,/href="https:\/\/gumroad\.com\/privacy"/);
+   }
+   assert.notEqual(titles[0],titles[1],file);
+ }
+});
+
+test('a deliberate draft click constructs one localized mailto without extra recipients',()=>{
+ // Capture navigation in an inert document so the test cannot launch a mail client.
+ for(const lang of ['en','es']){
+   const handlers=new Map();
+   const fields=new Map();
+   function getElementById(id){
+     if(!fields.has(id))fields.set(id,{
+       value:'',removeAttribute(){},addEventListener(type,fn){handlers.set(id+':'+type,fn);},
+     });
+     return fields.get(id);
+   }
+   const options=[{value:'new'},{value:'crew-gear'}];
+   Object.assign(getElementById('tool'),{options,selectedOptions:[options[1]]});
+   const location={search:'?tool=crew-gear&lang='+lang,href:'about:blank'};
+   const document={getElementById,documentElement:{lang}};
+   runInNewContext(read('custom.js'),{URLSearchParams,document,location,window:{location,addEventListener(){}}});
+   const text='Año + 10% &bcc=example@example.invalid\nSecond line #2';
+   Object.assign(getElementById('task'),{value:text,maxLength:450});
+   handlers.get('task:input')();
+   assert.equal(location.href,'about:blank');
+   handlers.get('draft:click')();
+   const mail=new URL(location.href);
+   assert.equal(mail.protocol,'mailto:');
+   assert.equal(mail.pathname,'hello@programmetrics.io');
+   assert.equal(mail.hash,'');
+   assert.deepEqual([...mail.searchParams.keys()].sort(),['body','subject']);
+   const name=options[1].textContent;
+   assert.equal(mail.searchParams.get('subject'),(lang==='es'?'Solicitud a la medida':'Custom request')+' — '+name);
+   assert.equal(mail.searchParams.get('body').replaceAll('\r\n','\n'),(lang==='es'?'Herramienta o proyecto':'Tool or project')+': '+name+'\n\n'+text);
  }
 });
 
@@ -159,7 +254,7 @@ test('catalog grouping and bundle emphasis preserve all seven purchasable produc
 });
 test('compact navigation keeps every public destination and no-script controls',()=>{
  const paths=["index.html","reporting.html",...previews,"templates-workflow-apps.html","reporting-quick-start.html","beta-testers.html","checkout.html","contact.html","monthly-reporting-automation-template.html","one-time-analytics.html","pricing.html","privacy-policy.html","program-evaluation-dashboard-template.html","program-evaluation-demo.html","referral-service-tracker-template.html","refund-liability-policy.html","security-data-use.html","studio-subscriptions.html","studio.html","survey-reporting-template.html","terms-of-service.html"];
- for(const p of paths){
+ for(const p of [...paths,'custom.html']){
    const h=read(p);
    assert.match(h,/<details class="pm-mobile-menu">/);
    assert.match(h,/<summary><span>Menu<\/span>/);
@@ -190,7 +285,21 @@ test('all seven offline catalog cards link to safe, distinctive sample previews'
  const ids=['kpi','monthly','survey','business','grant','project','complete-toolkit'];
  const cards=[...h.matchAll(/class="sf-card sf-product-link" href="preview-([^"]+)\.html"/g)].map(m=>m[1]);
  assert.deepEqual(cards,ids);
- for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/Buy on Gumroad/);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p.replace(accessScript,'').replace(languageScript,'').replace('<script src="return.js?v=1" defer></script>',''),/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
+ const demo=read('template-demo.js');
+ assert.doesNotMatch(demo,/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|caches|serviceWorker|importScripts)\b|\beval\s*\(|document\.cookie|https?:\/\//i);
+ for(const id of ids){
+   const p=read('preview-'+id+'.html');
+   assert.match(p,new RegExp('<section id="template-demo" data-tool="'+id+'"[^>]*\\bhidden></section>'));
+   assert.match(p,/Free demo · Sample data[\s\S]*Demo gratis · Datos de ejemplo/);
+   assert.match(p,/href="#template-demo"/);
+   assert.match(p,/href="template-demo\.css\?v=1"/);
+   assert.match(p,/<div id="demo-fallback">[\s\S]*?Sample results/);
+   assert.match(p,/#5eead4/);
+   assert.match(p,/Buy on Gumroad/);
+   assert.match(p,/templates-workflow-apps\.html#offline-catalog/);
+   const remaining=[accessScript,languageScript,...previewScripts].reduce((html,tag)=>html.replace(tag,''),p);
+   assert.doesNotMatch(remaining,/<(?:script|form|input|iframe)\b|\bdownload=/i);
+ }
  assert.match(read('preview-business.html'),/8,800/);
  assert.match(read('preview-business.html'),/3,400/);
 });

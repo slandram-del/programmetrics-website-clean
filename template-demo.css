@@ -1,0 +1,71 @@
+/* The browser demo shares the product page’s colors and type. */
+.preview:not(:has(#template-demo:not([hidden]))) .demo-jump {display:none}
+.preview .demo-jump {
+ display:inline-flex; align-items:center; margin-top:18px; min-height:48px;
+ padding:10px 20px; font-size:1.04rem; font-weight:700;
+ color:white; background:var(--sea); border-radius:10px; text-decoration:none;
+}
+.preview .demo-jump:hover,#td-try:hover {background:#00594f}
+#template-demo {
+ --stroke:#cadddf;
+ margin:22px auto 0; padding:clamp(17px,2.45vw,32px); background:#fff;
+ border:1px solid var(--line); border-radius:16px; scroll-margin-top:16px;
+ box-shadow:0 5px 22px #0c445308; font-variant-numeric:tabular-nums;
+}
+#template-demo[hidden],#demo-fallback[hidden]{display:none!important}
+#template-demo:focus{outline:none}
+#template-demo:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+.td-head,.td-asof,.td-mode,.td-line,.td-actions{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.td-head,.td-asof,.td-line{justify-content:space-between}
+#template-demo h2{font-size:clamp(1.45rem,2.25vw,1.96rem);margin:0}
+#template-demo .td-intro{margin:9px 0 20px;max-width:72ch}
+.td-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.td-row{display:grid;grid-template-columns:minmax(0,.95fr) repeat(2,minmax(0,1fr));align-items:end;gap:10px 14px;padding:13px 0;border-top:1px solid #dbe9eb}
+.td-name{align-self:center;padding-top:1.2rem}
+.td-editor,.td-row>*{min-width:0}
+.td-mode,.td-asof,.td-field{font-weight:700;color:#385768;font-size:.93rem;line-height:1.35}
+.td-asof{margin:0 0 14px}
+.td-field{display:grid;grid-template-rows:1fr auto;align-self:stretch;gap:6px}
+.td-field span{align-self:end}
+#template-demo :is(button,input,select){
+ min-height:46px;max-width:100%;margin:0;min-width:0;padding:9px 11px;
+ color:var(--ink);border-radius:8px;border:1px solid #94b5be;background:white;
+ font:400 1rem/1.3 DM,Arial,sans-serif;
+}
+.td-field :is(input,select){width:100%}
+#template-demo :is(input,select):focus{outline:3px solid #007b70;outline-offset:1px}
+#template-demo [aria-invalid=true]{border-color:#ac3916;background:#fff7f2}
+.td-actions{margin-top:8px;gap:9px 13px}
+#template-demo button{cursor:pointer;border-color:var(--sea);font-weight:700;padding-inline:17px}
+#template-demo #td-try{background:var(--sea);color:white}
+#template-demo #td-try:hover{background:#00594f}
+#template-demo #td-reset{color:var(--sea);border-color:var(--stroke)}
+#template-demo #td-reset:hover{background:#e7f8f4}
+.td-result{border:1px solid #b9e8e6;background:linear-gradient(124deg,#e3faf6,#eff9fa);border-radius:13px;padding:clamp(16px,2vw,27px);min-width:0}
+#template-demo .td-label{font-size:.97rem;font-weight:700;color:#1b514e}
+#td-main{display:block;margin:3px 0 16px;font-size:clamp(1.95rem,3vw,2.75rem);line-height:1.1;color:#063e42;letter-spacing:-.04em}
+.td-bars{display:grid;gap:12px}
+.td-line{font-size:.94rem;line-height:1.35;gap:3px 8px}
+.td-bar progress{appearance:none;display:block;width:100%;height:9px;margin:6px 0 0;background:#cae4e3;border:none;border-radius:6px;overflow:hidden;color:#008a7a;accent-color:#008a7a}
+.td-bar progress::-webkit-progress-bar{background:#cae4e3}
+.td-bar progress::-webkit-progress-value{background:#008a7a;border-radius:6px}
+.td-bar progress::-moz-progress-bar{background:#008a7a;border-radius:6px}
+#template-demo .td-note{margin-top:18px;padding-top:14px;border-top:1px solid #bddee0;color:#214857;font-size:.98rem;line-height:1.45}
+#template-demo .td-error{color:#922a0f}
+@media(max-width:1050px){.td-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}.td-name{grid-column:1/-1;padding:0}}
+@media(max-width:780px){
+ .td-body{grid-template-columns:100%;gap:18px}
+ .td-mode{width:100%;gap:5px}
+ .td-mode select{width:100%}
+ .td-result{padding:17px}
+ .intro-preview{gap:20px}
+}
+@media(max-width:440px){
+ .td-row{gap:6px 9px;padding:10px 0}
+ #template-demo{padding:15px}
+ #template-demo :is(input,select){padding-inline:6px}
+ #template-demo .td-actions{gap:8px}
+ #template-demo button{flex:1 1 auto;padding-inline:11px}
+}
+@media(max-width:365px){.td-row:has(select),.td-row:has(input[type=date]){grid-template-columns:minmax(0,1fr)}}
+@media print{.demo-jump,.td-actions{display:none!important}.td-result{break-inside:avoid}}

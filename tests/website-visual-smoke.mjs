@@ -1,12 +1,14 @@
 import { checkAssistant } from './ask-browser.mjs';
 import { checkDisplaySettings } from './accessibility.mjs';
+import { checkCustomInquiries } from './custom-browser.mjs';
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
-const pages = ['program-evaluation-dashboard-template.html','monthly-reporting-automation-template.html','survey-reporting-template.html','referral-service-tracker-template.html','index.html','reporting.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
-const newHeaders=['index.html','reporting.html','pricing.html','templates-workflow-apps.html','reporting-quick-start.html'];
+const policies=['privacy-policy.html','terms-of-service.html','refund-liability-policy.html','security-data-use.html'];
+const pages = ['program-evaluation-dashboard-template.html','monthly-reporting-automation-template.html','survey-reporting-template.html','referral-service-tracker-template.html','index.html','reporting.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html',...policies,'custom.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
+const newHeaders=['index.html','reporting.html','pricing.html','templates-workflow-apps.html','reporting-quick-start.html','custom.html',...policies];
 const viewports = [
   {name:'mobile',width:390,height:844},
   {name:'compact-phone',width:320,height:700},
@@ -34,6 +36,7 @@ const results=[];
 try {
   await checkAssistant(browser,localOrigin);
   await checkDisplaySettings(browser,localOrigin);
+  await checkCustomInquiries(browser,localOrigin);
   // Some phones report a desktop width in portrait. Check both the stacked
   // chart and the footer when a taller viewport has room for the entire page.
   for (const [width,height] of [[780,1400],[980,1768],[1080,1920],[1024,1366]]) {
@@ -124,7 +127,7 @@ try {
       await tab.locator('#filters [data-topic="'+topic+'"]').tap();
       const dest='preview-'+stem+'.html?topic='+topic;
       await Promise.all([tab.waitForURL(localOrigin+'/'+dest),tab.locator('#examples a[href$="'+dest+'"]:visible').tap()]);
-      await tab.getByText('Sample results',{exact:true}).waitFor();
+      await tab.locator('#template-demo[data-tool="'+stem+'"]').waitFor({state:'visible'});
       await returnToExamples(tab.locator('.preview-actions').getByText('Back to examples',{exact:true}),topic);
     }
     // A tap should switch the story in place, with the summary and points in sync.
@@ -193,6 +196,19 @@ try {
           }
         }
       }
+      if(policies.includes(file)){
+        const language=page.locator('select.pm-language').first();
+        const main=page.locator('main');
+        const title=main.locator('h1:visible');
+        const english=await title.innerText();
+        await language.selectOption('es');
+        if(await title.innerText()===english || await page.locator('html').getAttribute('lang')!=='es')throw Error('Policy language: '+file);
+        if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw Error('Spanish policy overflow: '+file);
+        const spanish=await main.innerText();
+        if(!/datos/i.test(spanish)||!/beta/i.test(spanish))throw Error('Spanish policy boundaries: '+file);
+        await language.selectOption('en');
+        if(await title.innerText()!==english)throw Error('Policy language did not reset: '+file);
+      }
       if(file.endsWith('-template.html')){
         const target=file.replace('-template.html','-sample.html?v=3');
         await page.getByRole('link',{name:/^Open interactive dashboard/}).click();
@@ -223,14 +239,15 @@ try {
           const card=page.locator('a.sf-product-link[href="preview-'+id+'.html"]');
           await card.click();
           if(!page.url().endsWith('preview-'+id+'.html'))throw new Error('Preview link failed: '+id);
-          if(!await page.getByRole('heading',{name:'Sample results'}).isVisible())throw new Error('Missing sample results: '+id);
+          await page.locator('#template-demo[data-tool="'+id+'"]').waitFor({state:'visible'});
           const detail=await page.evaluate(()=>({
             width:document.documentElement.scrollWidth,viewport:innerWidth,
-            panelOnly:document.scripts.length===3 && [...document.scripts].every((s,i)=>s.defer && s.getAttribute('src')===['accessibility.js?v=1','pm-language.js?v=2','return.js?v=1'][i]),
-            table:getComputedStyle(document.querySelector('.table-wrap')).display,
-            mobile:getComputedStyle(document.querySelector('.mobile-results')).display,
+            scripts:[...document.scripts].map(s=>s.defer&&s.getAttribute('src')).sort(),
+            fallbackHidden:document.querySelector('#demo-fallback').getClientRects().length===0,
+            mobile:getComputedStyle(document.querySelector('#demo-fallback .mobile-results')).display,
           }));
-          if(detail.width>detail.viewport+2||!detail.panelOnly||((viewport.width<=640)!==(detail.mobile!=='none')))throw new Error('Preview layout or isolation: '+id+' '+JSON.stringify(detail));
+          const scripts=['accessibility.js?v=1','pm-language.js?v=2','return.js?v=1','template-demo.js?v=1'];
+          if(detail.width>detail.viewport+2||JSON.stringify(detail.scripts)!==JSON.stringify(scripts)||!detail.fallbackHidden||((viewport.width<=640)!==(detail.mobile!=='none')))throw new Error('Preview layout or isolation: '+id+' '+JSON.stringify(detail));
           if(viewport.name!=='tablet')await page.screenshot({path:'visual-verification/preview-'+id+'-'+viewport.name+'.png',fullPage:true});
           await page.getByRole('link',{name:'All reporting tools',exact:true}).click();
           if(!page.url().includes('templates-workflow-apps.html#offline-catalog'))throw new Error('Preview return link failed: '+id);

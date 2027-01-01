@@ -1,0 +1,21 @@
+/* Keep the inquiry secondary to the current purchase or preview. */
+.custom-inquiry {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 36px;
+  padding-block: 6px;
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: .21em;
+  text-wrap: balance;
+}
+footer .custom-inquiry, .buybox .custom-inquiry {color: #bce9e1}
+.buybox .custom-inquiry {justify-self: center; text-align: center}
+.custom-inquiry:hover {text-decoration-thickness: 2px}
+.custom-inquiry:focus-visible {outline: 3px solid currentColor; outline-offset: 2px}
+@media (max-width: 1060px) {.welcome .foot-nav {text-align: center}}
+@media (max-width: 600px) {.custom-inquiry {min-height: 44px}}
+@media print {.custom-inquiry {display: none !important}}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Request a custom version | ProgramMetrics.io</title>
+<meta name="description" content="Describe a change to Crew Gear or a reporting tool, or ask about a new project. Prepare an email to ProgramMetrics in English or Spanish.">
+<link rel="canonical" href="https://programmetrics.io/custom.html">
+<link rel="stylesheet" href="site-navigation.css?v=20261231-pm">
+<link rel="icon" type="image/svg+xml" href="images/pm-icon.svg">
+<link rel="stylesheet" href="brand.css?v=20261231">
+<link rel="stylesheet" href="accessibility.css?v=1">
+<script src="accessibility.js?v=1" defer></script>
+<link rel="stylesheet" href="language.css?v=1">
+<script src="pm-language.js?v=2" defer></script>
+
+<link rel="stylesheet" href="catalog-refresh.css?v=5">
+<link rel="stylesheet" href="custom.css?v=1">
+<script defer src="custom.js?v=1"></script>
+</head>
+<body class="catalog-shell custom-page">
+<a class="skip custom-skip" href="#top"><span class="txt-en">Skip to content</span><span class="txt-es" lang="es">Ir al contenido</span></a>
+<header class="site-header"><a class="brand pm-signature" href="index.html#top" aria-label="ProgramMetrics.io home">
+    <img class="pm-arrow" src="images/pm-arrow.svg" alt="" width="768" height="375">
+    <span class="pm-type"><span class="pm-name"><img src="images/programmetrics.webp" alt="ProgramMetrics.io" width="1536" height="1409"></span><span class="pm-motto">Measure what matters</span></span>
+  </a><nav class="pm-desktop-nav" aria-label="Primary navigation"><a href="crew-gear/index.html"><span class="txt-en">Inventory</span><span class="txt-es" lang="es">Inventario</span></a><a href="reporting.html"><span class="txt-en">Reporting</span><span class="txt-es" lang="es">Informes</span></a><a href="pricing.html">Pricing</a><a href="reporting-quick-start.html">Free tools</a><a href="reporting.html#ask">Try AI insights</a></nav><details class="pm-mobile-menu"><summary><span>Menu</span><span class="pm-menu-icon" aria-hidden="true"></span></summary><nav aria-label="Mobile navigation"><a href="crew-gear/index.html"><span class="txt-en">Inventory</span><span class="txt-es" lang="es">Inventario</span></a><a href="reporting.html"><span class="txt-en">Reporting</span><span class="txt-es" lang="es">Informes</span></a><a href="pricing.html">Pricing</a><a href="reporting-quick-start.html">Free tools</a><a href="reporting.html#ask">Try AI insights</a><a href="contact.html">Contact</a></nav></details></header>
+<main id="top" tabindex="-1">
+  <h1><span class="txt-en">Request a <em>custom version</em></span><span class="txt-es" lang="es">Solicita una <em>versión a la medida</em></span></h1>
+  <p class="custom-intro"><span class="txt-en">Ask about a change to an existing tool or describe a new project.</span><span class="txt-es" lang="es">Pide un cambio a una herramienta o cuéntanos de un proyecto nuevo.</span></p>
+  <div class="request-panel">
+    <div id="manual-start">
+      <p>Write to the address below. Include the tool and a short description of your task. Leave out files, names and sensitive information.</p>
+      <p lang="es">Escribe al correo de abajo. Menciona la herramienta y describe brevemente la tarea. Omite archivos, nombres y datos confidenciales.</p>
+    </div>
+    <div id="composer" hidden>
+      <label for="tool"><span class="txt-en">Tool or project</span><span class="txt-es" lang="es">Herramienta o proyecto</span></label>
+      <div class="request-tool">
+        <span id="selection" aria-hidden="true"></span>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        <select id="tool" autocomplete="off">
+          <option value="new">New project</option>
+          <option value="crew-gear">Crew Gear</option>
+          <option value="kpi">KPI target dashboard</option>
+          <option value="monthly">Monthly reporting tracker</option>
+          <option value="survey">Survey response summary</option>
+          <option value="business">Small business performance</option>
+          <option value="grant">Grant outcome tracker</option>
+          <option value="project">Project and deadline tracker</option>
+          <option value="complete-toolkit">Complete reporting toolkit</option>
+        </select>
+      </div>
+      <div class="task-title">
+        <label for="task"><span class="txt-en">What would you like to do?</span><span class="txt-es" lang="es">¿Qué te gustaría hacer?</span></label>
+        <span id="count" aria-hidden="true">0 / 450</span>
+      </div>
+      <textarea id="task" required rows="4" autocomplete="off" spellcheck="false" maxlength="450" aria-describedby="limit privacy error"></textarea>
+      <span class="custom-sr" id="limit"><span class="txt-en">Up to 450 characters.</span><span class="txt-es" lang="es">Máximo 450 caracteres.</span></span>
+      <p id="error" role="alert" hidden></p>
+      <p id="privacy"><span class="txt-en">Describe the task in general terms. Leave out names, sensitive data and files.</span><span class="txt-es" lang="es">Describe la tarea en términos generales. Omite nombres, datos confidenciales y archivos.</span></p>
+      <div class="request-actions">
+        <button id="draft" type="button" aria-describedby="consent">
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>
+          <span class="txt-en">Open email draft</span><span class="txt-es" lang="es">Abrir borrador de correo</span>
+        </button>
+        <button id="copy" type="button">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.5 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9.5a1 1 0 0 0 1 1h1"/></svg>
+          <span class="txt-en">Copy request</span><span class="txt-es" lang="es">Copiar solicitud</span>
+        </button>
+      </div>
+      <p id="consent"><span class="txt-en">Nothing is sent automatically. Review and send the draft in your email app.</span><span class="txt-es" lang="es">Nada se envía automáticamente. Revisa y envía el borrador desde tu aplicación de correo.</span></p>
+      <p id="status" role="status"></p>
+      <div id="manual" hidden>
+        <label for="request-text"><span class="txt-en">Request to copy</span><span class="txt-es" lang="es">Solicitud para copiar</span></label>
+        <textarea id="request-text" readonly rows="5" aria-describedby="status"></textarea>
+      </div>
+    </div>
+    <div class="request-destination">
+      <span class="txt-en">Email</span><span class="txt-es" lang="es">Correo</span>
+      <a href="mailto:hello@programmetrics.io">hello@programmetrics.io</a>
+    </div>
+  </div>
+</main>
+<footer><div class="container"><div><a class="pm-home" href="index.html#top">ProgramMetrics.io</a><small>© 2026 ProgramMetrics.io</small></div><nav class="footer-legal"><a href="templates-workflow-apps.html">Templates &amp; Workflow Apps</a><a href="reporting-quick-start.html">Free resources</a><a href="contact.html">Contact</a><a href="security-data-use.html">Security &amp; Data Use</a><a href="privacy-policy.html">Privacy Policy</a><a href="terms-of-service.html">Terms of Service</a><a href="refund-liability-policy.html">Refund &amp; Liability Policy</a></nav><details><summary><span class="txt-en">More about ProgramMetrics</span><span class="txt-es" lang="es">Más sobre ProgramMetrics</span></summary><nav><a href="index.html#why"><span class="txt-en">Why ProgramMetrics?</span><span class="txt-es" lang="es">¿Por qué ProgramMetrics?</span></a><a href="one-time-analytics.html">One-Time Analytics</a><a href="studio-subscriptions.html">Studio Subscriptions</a><a href="beta-testers.html"><span class="txt-en">Beta information</span><span class="txt-es" lang="es">Información de la beta</span></a></nav></details></div></footer>
+</body>
+</html>

@@ -12,11 +12,11 @@ test('home leads to reporting, and reporting and pricing expose the seven-produc
  for(const html of [reporting,read('pricing.html')])assert.match(html,/href="templates-workflow-apps.html#offline-catalog">Shop reporting tools/);
 });
 for(const [id,slug,amount] of products){
+ const card=catalog.match(new RegExp('href="preview-'+id+'\\.html"[\\s\\S]*?<\\/a>'))?.[0];
  test('English path: catalog -> '+id+' preview -> verified Gumroad listing',()=>{
-  const card=catalog.match(new RegExp('href="preview-'+id+'\\.html"[\\s\\S]*?<\\/a>'))?.[0];
   assert.ok(card);
   assert.ok(card.includes('$'+amount+' USD'));
-  assert.match(card,/Preview &amp; buy/);
+  assert.match(card,/<span class="txt-en">Try demo →<\/span>/);
   const preview=read('preview-'+id+'.html');
   assert.ok(preview.includes('href="https://programmetrics.gumroad.com/l/'+slug+'"'));
   assert.ok(preview.includes('$'+amount+' USD'));
@@ -28,7 +28,7 @@ for(const [id,slug,amount] of products){
   const preview=read('preview-'+id+'.html');
   assert.match(preview,/pm-language\.js\?v=2/);
   assert.match(catalog,/pm-language\.js\?v=2/);
-  assert.match(translations,/Preview & buy →\|Ver y comprar →/);
+  assert.match(card,/<span class="txt-es" lang="es">Probar demo →<\/span>/);
   assert.match(translations,/Buy on Gumroad\|Comprar en Gumroad/);
   assert.match(translations,/one-time purchase\|· pago único/);
   assert.match(translations,/Herramienta e instrucciones en inglés/);
@@ -39,16 +39,21 @@ for(const [id,slug,amount] of products){
 const crewPages=['index','construction','hospital','schools','hotels','fleet','events'].map(name=>'crew-gear/'+name+'.html');
 const listing='https://programmetrics.gumroad.com/l/';
 const crewURL=listing+'jzeynt';
-test('only the seven reporting listings and Crew Gear are linked, in the approved locations',()=>{
+test('only the approved Gumroad listings and published policy links are exposed',()=>{
  const root=new URL('../',import.meta.url);
  const expected=new Map(products.map(([id,slug])=>['preview-'+id+'.html',[listing+slug]]));
  for(const page of crewPages)expected.set(page,[crewURL,crewURL]);
  for(const page of ['index.html','pricing.html','templates-workflow-apps.html'])expected.set(page,[crewURL]);
+ // Each language points to the provider's privacy notice, never a checkout.
+ expected.set('refund-liability-policy.html',Array(2).fill('https://gumroad.com/help/article/190-how-do-i-get-a-refund'));
+ expected.set('privacy-policy.html',['https://gumroad.com/privacy','https://gumroad.com/privacy']);
  const files=['','crew-gear/','resources/'].flatMap(dir=>readdirSync(new URL(dir,root)).filter(f=>f.endsWith('.html')).map(f=>dir+f));
  for(const page of files){
    const html=read(page);
    const destinations=[...html.matchAll(/\b(?:href|action|src)\s*=\s*["']([^"']*gumroad[^"']*)["']/gi)].map(m=>m[1]);
    assert.deepEqual(destinations,expected.get(page)||[],page);
+   const links=[...html.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']*gumroad[^"']*)["']/gi)].map(m=>m[1]);
+   assert.deepEqual(links,destinations,page+' uses plain links only');
    assert.doesNotMatch(html,/<(?:iframe|form|script)\b[^>]*\bgumroad\b/i,page);
    assert.doesNotMatch(html,/(?:src|action|href)\s*=\s*["'](?:https?:)?\/\/(?:checkout\.stripe\.com|buy\.stripe\.com|js\.stripe\.com|(?:www\.)?paypal\.(?:me|com))\b/i,page);
  }
@@ -123,10 +128,40 @@ test('every preview, sample card and comparison shows the current USD prices',()
    assert.ok(page.includes('itemprop="price" content="'+price+'"'),id);
    const checkLink=a=>a.includes('href="preview-'+id+'.html"')&&a.includes('$'+price+' USD');
    assert.ok(pricing.split('</a>').some(checkLink),id);
-   if(id!=='complete-toolkit')assert.ok(reporting.split('</a>').some(checkLink),id);
+   if(id!=='complete-toolkit'){
+     const examples=reporting.split('</a>').filter(checkLink);
+     assert.ok(examples.length,id);
+     for(const example of examples)assert.match(example,/Try demo →[\s\S]*Probar demo →/,id);
+   }
  }
  assert.ok(pricing.includes('$'+sum+' individually'));
  assert.ok(pricing.includes('$'+sum+' por separado'));
  assert.ok(pricing.includes('saves $'+(sum-bundle)));
  assert.ok(pricing.includes('ahorras $'+(sum-bundle)));
+});
+
+test('custom inquiries carry only the chosen product and interface language',()=>{
+ const routes=[
+   ...products.map(([id])=>['preview-'+id+'.html',id]),
+   ...crewPages.map(page=>[page,'crew-gear']),
+   ...['index.html','pricing.html','reporting.html','templates-workflow-apps.html','contact.html'].map(page=>[page,null]),
+ ];
+ const origin='https://programmetrics.io/';
+ for(const [page,tool] of routes){
+   const html=read(page);
+   const links=[...html.matchAll(/<a\b([^>]*\bhref="([^"]*custom\.html[^"]*)"[^>]*)>([\s\S]*?)<\/a>/g)];
+   assert.equal(links.length,2,page);
+   if(tool)assert.match(html,/href="(?:\.\.\/)?custom-link\.css\?v=1"/,page);
+   for(const lang of ['en','es']){
+     const localized=links.filter(([,attrs])=>attrs.includes('lang="'+lang+'"'));
+     assert.equal(localized.length,1,page+' '+lang);
+     const [,attrs,href,text]=localized[0];
+     const dest=new URL(href.replaceAll('&amp;','&'),origin+page);
+     assert.equal(dest.origin+dest.pathname,origin+'custom.html',page);
+     assert.equal(dest.hash,'',page);
+     assert.deepEqual([...dest.searchParams].sort(),tool?[['lang',lang],['tool',tool]]:[['lang',lang]],page);
+     assert.doesNotMatch(attrs,/\bonclick=|\bdownload\b/i,page);
+     assert.match(text,lang==='es'?/a la medida|personalizad/i:/custom/i,page);
+   }
+ }
 });

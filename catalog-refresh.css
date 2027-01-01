@@ -1,6 +1,6 @@
 @font-face{font-family:DM;src:url(fonts/dm-sans-regular.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:DM;src:url(fonts/dm-sans-bold.woff) format("woff");font-weight:700;font-display:swap}
-:root{--ink:#061c2e;--sea:#007165;--mint:#50ebcf;--muted:#465d69;--line:#d9e2e1;--soft:#f7f8f4}
+:root{--ink:#061c2e;--sea:#007165;--mint:#50ebcf;--muted:#465d69;--line:#d9e2e1;--soft:#f5fbfc}
 *{box-sizing:border-box}body{margin:0;font:1rem/1.55 DM,Arial,sans-serif;background:var(--soft);color:var(--ink)}h1,h2,h3,p,figure{margin:0}
 h1,h2,h3{line-height:1.12;letter-spacing:-.04em;text-wrap:balance}h1{font-size:clamp(2.25rem,4.6vw,4rem);letter-spacing:-.055em;margin:13px 0 18px}h2{font-size:clamp(1.65rem,3vw,2.4rem)}h3{font-size:1.36rem;letter-spacing:-.03em}p{color:var(--muted)}
 a{color:var(--sea);text-underline-offset:4px}a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #207ad2;outline-offset:4px}
@@ -89,4 +89,9 @@ footer{background:var(--ink);color:white;padding:42px 0}footer .container{displa
  html:lang(es) body header.site-header:has(#pm-access-open) a.pm-signature{width:194px}
  html:lang(es) body header.site-header:has(#pm-access-open) .pm-desktop-nav a{font-size:.835rem;padding-inline:6px}
  html:lang(es) body header.site-header:has(#pm-access-open) #pm-access-open span{display:none}
+}
+
+@media screen {
+ .catalog-shell .pm-buy, .catalog-shell .plan:last-child, .catalog-shell .snapshot{background:linear-gradient(120deg,#0d314b,#104452)}
+ .catalog-shell .gear{background-color:#0b3449}
 }

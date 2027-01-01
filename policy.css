@@ -1,0 +1,20 @@
+.policies #pm-language-note{display:none}
+.policies .skip{position:absolute;left:10px;top:-200px;z-index:50;background:white;padding:12px}
+.policies .skip:focus{top:10px}
+.policies .policy{width:min(840px,92%);padding:clamp(30px,5vw,65px) 0}
+.policy article{font-size:1.05rem;line-height:1.65}
+.policy h1{margin:0 0 9px;font-size:clamp(2.05rem,4.6vw,3.6rem);text-wrap:balance}
+.policy .effective{font-size:.92rem;color:#006c63;font-weight:700}
+.policy .effective+p{font-size:clamp(1.12rem,1.7vw,1.28rem);margin:20px 0;color:#16394b;line-height:1.52}
+.policy h2,.policy h3{font-size:clamp(1.31rem,2.4vw,1.66rem);line-height:1.22;margin:31px 0 11px;letter-spacing:-.025em}
+.policy h3,.policy details h2{font-size:1.17rem}
+.policy :is(p,li){color:#324e5f;margin:0 0 13px}
+.policy :is(ol,ul){margin:12px 0;padding-inline-start:23px}
+.policy li{padding-inline-start:5px}
+.policy li::marker{font-weight:700;color:var(--sea)}
+.policy a{font-weight:700;color:#00695e;text-decoration:underline}
+.policy details{margin:30px 0 22px;border:1px solid #ccdfdf;border-radius:14px;padding:0 clamp(14px,3vw,25px);background:white}
+.policy summary{padding:16px 0;font-weight:700;color:var(--sea)}
+.policy [lang=es]{hyphens:auto}
+.policies footer [aria-current=page]{text-decoration:underline;text-underline-offset:4px}
+@media print{body.policies{background:white}.policy article{font-size:10pt}.policy h2{break-after:avoid}.policy details::details-content{content-visibility:visible}}
