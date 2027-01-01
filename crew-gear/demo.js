@@ -14,6 +14,7 @@ const paths={
  bottle:'<path d="M7 3h12v3h-6v3l3 4v8H6v-8l3-4V6H7zM15 6l2 3M6 15h10"/>',
  mop:'<path d="M15 2 12 14M7 13l10 2 2 6-16-3zM8 15l-2 3m6-2-1 3m4-2v3"/>',
  laptop:'<rect x="4" y="4" width="16" height="12" rx="1"/><path d="M4 16l-3 4h22l-3-4M10 18h4"/>',
+ print:'<path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM16 11h1"/>',
  cable:'<path d="M4 3v5m4-5v5m-6-1h8v4l-4 2-4-2zM6 13v3a5 5 0 0 0 10 0v-3M13 8h6v5h-6zM15 8V4h2v4"/>',
  plug:'<path d="M8 3v6m8-6v6M5 9h14v3a7 6 0 0 1-14 0zM12 18v4"/>',
  headphones:'<path d="M3 15v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="11" width="5" height="9" rx="2"/><rect x="16" y="11" width="5" height="9" rx="2"/>',
@@ -40,9 +41,23 @@ const paths={
 };
 const icon=(name,size=19)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';
 const items=config.items;
+// Keep the kit demo on the same in-memory equipment list as individual loans.
+const kitExtras={
+ construction:[['tools','Drill bit set','Juego de brocas','BT-12'],['plug','Battery charger','Cargador de batería','BC-03']],
+ hospital:[['mop','Mop handle','Mango de trapeador','MH-04'],['cart','Mop bucket','Cubeta con exprimidor','MB-07']],
+ schools:[['plug','Laptop charger','Cargador de laptop','AC-21'],['headphones','USB headset','Audífonos USB','HS-11']],
+ hotels:[['cart','Housekeeping cart','Carro de limpieza','HC-15'],['plug','Handheld vacuum','Aspiradora de mano','HV-18']],
+ fleet:[['tools','Test lead set','Juego de puntas de prueba','TL-10'],['cable','Diagnostic cable','Cable de diagnóstico','DC-02']],
+ events:[['mic','Vocal microphone','Micrófono para voz','VM-16'],['cable','Audio cable','Cable de audio','AC-09']]
+};
+const teamCodes=config.training.map(r=>r.id).sort();
+let lastLoan=null;
 function start(){
  gear=items.map(([art,en,mx,size,need,stock,unit,vendor])=>({art,en,mx,size,need,stock,unit,vendor}));
- assets=config.assets.map(row=>({...row}));training=config.training.map(row=>({...row}));
+ assets=config.assets.map(row=>({...row,code:row.out?teamCodes[row.due<0?1:2]:null}));
+ assets.push(...kitExtras[keyName].map(([art,en,mx,id])=>({art,en,mx,id,out:false,code:null})));
+ lastLoan=null;
+ training=config.training.map(row=>({...row}));
 }
 const nameOf=r=>t(r.en,r.mx);
 const sizeOf=r=>r.size?t('Size ','Talla ')+r.size:(keyName==='construction'?t('One size','Talla única'):t('Unit','Unidad'));
@@ -105,14 +120,61 @@ function updateGear(){
 function overview(kicker,title,copy,stats,help){
  return '<div class="dark overview"><div class="kicker">'+kicker+'</div><h2>'+title+'</h2><p>'+copy+'</p><div class="row">'+stats+'</div>'+act('brief',briefTitle(),'primary block','file')+'</div><div class="note"><h3>'+icon('info')+t('How this works','Cómo funciona')+'</h3><p>'+help+'</p></div>';
 }
+const available=r=>!r.out&&!r.repair;
+const heldBy=code=>assets.filter(r=>r.out&&r.code===code);
+const kitTitle=returning=>returning?t('Return by code','Devolver por código'):t('Check out a kit','Prestar un conjunto');
+const holder=code=>t('Team code ','Código de equipo ')+code;
+function loanNotice(){
+ if(!lastLoan)return '';
+ const {code,returning,qty}=lastLoan;
+ const who=holder(code),left=heldBy(code).map(r=>nameOf(r)+' ('+r.id+')').join(', ');
+ const action=returning?t('Returned','Devueltos'):t('Checked out','Prestados');
+ const status=left?t('Still out','Pendientes'):t('All returned','Todo devuelto');
+ return '<b>'+who+' · '+action+' ('+qty+')</b> '+(returning?status+(left?' · ':''):t('On loan','En préstamo')+' · ')+left;
+}
+function setLoans(rows,returning,code){
+ for(const r of rows){
+  r.out=!returning;r.code=returning?null:code;r.due=returning?null:0;
+ }
+ lastLoan={code,returning,qty:rows.length};
+ toolScreen();
+ $('alert').textContent=$('kitNotice').textContent;
+}
+function kitOptions(returning,code){
+ const rows=returning?heldBy(code):assets.filter(available);
+ return rows.map((r,i)=>'<label class="kit-choice"><input type="checkbox" value="'+r.id+'"'+(!returning&&i<2?' checked':'')+'>'+
+ '<span><b>'+nameOf(r)+'</b><small>'+r.id+(returning?' · '+(r.due<0?t('Overdue','Con retraso'):t('Due today','Para hoy'))+' · '+date(r.due):'')+'</small></span></label>').join('');
+}
+function updateKit(){
+ const returned=view==='return-code',boxes=$('kitItems').querySelectorAll('input');
+ const count=[...boxes].filter(box=>box.checked).length;
+ $('kitSubmit').disabled=!count;
+ $('kitCount').textContent=t('Selected','Selección')+' · '+count+(returned?'  /  '+t('Still out','Pendientes')+' · '+(boxes.length-count):'');
+}
+function applyKit(){
+ const returning=view==='return-code',code=$('kitCode').value;
+ if(!teamCodes.includes(code))return;
+ const ids=[...$('kitItems').querySelectorAll('input:checked')].map(box=>box.value);
+ const rows=(returning?heldBy(code):assets.filter(available)).filter(r=>ids.includes(r.id));
+ if(!rows.length)return;
+ $('modal').close();
+ setLoans(rows,returning,code);
+ const next=heldBy(code).length?'return-code':'kit';
+ $('work').querySelector('[data-action="'+next+'"]').focus({preventScroll:true});
+}
 function toolScreen(){
- const loaned=assets.filter(r=>r.out).length,repair=assets.filter(r=>r.repair).length;
- $('work').innerHTML=hdr(t('Tools & equipment','Herramientas y maquinaria'),t('Check an item out to the team or record a return.','Asigna equipo al grupo o registra una devolución.'))+
- '<div class="items">'+assets.map((r,i)=>'<div class="line">'+label(r,r.id+' · '+(r.repair?t('Service','Servicio'):r.out?t('Due ','Devolver el ')+date(r.due):t('In storage','En almacén')))+
+ const loaned=assets.filter(r=>r.out).length,repair=assets.filter(r=>r.repair).length,late=dueTools();
+ const overdue=t('Overdue','Con retraso');
+ const overdueLine=late.length?act('overdue','<span>'+overdue+' ('+late.length+')</span> '+t('Review','Revisar'),'kit-late','','aria-label="'+t('Review overdue loans','Revisar préstamos con retraso')+'"'):split(overdue,0);
+ $('work').innerHTML=hdr(t('Tools & equipment','Herramientas y maquinaria'),t('Lend several items together. Return just the ones that came back.','Presta varios artículos a la vez. Registra solo los que se devolvieron.'))+
+ '<div class="kit-actions">'+act('kit',kitTitle(false),'primary','box',assets.some(available)?'':'disabled')+
+ act('return-code',kitTitle(true),'secondary','reset',loaned?'':'disabled')+'</div>'+
+ (lastLoan?'<p id="kitNotice">'+loanNotice()+'</p>':'')+
+ '<div class="items">'+assets.map((r,i)=>'<div class="line">'+label(r,r.id+' · '+(r.repair?t('Service','Servicio'):r.out?holder(r.code)+' · '+t('Due ','Devolver el ')+date(r.due):t('In storage','En almacén')))+
  (r.repair?pill(t('In repair','En reparación'),'neutral'):r.out?(r.due<0?pill(t('Overdue','Con retraso'),'late'):pill(t('Due today','Para hoy'),'warn')):pill(t('Available','Disponible')))+
  (r.repair?'':act('loan',r.out?t('Return','Devolver'):t('Check out','Asignar'),'secondary','','data-i="'+i+'" aria-label="'+(r.out?t('Return ','Devolver '):t('Check out ','Asignar '))+nameOf(r)+'"'))+'</div>').join('')+'</div>';
- $('panel').innerHTML=overview(t('Equipment log','Registro de equipo'),t(loaned+' of '+assets.length+' checked out',loaned+' de '+assets.length+' en uso'),dueTools().length?nameOf(dueTools()[0])+' · '+t('Due yesterday','Se debía devolver ayer'):t('No overdue returns.','No hay devoluciones atrasadas.'),
- split(t('Available','Disponible'),assets.length-loaned-repair)+split(t('Overdue','Con retraso'),dueTools().length)+split(t('In repair','En reparación'),repair),
+ $('panel').innerHTML=overview(t('Equipment log','Registro de equipo'),t(loaned+' of '+assets.length+' checked out',loaned+' de '+assets.length+' en uso'),late.length?nameOf(late[0])+' · '+holder(late[0].code)+' · '+t('Due yesterday','Se debía devolver ayer'):t('No overdue returns.','No hay devoluciones atrasadas.'),
+ split(t('Available','Disponible'),assets.length-loaned-repair)+overdueLine+split(t('In repair','En reparación'),repair),
  t('New checkouts are due at the end of the sample shift. Items in repair stay unavailable.','Los nuevos préstamos vencen al terminar el turno de ejemplo. El equipo en reparación queda fuera de servicio.'));
 }
 const worker=r=>t('Team code ','Código ')+r.id;
@@ -154,14 +216,14 @@ function briefBody(){
  const {filled,need,lines,short,total}=totals();
  const shortage=lines.map(r=>missing(r)+' × '+full(r)).join(', ');
  const trainingLines=training.filter(r=>r.flag||r.expires<=30).map(r=>'<p>'+worker(r)+' · '+nameOf(r)+' · '+(r.expires<0?t('Expired ','Venció el '):t('Expires ','Vence el '))+date(r.expires)+(r.flag?t(' · Flagged',' · Marcado'):'')+'</p>').join('');
- const tools=assets.filter(r=>r.out||r.repair).map(r=>'<p>'+nameOf(r)+' ('+r.id+') · '+(r.repair?t('In repair','En reparación'):r.due<0?t('Overdue since ','Con retraso desde el ')+date(r.due):t('Due today','Devolver hoy'))+'</p>').join('');
+ const tools=assets.filter(r=>r.out||r.repair).map(r=>'<p>'+nameOf(r)+' ('+r.id+') · '+(r.repair?t('In repair','En reparación'):holder(r.code)+' · '+(r.due<0?t('Overdue since ','Con retraso desde el ')+date(r.due):t('Due today','Devolver hoy')))+'</p>').join('');
  return sampleLine()+
  detail((keyName==='construction'?t('Gear & PPE','Equipo y EPP'):t('Inventory','Inventario')),'<p>'+t(filled+' of '+need+' items available. ',filled+' de '+need+' artículos disponibles. ')+(short?t('Order ','Pedir ')+shortage+'.':noOrder()+'.')+'</p>'+split(t('Estimated order','Pedido estimado'),fmt(total)+' USD'))+
  detail(t('Equipment follow-up','Seguimiento de equipo'),tools)+
  detail(t('Training follow-up','Seguimiento de capacitación'),trainingLines)+
  '<p class="muted">'+t('For planning with sample data only. Verify training records and job requirements separately. Prices exclude tax and delivery.','Solo para planeación con datos ficticios. Verifica por separado la capacitación y los requisitos del trabajo. Los precios no incluyen impuestos ni envío.')+'</p>';
 }
-function show(which){
+function show(which,preferredCode){
  view=which;
  let title,body,buttons;
  if(which==='order'){
@@ -170,12 +232,26 @@ function show(which){
  }else if(which==='brief'){
  title=briefTitle();body=briefBody();
  body+=previewOnly();buttons=(totals().short?act('order',t('Review order','Ver pedido'),'secondary','file'):'')+buyButton();
+ }else if(which==='kit'||which==='return-code'){
+ const returning=which==='return-code';
+ const choices=teamCodes.filter(code=>!returning||heldBy(code).length);
+ const preferred=preferredCode||(returning&&lastLoan?lastLoan.code:teamCodes[0]);
+ const code=choices.includes(preferred)?preferred:choices[0];
+ title=kitTitle(returning);
+ body='<label class="kit-code">'+t('Sample team code','Código de equipo ficticio')+
+ '<select id="kitCode">'+choices.map(c=>'<option value="'+c+'"'+(c===code?' selected':'')+'>'+c+'</option>').join('')+'</select></label>'+
+ '<p class="muted">'+(returning?t('Select only the items returned. The rest stay on loan.','Marca solo lo que se devolvió. Los demás artículos seguirán en préstamo.'):
+ t('Choose items due at the end of this shift','Elige los artículos que se devolverán al final del turno')+' · '+date(0))+'</p>'+
+ '<div id="kitItems">'+kitOptions(returning,code)+'</div><p id="kitCount" aria-live="polite"></p>';
+ buttons=act('close',t('Cancel','Cancelar'),'secondary')+
+ act('apply-kit',returning?t('Return selected','Devolver selección'):t('Check out selected','Prestar selección'),'primary','','id="kitSubmit"');
  }else{
  title=t('Reset the demo?','¿Reiniciar la demo?');
  body='<p>'+t('Restore the original gear counts, tool loans and training flags for this sample shift.','Se restauran las cantidades, los préstamos y las marcas de capacitación del turno de ejemplo.')+'</p>';
  buttons=act('close',t('Cancel','Cancelar'),'secondary')+act('confirm',t('Reset demo','Reiniciar demo'),'primary');
  }
  $('inside').innerHTML='<div class="dialoghead"><h2 id="dialogTitle">'+title+'</h2>'+act('close','','','x','aria-label="'+t('Close','Cerrar')+'"')+'</div><div class="dialogbody">'+body+'<div class="dialogbuttons">'+buttons+'</div></div>';
+ if($('kitItems'))updateKit();
  if(!$('modal').open)$('modal').showModal();
  $('modal').scrollTop=0;
  $('inside').querySelector('button').focus({preventScroll:true});
@@ -191,6 +267,10 @@ function changeField(el,val,done){
 $('work').addEventListener('input',e=>{if(e.target.matches('input')) changeField(e.target,e.target.value,false)});
 $('work').addEventListener('focusout',e=>{if(e.target.matches('input'))changeField(e.target,e.target.value,true)});
 $('work').addEventListener('keydown',e=>{if(e.target.matches('input')&&e.key==='Enter')e.target.blur()});
+$('inside').addEventListener('change',e=>{
+ if(e.target.id==='kitCode'&&view==='return-code')$('kitItems').innerHTML=kitOptions(true,e.target.value);
+ if($('kitItems'))updateKit();
+});
 document.addEventListener('click',e=>{
  const btn=e.target.closest('button');if(!btn)return;
  const {action,lang,i,key,delta}=btn.dataset;
@@ -198,7 +278,9 @@ document.addEventListener('click',e=>{
  switch(action){
  case 'step':changeField($(key+i),gear[i][key]+Number(delta),true);break;
  case 'section':page=btn.dataset.page;render();$('tab'+page).focus({preventScroll:true});break;
- case 'order':case 'brief':case 'reset':show(action);break;
+ case 'order':case 'brief':case 'reset':case 'kit':case 'return-code':show(action);break;
+ case 'overdue':show('return-code',dueTools()[0].code);break;
+ case 'apply-kit':applyKit();break;
  case 'confirm':$('modal').close();start();page='gear';render();$('reset').focus();break;
  case 'close':$('modal').close();break;
  case 'full':document.querySelector('#full a.action').click();break;
@@ -206,7 +288,8 @@ document.addEventListener('click',e=>{
  let msg;
  if(action==='loan'){
  const a=assets[i];if(a.repair)break;
- a.out=!a.out;a.due=a.out?0:null;msg=nameOf(a)+' '+(a.out?t('checked out','en préstamo'):t('returned','en almacén'));toolScreen();
+ setLoans([a],a.out,a.out?a.code:teamCodes[0]);
+ msg=nameOf(a)+' '+$('kitNotice').textContent;
  }else{
  const a=training[i];a.flag=!a.flag;msg=nameOf(a)+' '+(a.flag?t('flagged','marcado'):t('unflagged','sin marca'));trainingScreen();
  }
@@ -215,5 +298,5 @@ document.addEventListener('click',e=>{
  }
  }
 });
-$('modal').addEventListener('close',()=>{view=''});
+$('modal').addEventListener('close',()=>{if(!$('modal').open)view=''});
 start();if(new URLSearchParams(location.search).get('view')==='checkout')page='tools';render();
