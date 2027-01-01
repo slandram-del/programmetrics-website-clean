@@ -51,12 +51,12 @@ test('paid downloads and reports are bilingual from the catalog through the purc
 });
 const crewPages=['index','construction','hospital','schools','hotels','fleet','events'].map(name=>'crew-gear/'+name+'.html');
 const listing='https://programmetrics.gumroad.com/l/';
-const crewURL=listing+'jzeynt';
+const crewURL=listing+'jzeynt', templatesURL=listing+'uxpkvn';
 test('only the approved Gumroad listings and published policy links are exposed',()=>{
  const root=new URL('../',import.meta.url);
  const expected=new Map(products.map(([id,slug])=>['preview-'+id+'.html',[listing+slug]]));
- for(const page of crewPages)expected.set(page,[crewURL,crewURL]);
- for(const page of ['index.html','pricing.html','templates-workflow-apps.html'])expected.set(page,[crewURL]);
+ for(const page of crewPages)expected.set(page,[templatesURL,crewURL]);
+ for(const page of ['pricing.html','templates-workflow-apps.html'])expected.set(page,[templatesURL,crewURL]);
  // Each language points to the provider's privacy notice, never a checkout.
  expected.set('refund-liability-policy.html',Array(2).fill('https://gumroad.com/help/article/190-how-do-i-get-a-refund'));
  expected.set('privacy-policy.html',['https://gumroad.com/privacy','https://gumroad.com/privacy']);
@@ -78,13 +78,14 @@ test('Crew Gear has direct bilingual purchase actions and separate free inventor
  for(const page of ['index.html',...crewPages,'pricing.html','templates-workflow-apps.html']){
    const html=read(page);
    const links=[...html.matchAll(/<a\b[^>]*href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"[^>]*>[\s\S]*?<\/a>/g)].map(m=>m[0]);
+   const basic=[...html.matchAll(/<a\b[^>]*href="https:\/\/programmetrics\.gumroad\.com\/l\/uxpkvn"[^>]*>[\s\S]*?<\/a>/g)].map(m=>m[0]);
+   assert.equal(links.length,page==='index.html'?0:1,page);
+   assert.equal(basic.length,links.length);
+   if(page!=='index.html')assert.ok(basic[0].includes('$19')&&basic[0].includes('19 USD')&&links[0].includes('$39')&&links[0].includes('39 USD'),page);
    if(crewPages.includes(page)||page==='index.html'){
-     assert.equal(links.length,page==='index.html'?1:2,page);
-     assert.match(links[0],page==='index.html'?/class="home-buy"/:/class="buy-now"/);
      if(page==='index.html'){
        assert.doesNotMatch(html,/class="market-offer"/);
-       assert.match(links[0],/Buy · \$39<\/span>/);
-       assert.match(links[0],/Comprar · \$39<\/span>/);
+       assert.ok(html.includes('href="crew-gear/index.html#full"')&&html.includes('$19 or $39')&&html.includes('$19 o $39'));
        assert.match(html,/id="why"[\s\S]*Prices in USD[\s\S]*Precios en USD/);
        const start=Math.min(...products.map(([, ,price])=>price));
        const shop=html.match(/href="templates-workflow-apps\.html#offline-catalog">([\s\S]+?)<\/a>/)?.[1];
@@ -102,7 +103,7 @@ test('Crew Gear has direct bilingual purchase actions and separate free inventor
    }else{
      assert.equal(links.length,1,page);
      assert.match(html,/\$39 USD one-time/);
-     assert.match(links[0],/Buy on Gumroad[\s\S]*Comprar en Gumroad/);
+     assert.match(links[0],/App [^<]*templates[\s\S]*Aplicación y plantillas/);
      assert.match(html,/href="crew-gear\/index.html"><span class="txt-en">Try free demos/);
    }
  }

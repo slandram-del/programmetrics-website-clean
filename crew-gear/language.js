@@ -53,9 +53,9 @@ if(categories){
     query.get('utm_campaign')!=='crew_gear')return;
  const creative=query.get('utm_content')||'';
  const validCreative=/^(inventory|construction|hospital|schools|hotels|fleet|events|farms|restaurants|warehouses|cleaning|trades)_(en|es)$/.test(creative);
- for(const a of document.querySelectorAll('a[data-local],a[href="https://programmetrics.gumroad.com/l/jzeynt"]')){
+ for(const a of document.querySelectorAll('a[data-local],a[href="https://programmetrics.gumroad.com/l/jzeynt"],a[href="https://programmetrics.gumroad.com/l/uxpkvn"]')){
   const destination=new URL(a.href);
-  const checkout=destination.origin==='https://programmetrics.gumroad.com' && destination.pathname==='/l/jzeynt';
+  const checkout=destination.origin==='https://programmetrics.gumroad.com' && ['/l/jzeynt','/l/uxpkvn'].includes(destination.pathname);
   if(!checkout && !(destination.origin===location.origin && destination.pathname.startsWith('/crew-gear/')))continue;
   // Gumroad's two saved campaign URLs match these three fields exactly.
   destination.searchParams.set('utm_source',source);

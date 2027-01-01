@@ -87,13 +87,13 @@ try {
       if(!await action.isVisible() || await offer.getAttribute('href')!=='crew-gear/index.html')throw Error('Missing demo link: '+file);
       for(const selector of file==='index.html'?['#inventory .home-buy']:['.gear-links .buy-gear']){
         const buy=tab.locator(selector);
-        if(!await buy.isVisible()||await buy.getAttribute('href')!=='https://programmetrics.gumroad.com/l/jzeynt')throw Error('Unexpected Crew Gear listing: '+file);
+        if(!await buy.isVisible()||await buy.getAttribute('href')!==(file==='index.html'?'crew-gear/index.html#full':'https://programmetrics.gumroad.com/l/jzeynt'))throw Error('Unexpected Crew Gear listing: '+file);
       }
       await Promise.all([tab.waitForURL(localOrigin+'/crew-gear/index.html'),action.tap()]);
       if(await tab.locator('#teams a.open-stock').count()!==6)throw Error('Six inventory demos required');
-      for(const selector of ['.buy-now','.buybox a.action']){
+      for(const selector of ['.buy-now','.buybox a.action','.templates-buy']){
         const buy=tab.locator(selector);
-        if(!await buy.isVisible()||await buy.getAttribute('href')!=='https://programmetrics.gumroad.com/l/jzeynt')throw Error('Missing inventory purchase action: '+selector);
+        if(!await buy.isVisible()||await buy.getAttribute('href')!==(selector==='.buy-now'?'#full':selector==='.templates-buy'?'https://programmetrics.gumroad.com/l/uxpkvn':'https://programmetrics.gumroad.com/l/jzeynt'))throw Error('Missing inventory purchase action: '+selector);
       }
     }
     // Follow both choices on the home page and the existing links in previews and dashboards.
