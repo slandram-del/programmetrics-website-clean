@@ -189,3 +189,18 @@ test('every paid download discloses the refund exceptions in both languages',()=
  const policy=read('refund-liability-policy.html');
  for(const text of ['changes of mind','cambio de opinión','duplicate charges','cobros duplicados','mandatory rights','derechos irrenunciables','Earlier purchases','compras anteriores'])assert.ok(policy.includes(text),text);
 });
+
+test('buyers see the actual files in both languages before checkout',()=>{
+ for(const page of [...products.map(([id])=>'preview-'+id+'.html'),...crewPages]){
+  const html=read(page);
+  const files=html.match(/<ul class="pm-files">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(files,page);
+  for(const term of ['Excel','Word','PDF','CSV'])assert.ok(files.split(term).length>=3,page+' '+term);
+  for(const term of ['Save as PDF','Guardar como PDF','.xlsx','.csv','.docx','saved project','proyecto guardado','LibreOffice','Windows, Mac','Linux'])assert.ok(html.includes(term),page+' '+term);
+  assert.doesNotMatch(html,/href="[^"]+\.(csv|xlsx|zip|pdf)"/i,page);
+ }
+ for(const page of ['index.html','pricing.html','templates-workflow-apps.html','reporting.html','checkout.html']){
+  const html=read(page);
+  for(const format of ['Excel','Word','PDF','CSV'])assert.ok(html.includes(format),page+' '+format);
+ }
+});

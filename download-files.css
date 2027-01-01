@@ -1,0 +1,16 @@
+/* The same contents list appears in the reporting and Crew Gear purchase panels. */
+.pm-buy .pm-files,.promo .pm-files {
+  display:grid; gap:.32rem; padding:0 0 0 1.13rem; margin:.8rem 0 0;
+  list-style:disc; color:#edf9fb; line-height:1.4; font-size:.97rem;
+}
+.pm-buy .pm-files li,.promo .pm-files li {padding:0; margin:0}
+.pm-files li::marker {color:#5eead4}
+.promo .pm-files {font-size:1rem; gap:.5rem}
+.promo .pm-files strong {color:#80f8e1}
+.pm-buy .pm-files + p {margin-top:.75rem;text-wrap:balance}
+.purchase-files>p>strong:first-child {display:block}
+.purchase-files strong {color:#00675f}
+.purchase-files p {margin:.85em 0}
+.purchase-files :is(h2,h3)+p {margin-top:.45em}
+.purchase-files h3 {font-size:1.15rem; margin:1.1em 0 0}
+html:not(:lang(es)) .file-options .txt-es,html:lang(es) .file-options .txt-en {display:none}
