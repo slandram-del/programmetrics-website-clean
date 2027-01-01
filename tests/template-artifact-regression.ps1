@@ -26,10 +26,12 @@ $productPages = @(
     "survey-reporting-template.html"
 )
 
-Assert-Template ($gallery.Contains("Starter workbook catalog")) "gallery identifies the Starter workbook catalog"
-Assert-Template ($gallery.Contains("Downloads are not yet available")) "gallery keeps downloads unavailable"
-Assert-Template ($gallery.Contains("preparing free delivery by verified email")) "gallery keeps customer access unavailable"
-Assert-Template ($gallery.Contains("will not include an Essential Insights analysis")) "gallery separates templates from analytics entitlements"
+# Availability differs between the paid catalog, the free print sheets and the Excel previews.
+$workbooks = [regex]::Match($gallery, '(?is)<section\b[^>]*id="catalog"[^>]*>.*?</section>').Value
+Assert-Template ($workbooks.Contains("Excel workbook previews")) "gallery has a distinct Excel preview section"
+Assert-Template ($workbooks.Contains("Workbook downloads are not yet available")) "only previews are offered for Excel workbooks"
+Assert-Template ([regex]::Matches($workbooks, '(?i)href="[^"]+-sample\.html\?v=3"').Count -eq $productPages.Count) "Excel gallery opens four versioned dashboard samples"
+Assert-Template ($workbooks -notmatch '(?i)gumroad|checkout\.html|Essential Insights|<form\b|\bdownload\s*=') "the Excel previews grant no purchase, download or analysis entitlement"
 Assert-Template (-not [regex]::IsMatch($gallery, '(?i)href="[^"]+\.xlsx(?:[?#][^"]*)?"')) "gallery exposes no direct workbook link"
 Assert-Template ($gallery.Contains('id="template-feedback-form"') -and $gallery.Contains('action="https://formspree.io/f/xlgqqdok"') -and $gallery.Contains('method="post"')) "feedback form uses the approved Formspree endpoint"
 Assert-Template (-not [regex]::IsMatch($gallery, '(?i)<input\b[^>]*type="file"')) "feedback form accepts no file upload"
@@ -57,6 +59,7 @@ foreach ($page in $productPages) {
     $content = Get-Content -LiteralPath $path -Raw
     $samplePage = $page.Replace('-template.html', '-sample.html')
     $samplePath = Join-Path $root $samplePage
+    Assert-Template ($workbooks.Contains('href="' + $samplePage + '?v=3"')) "gallery links to $samplePage"
     Assert-Template ($content.Contains('href="' + $samplePage + '?v=3">Open interactive dashboard') -and (Test-Path -LiteralPath $samplePath -PathType Leaf)) "$page opens a separate dashboard"
     $sample = Get-Content -LiteralPath $samplePath -Raw
     Assert-Template ($sample.Contains('href="' + $page + '?v=3"') -and $sample.Contains('Fictional data')) "$samplePage returns to its template and identifies the example"
@@ -65,6 +68,24 @@ foreach ($page in $productPages) {
     Assert-Template (-not [regex]::IsMatch($content.Replace($accessScript, '').Replace($languageScript, ''), '(?i)<(?:form|input|button|script)\b|\bdownload\s*=')) "$page offers a preview without collection, disabled controls or distribution"
     Assert-Template (-not [regex]::IsMatch($content, '(?i)href="[^"]+\.xlsx(?:[?#][^"]*)?"')) "$page exposes no direct workbook link"
     Assert-Template (-not [regex]::IsMatch($content, '(?i)mailto:[^"]*(?:buy|purchase|order)')) "$page exposes no purchase email shortcut"
+}
+
+# Print sheets use their own assets and may read the existing language preference only.
+foreach ($name in @("shift-sheets", "review-sheet")) {
+    $folder = Join-Path $root "resources"
+    $sheet = Get-Content -LiteralPath (Join-Path $folder "$name.html") -Raw
+    $source = Get-Content -LiteralPath (Join-Path $folder "$name.js") -Raw
+    $style = Get-Content -LiteralPath (Join-Path $folder "$name.css") -Raw
+    $scripts = [regex]::Matches($sheet, '(?is)<script\b[^>]*>.*?</script>')
+    $scriptPattern = '(?i)^\s*<script\b[^>]*\bsrc="' + $name + '\.js(?:\?v=[\w.-]+)?"[^>]*>\s*</script>$'
+    $stylePattern = '(?i)<link\b[^>]*\bhref="' + $name + '\.css(?:\?v=[\w.-]+)?"'
+    Assert-Template ($scripts.Count -eq 1 -and $scripts[0].Value -match $scriptPattern) "$name loads only its paired local script"
+    Assert-Template ($sheet -match $stylePattern -and $style -match '@media\s+print\b') "$name uses its own print stylesheet"
+    Assert-Template ($sheet.Contains('data-lang="en"') -and $sheet.Contains('data-lang="es"') -and $sheet.Contains('id="print"') -and $sheet.Contains('id="blank"') -and $source.Contains('window.print(')) "$name supports both languages and blank or completed printouts"
+    Assert-Template ($sheet.Contains("connect-src 'none'") -and $sheet.Contains("form-action 'none'") -and $sheet.Contains("frame-src 'none'")) "$name blocks network requests, submissions and frames"
+    Assert-Template ($sheet -notmatch '(?i)<(?:form|iframe)\b|\bon(?:click|load|change|input)\s*=|gumroad|checkout\.html|\.xlsx' -and ($sheet + $source) -notmatch '(?i)\btype\s*=\s*["'']?file\b') "$name has no checkout, upload or workbook distribution"
+    $remaining = $source -replace 'localStorage\.getItem\(["'']pm-language["'']\)', ''
+    Assert-Template ($remaining -notmatch '(?i)\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|postMessage|localStorage|sessionStorage|indexedDB|caches|serviceWorker|gtag|dataLayer|fbq)\b|document\.cookie|https?://') "$name sends and stores no sheet data"
 }
 
 $trackedWorkbooks = @(& git -C $root ls-files "*.xlsx")

@@ -78,3 +78,15 @@ footer{background:var(--ink);color:white;padding:42px 0}footer .container{displa
 @media(max-width:780px){#offline-catalog .sf-card:last-child{display:flex}#offline-catalog .sf-card:last-child .cover-art>span{position:relative;clip-path:none;height:auto}#offline-catalog .sf-card:last-child .report-art{width:61%}.catalog-shell .cover-art{min-height:138px}}
 @media(max-width:380px),(min-width:641px) and (max-width:736px),(min-width:1021px) and (max-width:1110px){#offline-catalog .sf-card-body{padding:16px}#offline-catalog .sf-card .sf-preview-cta{padding-inline:10px;font-size:.89rem}.catalog-shell .cover-art{min-height:124px;padding-inline:17px}.catalog-shell .cover-art>span{font-size:1rem}}
 @media print{.catalog-shell .cover-art{display:none!important}}
+/* Keep longer navigation labels on the same line in both languages. */
+@media(min-width:1050px){
+ html:lang(es) body header.site-header:has(#pm-access-open) .pm-desktop-nav a,
+ html body header.site-header:has(#pm-access-open) .pm-desktop-nav a{
+   padding-inline:clamp(6px, .66vw, 12px);font-size:clamp(.85rem,1.08vw,.96rem)
+ }
+}
+@media(min-width:1050px) and (max-width:1260px){
+ html:lang(es) body header.site-header:has(#pm-access-open) a.pm-signature{width:194px}
+ html:lang(es) body header.site-header:has(#pm-access-open) .pm-desktop-nav a{font-size:.835rem;padding-inline:6px}
+ html:lang(es) body header.site-header:has(#pm-access-open) #pm-access-open span{display:none}
+}

@@ -10,7 +10,9 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 const root=resolve(import.meta.dirname,'..');
 const read=p=>readFileSync(resolve(root,p),'utf8');
-const pages=['index.html','templates-workflow-apps.html','reporting-quick-start.html'];
+const pages=['index.html','reporting.html','templates-workflow-apps.html','reporting-quick-start.html'];
+const previews=readdirSync(root).filter(name=>/^preview-.*\.html$/.test(name));
+const refreshed=[...pages,'pricing.html',...previews];
 const resources=['resources/monthly-report-planner.txt','resources/data-quality-checklist.txt'];
 const accessScript='<script src="accessibility.js?v=1" defer></script>';
 const digest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'accessibility.js'))).digest('base64');
@@ -53,8 +55,14 @@ test('all public pages use the local accessibility panel, with no trackers or ne
      assert.deepEqual(previews,['kpi','monthly','survey','business','grant','project','complete-toolkit']);
      assert.doesNotMatch(comparison,/gumroad\.com|checkout\.html/i,'comparison routes only to previews and on-page details');
    }
+   if(file==='index.html'||file==='reporting.html')assert.ok(html.includes("connect-src 'none'; form-action 'none'"));
    if(file==='index.html'){
-     assert.ok(html.includes("connect-src 'none'; form-action 'none'"));
+     const tag='<script defer src="welcome.js?v=1"></script>';
+     assert.equal(remaining.split(tag).length,2,'one local home navigation script');
+     remaining=remaining.replace(tag,'');
+     assert.doesNotMatch(read('welcome.js'),/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|innerHTML|eval)\b|document\.cookie|https?:\/\//i);
+   }
+   if(file==='reporting.html'){
      for(const part of ['intent','series','analysis','analysis-es','ask']){
        const name='pm-'+part+'.js';
        const version=part==='ask'?4:part==='analysis'?2:1;
@@ -63,8 +71,6 @@ test('all public pages use the local accessibility panel, with no trackers or ne
        remaining=remaining.replace(tag,'');
        assert.doesNotMatch(read(name),/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|innerHTML|eval)\b|document\.cookie|https?:\/\//i,name);
      }
-   }
-   if(file==='index.html'){
      for(const name of ['samples','paths']){
        const tag='<script '+(name==='paths'?'defer src="paths.js?v=1"':'src="samples.js?v=1" defer')+'></script>';
        assert.ok(remaining.includes(tag),name);
@@ -83,11 +89,17 @@ test('all public pages use the local accessibility panel, with no trackers or ne
 test('inventory and reporting each have a free entry point, separate from paid tools',()=>{
  const h=read('index.html');
  assert.match(h,/class="market-hero"[\s\S]*?class="primary" href="crew-gear\/index.html"/);
- assert.match(h,/href="#reports"/);
- assert.match(h,/id="reports"[\s\S]*?href="#ask"[^>]*>Try AI insights/);
- assert.match(h,/No names or personal details/);
- assert.match(h,/href="security-data-use.html"/);
- assert.doesNotMatch(h,/href="checkout.html"|activate Studio|choose a Studio subscription/i);
+ assert.match(h,/class="market-hero"[\s\S]*?class="secondary" href="reporting\.html"/);
+ assert.match(h,/class="market-blurb"/);
+ assert.doesNotMatch(h,/id="(?:reports|examples|kpi-challenge|resources|ask)"|class="market-(?:inventory|offer)"/);
+ const reporting=read('reporting.html');
+ assert.doesNotMatch(reporting,/class="market-(?:hero|inventory|offer)"|id="why"/);
+ assert.match(reporting,/id="reports"[\s\S]*?href="#ask"[^>]*>Try AI insights/);
+ assert.match(reporting,/No names or personal details/);
+ for(const html of [h,reporting]){
+   assert.match(html,/href="security-data-use.html"/);
+   assert.doesNotMatch(html,/href="checkout.html"|activate Studio|choose a Studio subscription/i);
+ }
  const g=read('templates-workflow-apps.html');
  const workbook=g.match(/<section id="catalog">[\s\S]+?<\/section>/)?.[0];
  assert.ok(workbook);
@@ -126,12 +138,12 @@ test('free offline tool is available without exposing paid modes or network acce
 });
 
 test('shared brand and locally hosted styles cover home, catalog, prices and previews',()=>{
- for(const p of [...pages,'pricing.html',...readdirSync(root).filter(name=>/^preview-.*\.html$/.test(name))]){
+ for(const p of [...pages,'pricing.html',...previews]){
    const h=read(p);
    assert.match(h,/<header class="site-header">/);
    assert.ok(h.includes(brandLink) && h.includes(brandHead),p);
    assert.match(h,/<nav class="footer-legal"/);
-   const css=p==='index.html'?'market.css':p==='reporting-quick-start.html'?'storefront.css':'catalog-refresh.css';
+   const css=['index.html','reporting.html'].includes(p)?'market.css':p==='reporting-quick-start.html'?'storefront.css':'catalog-refresh.css';
    assert.ok(h.includes('href="'+css+'?v='),p);
    assert.ok(existsSync(resolve(root,css)));
  }
@@ -146,22 +158,28 @@ test('catalog grouping and bundle emphasis preserve all seven purchasable produc
  const css=read('catalog-refresh.css');assert.match(css,/#offline-catalog \.sf-card:last-child\{grid-column:1\/-1/);
 });
 test('compact navigation keeps every public destination and no-script controls',()=>{
- const paths=["index.html","templates-workflow-apps.html","reporting-quick-start.html","beta-testers.html","checkout.html","contact.html","monthly-reporting-automation-template.html","one-time-analytics.html","pricing.html","privacy-policy.html","program-evaluation-dashboard-template.html","program-evaluation-demo.html","referral-service-tracker-template.html","refund-liability-policy.html","security-data-use.html","studio-subscriptions.html","studio.html","survey-reporting-template.html","terms-of-service.html"];
+ const paths=["index.html","reporting.html",...previews,"templates-workflow-apps.html","reporting-quick-start.html","beta-testers.html","checkout.html","contact.html","monthly-reporting-automation-template.html","one-time-analytics.html","pricing.html","privacy-policy.html","program-evaluation-dashboard-template.html","program-evaluation-demo.html","referral-service-tracker-template.html","refund-liability-policy.html","security-data-use.html","studio-subscriptions.html","studio.html","survey-reporting-template.html","terms-of-service.html"];
  for(const p of paths){
    const h=read(p);
    assert.match(h,/<details class="pm-mobile-menu">/);
    assert.match(h,/<summary><span>Menu<\/span>/);
    assert.match(h,/site-navigation\.css\?v=20261231-pm/);
    assert.match(h,/<nav class="pm-desktop-nav" aria-label="Primary navigation">/);
-   const hrefs=['index.html#top','templates-workflow-apps.html','reporting-quick-start.html','pricing.html','security-data-use.html','contact.html'];
-   if(p!=='index.html')hrefs.push('one-time-analytics.html','studio-subscriptions.html');
+   const catalog=p==='reporting-quick-start.html'?'templates-workflow-apps.html#catalog':'templates-workflow-apps.html';
+   const hrefs=['index.html#top',catalog,'reporting-quick-start.html','pricing.html','security-data-use.html','contact.html'];
+   if(refreshed.includes(p))hrefs.push('terms-of-service.html','privacy-policy.html','refund-liability-policy.html');
+   if(!['index.html','reporting.html','reporting-quick-start.html'].includes(p))hrefs.push('one-time-analytics.html','studio-subscriptions.html');
    for(const href of hrefs)assert.ok(h.includes('href="'+href+'"'),p+' '+href);
-   if(['index.html','pricing.html','templates-workflow-apps.html'].includes(p)){
-     const prefix=p==='index.html'?'':'index.html';
+   if(refreshed.includes(p)){
+     const ask=p==='reporting.html'?'#ask':'reporting.html#ask';
      const navs=[...h.match(/<header\b[\s\S]*?<\/header>/)[0].matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
      assert.equal(navs.length,2,p);
-     for(const [,nav] of navs)for(const url of ['crew-gear/index.html','templates-workflow-apps.html#offline-catalog',prefix+'#examples','pricing.html',prefix+'#ask']){
-       assert.ok(nav.includes('href="'+url+'"'),p+' '+url);
+     for(const [,nav] of navs){
+       const links=[...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+       for(const [url,name] of [['crew-gear/index.html','Inventory'],['reporting.html','Reporting'],['pricing.html','Pricing'],['reporting-quick-start.html','Free tools'],[ask,'Try AI insights']]){
+         assert.equal(links.filter(([,href,label])=>href===url && label.includes(name)).length,1,p+' '+url);
+       }
+       assert.doesNotMatch(nav,/#examples|studio-subscriptions\.html|beta-testers\.html/);
      }
    }
  }
@@ -199,7 +217,7 @@ test('both workbook galleries lead to four read-only, fictional samples',()=>{
    const path=name+'-template.html', detail=read(path);
    const target=name+'-sample.html',sample=read(target);
    assert.ok(read('templates-workflow-apps.html').includes('<a class="sf-card sf-workbook" href="'+target+'?v=3">'));
-   assert.ok(read('index.html').includes('<a class="example" href="'+target+'">'));
+   assert.ok(read('reporting.html').includes('<a class="example" href="'+target+'">'));
    assert.match(sample,/href="index.html\?topic=(?:business|programs|surveys)#examples">Back to examples/);
    assert.ok(detail.includes('href="'+target+'?v=3">Open interactive dashboard'));
    assert.doesNotMatch(detail,/href="#sample"/);
@@ -231,9 +249,9 @@ test('the arrow, wordmark and motto follow visitors across the site and offline'
   }
 });
 
-test('approved homepage gallery contains every public example and distinct topic filters',()=>{
- const h=read('index.html');
- assert.doesNotMatch(h,/noindex|reporting tools for nonprofits/i);
+test('reporting gallery contains every public example and distinct topic filters',()=>{
+ const h=read('reporting.html');
+ for(const page of [h,read('index.html')])assert.doesNotMatch(page,/noindex|reporting tools for nonprofits/i);
  for(const topic of ['business','projects','surveys','programs']){
    assert.ok(h.includes('data-topic="'+topic+'"'));
    assert.ok(h.includes('id="set-'+topic+'"'));
@@ -242,7 +260,7 @@ test('approved homepage gallery contains every public example and distinct topic
    assert.ok(h.includes('href="'+file+'"'),file);
    assert.doesNotMatch(read(file),/noindex/i,file);
  }
- assert.ok(h.includes('id="why"'));
+ for(const anchor of ['reports','examples','kpi-challenge','resources'])assert.ok(h.includes('id="'+anchor+'"'),anchor);
  assert.ok(h.includes('id="ask-summary"'));
  assert.match(h,/id="metric-3"[^>]*checked/);
  assert.match(read('paths.js'),/history.replaceState/);

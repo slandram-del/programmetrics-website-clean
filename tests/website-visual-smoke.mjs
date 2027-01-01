@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
-const pages = ['program-evaluation-dashboard-template.html','monthly-reporting-automation-template.html','survey-reporting-template.html','referral-service-tracker-template.html','index.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
+const pages = ['program-evaluation-dashboard-template.html','monthly-reporting-automation-template.html','survey-reporting-template.html','referral-service-tracker-template.html','index.html','reporting.html','pricing.html','one-time-analytics.html','beta-testers.html','contact.html','privacy-policy.html','templates-workflow-apps.html','reporting-quick-start.html','resources/quick-data-tools.html'];
+const newHeaders=['index.html','reporting.html','pricing.html','templates-workflow-apps.html','reporting-quick-start.html'];
 const viewports = [
   {name:'mobile',width:390,height:844},
   {name:'compact-phone',width:320,height:700},
@@ -39,6 +40,14 @@ try {
     const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
     await page.goto(localOrigin+'/index.html');
     await page.evaluate(()=>document.fonts.ready);
+    const homeLayout=await page.evaluate(()=>({
+      gap:innerHeight-document.querySelector('footer').getBoundingClientRect().bottom,
+      overflow:document.documentElement.scrollWidth-innerWidth,
+    }));
+    if(homeLayout.gap>1 || homeLayout.overflow>1)throw new Error('Homepage layout at '+width+'x'+height+' '+JSON.stringify(homeLayout));
+    if(width===980)await page.screenshot({path:'visual-verification/index-tall-portrait.png',fullPage:true});
+    await page.goto(localOrigin+'/reporting.html');
+    await page.evaluate(()=>document.fonts.ready);
     const layout=await page.evaluate(()=>{
       const box=selector=>document.querySelector(selector).getBoundingClientRect();
       return {
@@ -48,10 +57,10 @@ try {
       };
     });
     if(layout.gap>1 || layout.overflow>1 || layout.stacked!==(width<820)){
-      throw new Error('Homepage layout at '+width+'x'+height+' '+JSON.stringify(layout));
+      throw new Error('Reporting layout at '+width+'x'+height+' '+JSON.stringify(layout));
     }
     if(width===980){
-      await page.screenshot({path:'visual-verification/index-tall-portrait.png',fullPage:true});
+      await page.screenshot({path:'visual-verification/reporting-tall-portrait.png',fullPage:true});
       await page.locator('.snapshot').getByText('Costs',{exact:true}).tap();
       if(await page.locator('.reading:visible strong').innerText()!=='$27,200')throw new Error('Portrait chart did not switch to Costs');
     }
@@ -68,42 +77,58 @@ try {
     for(const file of ['index.html','pricing.html','templates-workflow-apps.html']){
       await tab.goto(localOrigin+'/'+file);
       const offer=tab.locator(file==='index.html'?'.market-hero .primary':'.gear-links a').first();
-      if(!await offer.isVisible() || await offer.getAttribute('href')!=='crew-gear/index.html')throw Error('Missing demo link: '+file);
-      for(const selector of file==='index.html'?['.home-buy','.market-offer a']:['.gear-links .buy-gear']){
+      // The home links use display:contents. Tap their visible actions, which have real hit boxes.
+      const action=file==='index.html'?offer.locator('.work-action'):offer;
+      if(!await action.isVisible() || await offer.getAttribute('href')!=='crew-gear/index.html')throw Error('Missing demo link: '+file);
+      for(const selector of file==='index.html'?['#inventory .home-buy']:['.gear-links .buy-gear']){
         const buy=tab.locator(selector);
         if(!await buy.isVisible()||await buy.getAttribute('href')!=='https://programmetrics.gumroad.com/l/jzeynt')throw Error('Unexpected Crew Gear listing: '+file);
       }
-      await Promise.all([tab.waitForURL(localOrigin+'/crew-gear/index.html'),offer.tap()]);
+      await Promise.all([tab.waitForURL(localOrigin+'/crew-gear/index.html'),action.tap()]);
       if(await tab.locator('#teams a.open-stock').count()!==6)throw Error('Six inventory demos required');
       for(const selector of ['.buy-now','.buybox a.action']){
         const buy=tab.locator(selector);
         if(!await buy.isVisible()||await buy.getAttribute('href')!=='https://programmetrics.gumroad.com/l/jzeynt')throw Error('Missing inventory purchase action: '+selector);
       }
     }
-    // The redesigned topic gallery exposes each dashboard in its own group.
+    // Follow both choices on the home page and the existing links in previews and dashboards.
+    await tab.goto(localOrigin+'/index.html');
+    const reports=tab.locator('.market-hero .secondary');
+    const examples=reports.locator('.work-action');
+    if(!await examples.isVisible() || await reports.getAttribute('href')!=='reporting.html')throw Error('Missing reporting link');
+    await Promise.all([tab.waitForURL(localOrigin+'/reporting.html'),examples.tap()]);
+    await tab.locator('#reports .start').waitFor();
+    await tab.locator('#reports .snapshot').waitFor();
+    await tab.goto(localOrigin+'/index.html#examples');
+    await tab.waitForURL(localOrigin+'/reporting.html#examples');
+    await tab.locator('#set-business').waitFor();
+    async function returnToExamples(link,topic){
+      const target='?topic='+topic+'#examples';
+      if(await link.getAttribute('href')!=='index.html'+target)throw Error('Missing original return route for '+topic);
+      await Promise.all([tab.waitForURL(localOrigin+'/reporting.html'+target),link.tap()]);
+      await tab.locator('#set-'+topic).waitFor();
+      if(await tab.locator('#filters [data-topic="'+topic+'"]').getAttribute('aria-pressed')!=='true')throw new Error('Topic not restored: '+topic);
+    }
     for(const [topic,stem] of [['business','monthly-reporting-automation'],['surveys','survey-reporting'],['programs','program-evaluation-dashboard'],['programs','referral-service-tracker']]){
-      await tab.goto(localOrigin+'/index.html');
+      await tab.goto(localOrigin+'/reporting.html');
       await tab.locator('#filters [data-topic="'+topic+'"]').tap();
       const dest=stem+'-sample.html';
       await Promise.all([tab.waitForURL(localOrigin+'/'+dest),tab.locator('a.example[href="'+dest+'"]').tap()]);
       await tab.getByText('Choose a metric',{exact:true}).waitFor({state:'visible'});
-      await tab.getByText('Back to examples',{exact:true}).tap();
-      await tab.waitForURL(localOrigin+'/index.html?topic='+topic+'#examples');
-      if(await tab.locator('#filters [data-topic="'+topic+'"]').getAttribute('aria-pressed')!=='true')throw new Error('Topic not restored');
+      await returnToExamples(tab.getByText('Back to examples',{exact:true}),topic);
       await tab.goto(localOrigin+'/templates-workflow-apps.html');
       await Promise.all([tab.waitForURL(localOrigin+'/'+dest+'?v=3'),tab.locator('a.sf-workbook[href="'+dest+'?v=3"] .sf-link').tap()]);
     }
     for(const [topic,stem] of [['business','business'],['business','kpi'],['projects','project'],['projects','monthly'],['surveys','survey'],['programs','grant'],['programs','complete-toolkit']]){
-      await tab.goto(localOrigin+'/index.html');
+      await tab.goto(localOrigin+'/reporting.html');
       await tab.locator('#filters [data-topic="'+topic+'"]').tap();
       const dest='preview-'+stem+'.html?topic='+topic;
       await Promise.all([tab.waitForURL(localOrigin+'/'+dest),tab.locator('#examples a[href$="'+dest+'"]:visible').tap()]);
       await tab.getByText('Sample results',{exact:true}).waitFor();
-      await tab.locator('.preview-actions').getByText('Back to examples',{exact:true}).tap();
-      await tab.waitForURL(localOrigin+'/index.html?topic='+topic+'#examples');
+      await returnToExamples(tab.locator('.preview-actions').getByText('Back to examples',{exact:true}),topic);
     }
     // A tap should switch the story in place, with the summary and points in sync.
-    await tab.goto(localOrigin+'/index.html');
+    await tab.goto(localOrigin+'/reporting.html');
     const snapshot=tab.locator('.snapshot');
     for (const [name,value,change] of [['Sales','$56,000','+9.8%'],['Costs','$27,200','-2.9%'],['Satisfaction','89%','+4 pts']]) {
       await snapshot.getByText(name,{exact:true}).tap();
@@ -114,7 +139,7 @@ try {
       await snapshot.locator('.ask-open').waitFor({state:'visible',timeout:5000});
       if(await tab.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw new Error('Sample overflow: '+name);
     }
-    await tab.goto(localOrigin+'/index.html#resources');
+    await tab.goto(localOrigin+'/reporting.html#resources');
     for (const file of ['monthly-report-planner','data-quality-checklist','quick-data-tools']){
       const tool=tab.locator('#resources a.tool[href^="resources/'+file+'.html"]');
       const destination=localOrigin+'/resources/'+file+'.html'+(file==='quick-data-tools'?'':'?v=fillable1');
@@ -122,7 +147,7 @@ try {
       await tool.scrollIntoViewIfNeeded();
       await Promise.all([tab.waitForURL(destination),tool.tap()]);
       if(!await tab.locator('main h1').isVisible())throw new Error('Free tool did not open: '+file);
-      await tab.goto(localOrigin+'/index.html#resources');
+      await tab.goto(localOrigin+'/reporting.html#resources');
     }
     await touch.close();
     for (const file of pages) {
@@ -142,8 +167,8 @@ try {
       results.push({file,viewport:viewport.name,pass,...metrics});
       if(viewport.name!=='tablet') await page.screenshot({path:'visual-verification/'+file.replaceAll('/','-').replace('.html','')+'-'+viewport.name+'.png',fullPage:true});
       if(file!=='resources/quick-data-tools.html'){
-        const refreshed=['index.html','pricing.html','templates-workflow-apps.html'].includes(file);
-        const mobile=viewport.width<=(file==='index.html'?1099:refreshed?1049:1320);
+        const refreshed=newHeaders.includes(file);
+        const mobile=viewport.width<=(['index.html','reporting.html'].includes(file)?1099:!refreshed||file==='reporting-quick-start.html'?1320:1049);
         const menu=page.locator('.pm-mobile-menu'),desktop=page.locator('.pm-desktop-nav');
         if(mobile){
           if(!await menu.isVisible()||await desktop.isVisible())throw new Error('Mobile navigation visibility: '+file);
@@ -151,19 +176,21 @@ try {
           if(height>80)throw new Error('Mobile header exceeds 80px: '+file+' '+height);
           if(await menu.locator('nav').isVisible())throw new Error('Menu must start closed: '+file);
           await menu.locator('summary').click();
-          const names=refreshed?['Inventory','Reporting','Examples','Pricing','Try AI insights']:['Free resources'];
-          if(file==='index.html')names.push('Free tools');
+          const names=refreshed?['Inventory','Reporting','Pricing','Free tools','Try AI insights']:['Free resources'];
           for(const name of names)if(!await menu.getByRole('link',{name,exact:true}).isVisible())throw new Error('Menu missing '+name+': '+file);
           await menu.locator('summary').click();
           if(await menu.locator('nav').isVisible())throw new Error('Menu did not close: '+file);
         }else if(!await desktop.isVisible()||await menu.isVisible())throw new Error('Desktop navigation visibility: '+file);
         if(file==='index.html'&&viewport.name==='mobile'){
-          const button=page.locator('.market-hero .primary');
+          const button=page.locator('.market-hero .primary .work-action');
           const bottom=await button.evaluate(e=>e.getBoundingClientRect().bottom);
           if(bottom>viewport.height)throw new Error('Primary action is below fold');
-          await menu.locator('summary').click();
-          await menu.getByRole('link',{name:'Reporting',exact:true}).click();
-          if(!page.url().includes('templates-workflow-apps.html'))throw new Error('Mobile template navigation failed');
+          for (const [name,path,target] of [['Inventory','crew-gear/index.html','#teams'],['Reporting','reporting.html','#reports .snapshot'],['Try AI insights','reporting.html#ask','#ask']]){
+            await page.goto(localOrigin+'/index.html');
+            await menu.locator('summary').click();
+            await Promise.all([page.waitForURL(localOrigin+'/'+path),menu.getByRole('link',{name,exact:true}).click()]);
+            await page.locator(target).waitFor();
+          }
         }
       }
       if(file.endsWith('-template.html')){

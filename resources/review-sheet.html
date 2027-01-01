@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+ <meta name="theme-color" content="#031527">
+ <meta name="description" content="Compare up to three actual results with goals and prior values. Set a meeting priority, assign next steps and print one decision sheet in English or Spanish.">
+ <title>Team decision sheet | ProgramMetrics</title>
+ <link rel="icon" href="../images/pm-icon.svg">
+ <link rel="stylesheet" href="review-sheet.css?v=1">
+ <script defer src="review-sheet.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-es="Ir al contenido">Skip to content</a>
+<header>
+ <div class="wrap bar">
+  <a class="brand" href="/?lang=en" id="home" aria-label="ProgramMetrics.io"><img src="../images/pm-arrow.svg" alt=""><div><div class="logotype"><img alt="ProgramMetrics.io" src="../images/programmetrics.webp"></div><small>Measure what matters</small></div></a>
+  <nav><a href="/?lang=en#examples" id="examples" data-es="Ejemplos de informes">Reporting examples</a><a href="/resources/shift-sheets.html?lang=en" id="sheets" data-es="Hojas de turno">Shift sheets</a></nav>
+  <div class="languages" role="group" aria-label="Language / Idioma"><button type="button" lang="en" aria-label="English" data-lang="en" aria-pressed="true">EN</button><button type="button" lang="es" aria-label="Español" data-lang="es" aria-pressed="false">ES</button></div>
+ </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+ <div class="intro">
+  <div><p class="eyebrow" data-es="Herramienta gratuita para reuniones">Free meeting tool</p>
+   <h1 id="heading" data-es="Hoja de decisiones del equipo">Team decision sheet</h1>
+   <p data-es="Revisa hasta tres indicadores, elige una prioridad y acuerda el siguiente paso.">Review up to three results, choose a priority and agree on the next step.</p>
+  </div>
+  <div class="actions"><button type="button" class="secondary" id="blank" data-es="Imprimir en blanco">Print blank</button>
+   <button type="button" class="primary" id="print"><svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM16 11.5h2"/></svg><span data-es="Imprimir hoja">Print sheet</span></button>
+  </div>
+ </div>
+ <noscript>Enable JavaScript to use this sheet. Activa JavaScript para usar esta hoja.</noscript>
+ <div class="notice">
+  <span id="mode"></span><span id="private" data-es="Usa códigos, sin nombres ni datos personales. Nada se guarda ni se envía.">Use codes and leave out personal details. This page saves and sends nothing.</span>
+  <div class="actions"><button type="button" id="sample" data-es="Cargar ejemplo">Load example</button><button type="button" id="reset" data-es="Limpiar hoja">Clear sheet</button></div>
+ </div>
+ <section class="summary" aria-labelledby="summary-title">
+  <div class="scoreboard"><div class="ring"><svg viewBox="0 0 88 88" aria-hidden="true"><circle class="rim" cx="44" cy="44" r="38"/><circle id="progress" cx="44" cy="44" r="38" pathLength="100" stroke-dasharray="0 100"/></svg><strong id="score"></strong></div>
+  <div><h2 id="summary-title" data-es="Metas cumplidas">Goals met</h2><p id="assessed"></p></div></div>
+  <div class="focus" aria-live="polite" aria-atomic="true"><span class="eyebrow" data-es="Prioridad de la reunión">Meeting priority</span><h3 id="focus-title"></h3><p id="brief"></p></div>
+ </section>
+ <section class="card" aria-labelledby="result-title">
+  <div class="cardhead"><div class="step">1</div><div><h2 id="result-title" data-es="Compara los resultados">Compare results</h2><p data-es="Ingresa los datos en la misma unidad. Deja la casilla en blanco si no tienes el dato.">Use the same unit across each row. Leave unknown values blank.</p></div></div>
+  <div class="measurements" id="metrics"></div>
+  <p id="formula" data-es="Brecha = actual − meta. Cambio = actual − anterior. En porcentajes, las diferencias se expresan en puntos porcentuales (pp).">Gap = actual − goal. Change = actual − prior. Differences between percentages are in percentage points (pp).</p>
+  <p id="validation" role="alert" hidden></p>
+ </section>
+ <section class="card" aria-labelledby="action-title">
+  <div class="cardhead"><div class="step">2</div><div><h2 id="action-title" data-es="Acuerda los siguientes pasos">Agree on next steps</h2><p data-es="Elige una prioridad. Usa un código de función o equipo en vez del nombre de una persona.">Mark one priority. Assign each action to a role or team code instead of a name.</p></div></div>
+  <div id="tasks"></div>
+  <div class="bottom">
+   <label><span data-es="Decisión o pregunta pendiente">Decision or open question</span><textarea id="decision" rows="2" maxlength="180" autocomplete="off" spellcheck="false"></textarea></label>
+   <label><span data-es="Fecha de la reunión">Meeting date</span><input type="date" id="meeting" min="1000-01-01" max="9999-12-31" autocomplete="off"></label>
+  </div>
+ </section>
+ <div class="end"><p data-es="Imprime o guarda como PDF antes de salir. Al recargar se restaura el ejemplo.">Print or save as PDF before leaving. Reloading restores the example.</p><button type="button" id="final-print" class="primary" data-es="Imprimir hoja">Print sheet</button></div>
+ <p class="sr" role="status" id="status"></p>
+</main>
+<dialog aria-labelledby="confirm-title" id="confirm"><h2 id="confirm-title"></h2><p data-es="Se reemplazarán tus datos. Imprime una copia antes si quieres conservarlos.">This will replace your entries. Print a copy first if you want to keep them.</p><div class="actions"><button id="cancel" type="button" class="secondary" data-es="Cancelar">Cancel</button><button id="continue" type="button" class="primary"></button></div></dialog>
+<div id="paper"></div>
+</body>
+</html>

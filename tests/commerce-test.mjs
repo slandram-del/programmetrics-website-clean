@@ -6,8 +6,10 @@ const products=[['kpi','gvhjlb',15],['monthly','waczcb',19],['survey','srdhon',1
 const catalog=read('templates-workflow-apps.html');
 const translations=read('pm-language.js');
 const home=read('index.html');
-test('the homepage and pricing page expose the seven-product catalog',()=>{
- for(const html of [home,read('pricing.html')])assert.match(html,/href="templates-workflow-apps.html#offline-catalog">Shop reporting tools/);
+const reporting=read('reporting.html');
+test('home leads to reporting, and reporting and pricing expose the seven-product catalog',()=>{
+ assert.match(home,/class="secondary" href="reporting\.html"/);
+ for(const html of [reporting,read('pricing.html')])assert.match(html,/href="templates-workflow-apps.html#offline-catalog">Shop reporting tools/);
 });
 for(const [id,slug,amount] of products){
  test('English path: catalog -> '+id+' preview -> verified Gumroad listing',()=>{
@@ -40,8 +42,8 @@ const crewURL=listing+'jzeynt';
 test('only the seven reporting listings and Crew Gear are linked, in the approved locations',()=>{
  const root=new URL('../',import.meta.url);
  const expected=new Map(products.map(([id,slug])=>['preview-'+id+'.html',[listing+slug]]));
- for(const page of ['index.html',...crewPages])expected.set(page,[crewURL,crewURL]);
- for(const page of ['pricing.html','templates-workflow-apps.html'])expected.set(page,[crewURL]);
+ for(const page of crewPages)expected.set(page,[crewURL,crewURL]);
+ for(const page of ['index.html','pricing.html','templates-workflow-apps.html'])expected.set(page,[crewURL]);
  const files=['','crew-gear/','resources/'].flatMap(dir=>readdirSync(new URL(dir,root)).filter(f=>f.endsWith('.html')).map(f=>dir+f));
  for(const page of files){
    const html=read(page);
@@ -59,12 +61,22 @@ test('Crew Gear has direct bilingual purchase actions and separate free inventor
    const html=read(page);
    const links=[...html.matchAll(/<a\b[^>]*href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"[^>]*>[\s\S]*?<\/a>/g)].map(m=>m[0]);
    if(crewPages.includes(page)||page==='index.html'){
-     assert.equal(links.length,2,page);
+     assert.equal(links.length,page==='index.html'?1:2,page);
      assert.match(links[0],page==='index.html'?/class="home-buy"/:/class="buy-now"/);
-     assert.match(html,page==='index.html'?/class="market-offer"[\s\S]*?href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"/:/class="buybox"><a class="action" href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"/);
-     for(const link of links){
-       assert.match(link,/Buy(?: Crew Gear)? · \$39 USD/,page);
-       assert.match(link,/Comprar(?: Crew Gear)? · 39 USD/,page);
+     if(page==='index.html'){
+       assert.doesNotMatch(html,/class="market-offer"/);
+       assert.match(links[0],/Buy · \$39<\/span>/);
+       assert.match(links[0],/Comprar · \$39<\/span>/);
+       assert.match(html,/id="why"[\s\S]*Prices in USD[\s\S]*Precios en USD/);
+       const start=Math.min(...products.map(([, ,price])=>price));
+       const shop=html.match(/href="templates-workflow-apps\.html#offline-catalog">([\s\S]+?)<\/a>/)?.[1];
+       assert.ok(shop?.includes('From $'+start+'</span>') && shop.includes('Desde $'+start+'</span>'));
+     }else{
+       assert.match(html,/class="buybox"><a class="action" href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"/);
+       for(const link of links){
+         assert.match(link,/Buy(?: Crew Gear)? · \$39 USD/,page);
+         assert.match(link,/Comprar(?: Crew Gear)? · 39 USD/,page);
+       }
      }
      assert.match(html,/connect-src 'none'/);
      assert.match(html,/form-action 'none'/);
@@ -95,7 +107,7 @@ test('all campaign destinations stay public, bilingual and out of the payment fl
    assert.match(html,/commerce\.css\?v=2/);
  }
  assert.ok(read('commerce.css').includes('html[lang="es"] .pm-cart-guide'));
- assert.match(home,/id="kpi-challenge"[\s\S]*href="preview-kpi\.html"/);
+ assert.match(reporting,/id="kpi-challenge"[\s\S]*href="preview-kpi\.html"/);
  assert.match(translations,/Tres metas\. ¿Cuál alcanzamos\?/);
  assert.match(read('robots.txt'),/Sitemap: https:\/\/programmetrics.io\/sitemap.xml/);
  assert.doesNotMatch(read('sitemap.xml'),/checkout|private|\.zip|beta-testers/);
@@ -111,7 +123,7 @@ test('every preview, sample card and comparison shows the current USD prices',()
    assert.ok(page.includes('itemprop="price" content="'+price+'"'),id);
    const checkLink=a=>a.includes('href="preview-'+id+'.html"')&&a.includes('$'+price+' USD');
    assert.ok(pricing.split('</a>').some(checkLink),id);
-   if(id!=='complete-toolkit')assert.ok(home.split('</a>').some(checkLink),id);
+   if(id!=='complete-toolkit')assert.ok(reporting.split('</a>').some(checkLink),id);
  }
  assert.ok(pricing.includes('$'+sum+' individually'));
  assert.ok(pricing.includes('$'+sum+' por separado'));

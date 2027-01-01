@@ -5,7 +5,7 @@ export async function checkAssistant(browser, origin) {
     viewport:{width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'reduce',
     serviceWorkers:'block',
   });
-  const home=origin+'/index.html';
+  const reporting=origin+'/reporting.html';
   const errors=[], requests=[];
   let inspecting=false;
   // Block any outbound traffic, including unexpected requests for the entered data.
@@ -47,7 +47,7 @@ export async function checkAssistant(browser, origin) {
     assert.equal(await question.inputValue(),'');
   }
   try {
-    await page.goto(home);
+    await page.goto(reporting);
     await page.evaluate(()=>document.fonts.ready);
     await open.focus();
     await page.keyboard.press('Enter');
@@ -91,7 +91,7 @@ export async function checkAssistant(browser, origin) {
     await panel.waitFor({state:'hidden'});
 
     await page.goto('about:blank');
-    await page.goto(home+'#ask');
+    await page.goto(reporting+'#ask');
     await panel.waitFor();
     await page.evaluate(()=>document.fonts.ready);
     await page.setViewportSize({width:320,height:640});

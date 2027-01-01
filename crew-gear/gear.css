@@ -336,3 +336,7 @@ summary:focus-visible{outline:3px solid #207ad2;outline-offset:4px}
 .landing .hero .linkrow a.demo-link:hover{background:#14485a}
 @media(max-width:520px){.landing .hero .linkrow a.buy-now,.crumbs a.buy-now{padding:9px 10px;font-size:.92rem;min-height:44px}.crumbs a.buy-now{max-width:48%}.crumbs{align-items:center}}
 @media(max-width:365px){.landing .hero .linkrow a.buy-now,.crumbs a.buy-now{padding:7px;font-size:.84rem}}
+.work-sheets{display:block;color:#00675d;margin:22px 0 5px;font-weight:700;padding:12px 0;text-underline-offset:4px}
+.bar .alt-shop{color:#78f3dc;font-weight:700;white-space:nowrap;font-size:.96rem;text-decoration:none;padding:10px 0}
+.bar .alt-shop:hover{text-decoration:underline}
+@media(max-width:640px){.landing .bar .alt-shop{display:none}}

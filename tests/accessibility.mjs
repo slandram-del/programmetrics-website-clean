@@ -47,12 +47,16 @@ export async function checkDisplaySettings(browser, origin) {
     assert.equal(await page.locator('.market-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
     assert(await page.locator('.market-hero .secondary').evaluate(el=>getComputedStyle(el).textDecorationLine.includes('underline')));
     assert(await page.locator('.market-hero .market-blurb').evaluate(el=>parseFloat(getComputedStyle(el).lineHeight)/parseFloat(getComputedStyle(el).fontSize)>1.8));
-    assert.equal(await page.locator('.reading:visible .curve').evaluate(el=>getComputedStyle(el).animationName),'none');
     await page.locator('.pm-mobile-menu summary').tap();
-    await page.locator('.pm-mobile-menu a[href="#examples"]').tap();
+    await page.locator('.pm-mobile-menu a[href="reporting.html"]').tap();
+    await page.waitForURL(origin+'/reporting.html');
     assert(!await page.locator('.pm-mobile-menu nav').isVisible());
+    assert.equal(await page.locator('.reading:visible .curve').evaluate(el=>getComputedStyle(el).animationName),'none');
+    await page.goto(home+'?topic=surveys#examples');
+    await page.waitForURL(origin+'/reporting.html?topic=surveys#examples');
     await page.locator('#examples').waitFor();
-    assert(page.url().endsWith('#examples'));
+    assert.equal(await page.locator('#filters [data-topic="surveys"]').getAttribute('aria-pressed'),'true');
+    assert(await page.locator('#set-surveys').isVisible());
     await page.screenshot({path:'visual-verification/display-reading.png',fullPage:true});
 
     // Check real HTTP loading and persisted settings, including CSP-protected dashboards.

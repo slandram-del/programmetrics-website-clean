@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#031527">
+<meta name="description" content="Three free, printable shift sheets for inventory counts, equipment loans and shift handoffs. Fill in your sheet or print a blank US Letter page in English or Spanish.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src 'self'; style-src 'self'">
+<title>Printable shift sheets | ProgramMetrics</title>
+<link rel="icon" href="../images/pm-icon.svg">
+<link rel="stylesheet" href="shift-sheets.css">
+<script src="shift-sheets.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip" data-text="skip">Skip to sheets</a>
+<header><div class="wrap top">
+<a class="brand" href="../index.html" data-local aria-label="ProgramMetrics.io">
+<img src="../images/pm-arrow.svg" alt="" width="59" height="29">
+<span><b>Program<span>Metrics</span>.io</b><small>Measure what matters</small></span>
+</a>
+<div class="languages" role="group" aria-label="Language / Idioma">
+<button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button>
+<button type="button" data-lang="es" lang="es" aria-pressed="false" aria-label="Español">ES</button>
+</div></div></header>
+<main class="wrap" id="main">
+<nav class="more"><a href="../crew-gear/" data-local><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span data-text="crew">Back to Crew Gear</span></a>
+<a href="review-sheet.html" data-local><span data-text="review">Review sheet</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></nav>
+<div class="intro">
+<div><p class="kicker" data-text="tag">Free forms · US Letter</p><h1 data-text="heading">Shift sheets</h1>
+<p data-text="intro">Choose a sheet. Type in the fields or print a blank copy for your clipboard.</p></div>
+<div class="tools">
+<button type="button" class="primary" id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3m-12-3h12v7H6zM17 11h1"/></svg><span data-text="print">Print this sheet</span></button>
+<button type="button" id="blank" data-text="blank">Print blank</button>
+</div>
+</div>
+<noscript>Enable JavaScript to use these forms. Activa JavaScript para usar estos formatos.</noscript>
+<div class="picker" role="group" aria-label="Sheets / Formatos">
+<button type="button" data-kind="inventory" aria-pressed="true" aria-controls="inventory">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5"/></svg><span data-text="stock">Inventory</span></button>
+<button type="button" data-kind="equipment" aria-pressed="false" aria-controls="equipment">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17m-5-5 5 5-5 5M21 17H4m5 5-5-5 5-5"/></svg><span data-text="loans">Equipment</span></button>
+<button type="button" data-kind="handoff" aria-pressed="false" aria-controls="handoff">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 11h8M8 16h6"/></svg><span data-text="handoff">Handoff</span></button>
+</div>
+<div class="notice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><p data-text="privacy">Use anonymous codes only. Leave out names, personal details and patient, student or guest information. Entries stay on this page and disappear on reload.</p></div>
+<div id="sheets"></div>
+<div class="end"><p data-text="hint">For a PDF, choose Save as PDF in your print dialog if available.</p><button id="erase" type="button" data-text="erase">Clear this sheet</button></div>
+<div role="status" class="sr" id="status"></div>
+</main>
+<dialog id="confirm" aria-labelledby="question" aria-describedby="warning">
+<h2 id="question" data-text="question">Clear this sheet?</h2><p id="warning" data-text="warning">This will erase the entries on the selected sheet. The other sheets will keep their entries.</p>
+<div><button type="button" id="cancel" data-text="cancel">Cancel</button><button type="button" id="clear" data-text="erase">Clear this sheet</button></div>
+</dialog>
+</body></html>
