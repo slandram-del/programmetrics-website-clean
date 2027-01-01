@@ -36,8 +36,6 @@ const paths={
  radio:'<rect x="5" y="6" width="14" height="16" rx="3"/><path d="M7 6V2M14 6V4h2v2M9 10h6v3H9zM9 17h2M14 17h1"/>',
  drill:'<path d="M3 5h10l4 2v4l-4 2h-2l-1 5h2v3H4v-3h1l1-5H3zM17 9h5M13 5v8M3 9h4"/>',
  truck:'<path d="M2 17V6h12v11h-4m4-8h4l4 5v3h-1M14 17h2m-14 0h2"/><circle cx="7" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/>',
- print:'<path d="M6 9V3h12v6M6 17H3V9h18v8h-3m-12-3h12v7H6zM17 11h1"/>',
- download:'<path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/>'
 };
 const icon=(name,size=19)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';
@@ -142,14 +140,15 @@ function render(){
 }
 const detail=(title,str)=>'<section class="detail"><h3>'+title+'</h3>'+str+'</section>';
 const sampleLine=()=>'<p class="muted">'+job()+' · '+date(0)+'</p>';
-const printButton=()=>act('print',t('Print','Imprimir'),'secondary','print');
+const buyButton=()=>act('full',t('Buy Crew Gear · $39 USD','Comprar Crew Gear · 39 USD'),'primary');
+const previewOnly=()=>'<p class="preview-only">'+t('Sample preview. Buy the app to export files and print your reports.','Vista de ejemplo. Compra la aplicación para exportar archivos e imprimir tus informes.')+'</p>';
 function orderBody(){
  const {total,lines}=totals();
  return sampleLine()+[...new Set(lines.map(r=>r.vendor))].map(v=>{
  const group=lines.filter(r=>r.vendor===v);
  return detail(v,group.map(r=>split(full(r)+' · '+missing(r)+' × '+fmt(r.unit),fmt(missing(r)*r.unit))).join('')+
  split(t('Subtotal','Subtotal'),fmt(group.reduce((a,r)=>a+missing(r)*r.unit,0))));
- }).join('')+'<div class="total">'+split(t('Estimated total','Total estimado'),fmt(total)+' USD')+'</div><p class="muted">'+t('Fictional suppliers and unit prices. The estimate excludes tax and shipping. Download a draft for review. Nothing is sent.','Proveedores y precios ficticios. El cálculo no incluye impuestos ni envío. Descarga un borrador para revisarlo. No se envía nada.')+'</p>';
+ }).join('')+'<div class="total">'+split(t('Estimated total','Total estimado'),fmt(total)+' USD')+'</div><p class="muted">'+t('Fictional suppliers and unit prices. The estimate excludes tax and shipping. Nothing is sent.','Proveedores y precios ficticios. El cálculo no incluye impuestos ni envío. No se envía nada.')+'</p>';
 }
 function briefBody(){
  const {filled,need,lines,short,total}=totals();
@@ -167,10 +166,10 @@ function show(which){
  let title,body,buttons;
  if(which==='order'){
  title=draftTitle();body=orderBody();
- buttons=printButton()+act('csv',t('Download CSV','Descargar CSV'),'primary','download');
+ body+=previewOnly();buttons=buyButton();
  }else if(which==='brief'){
  title=briefTitle();body=briefBody();
- buttons=printButton()+(totals().short?act('order',t('Review order','Ver pedido'),'primary','file'):'');
+ body+=previewOnly();buttons=(totals().short?act('order',t('Review order','Ver pedido'),'secondary','file'):'')+buyButton();
  }else{
  title=t('Reset the demo?','¿Reiniciar la demo?');
  body='<p>'+t('Restore the original gear counts, tool loans and training flags for this sample shift.','Se restauran las cantidades, los préstamos y las marcas de capacitación del turno de ejemplo.')+'</p>';
@@ -180,15 +179,6 @@ function show(which){
  if(!$('modal').open)$('modal').showModal();
  $('modal').scrollTop=0;
  $('inside').querySelector('button').focus({preventScroll:true});
-}
-function csvText(){
- const header=es?['Proveedor','Artículo','Talla','Unidad','Solicitud','En stock','Por pedir','Precio unitario USD','Subtotal USD']:['Supplier','Item','Size','Unit','Requested','In stock','Order quantity','Unit price USD','Subtotal USD'];
- const rows=totals().lines.sort((a,b)=>a.vendor.localeCompare(b.vendor)).map(r=>[r.vendor,nameOf(r),r.size||(keyName==="construction"?sizeOf(r):""),units(r),r.need,r.stock,missing(r),r.unit,missing(r)*r.unit]);
- return '\ufeff'+[header,...rows].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
-}
-function download(){
- const url=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'}));
- const a=document.createElement('a');a.href=url;a.download='ProgramMetrics-Crew-Gear-'+keyName+'-'+t('Draft-EN','Borrador-ES')+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
 }
 function changeField(el,val,done){
  const row=gear[Number(el.dataset.i)],k=el.dataset.key;
@@ -211,8 +201,7 @@ document.addEventListener('click',e=>{
  case 'order':case 'brief':case 'reset':show(action);break;
  case 'confirm':$('modal').close();start();page='gear';render();$('reset').focus();break;
  case 'close':$('modal').close();break;
- case 'csv':download();break;
- case 'print':window.print();break;
+ case 'full':document.querySelector('#full a.action').click();break;
  case 'loan':case 'flag':{
  let msg;
  if(action==='loan'){
@@ -227,8 +216,4 @@ document.addEventListener('click',e=>{
  }
 });
 $('modal').addEventListener('close',()=>{view=''});
-window.addEventListener('beforeprint',()=>{
- const order=view==='order';
- $('paper').innerHTML='<p>ProgramMetrics.io · Crew Gear · '+t('Sample data','Datos ficticios')+'</p><h2>'+(order?draftTitle():briefTitle())+'</h2>'+(order?orderBody():briefBody());
-});
 start();if(new URLSearchParams(location.search).get('view')==='checkout')page='tools';render();

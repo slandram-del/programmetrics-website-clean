@@ -204,3 +204,14 @@ test('buyers see the actual files in both languages before checkout',()=>{
   for(const format of ['Excel','Word','PDF','CSV'])assert.ok(html.includes(format),page+' '+format);
  }
 });
+
+test('sample screens cannot deliver a printable order or a paid file',()=>{
+ const scripts=['crew-gear/demo.js','template-demo.js','template-print.js'].map(read).join('\n');
+ assert.doesNotMatch(scripts,/createObjectURL|new Blob\(|\bwindow\.print\s*\(|\.download\s*=|beforeprint/);
+ assert.match(read('crew-gear/demo.js'),/Buy Crew Gear/);
+ assert.match(read('crew-gear/demo.js'),/Comprar Crew Gear/);
+ assert.match(read('template-demo.css'),/@media print\{#template-demo[^}]+display:none!important/);
+ for (const page of [...crewPages,...products.map(([key])=>'preview-'+key+'.html'),'templates-workflow-apps.html']) {
+  assert.doesNotMatch(read(page),/<(?:a|button)\b[^>]*\sdownload[ =>]|(?:href|src)="[^"]*\.(?:csv|xlsx|zip|docx|pdf)(?:[?#"][^"]*)?"|resources\/(?:shift-sheets|review-sheet)\.html|download(?:ing)? the sample order CSV/i,page);
+ }
+});

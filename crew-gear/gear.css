@@ -124,8 +124,12 @@ small.muted{font-size:.875rem}
 }
 @media(max-width:410px){.hero{padding:16px}.hero:before{background-position:calc(100% + 82px) center}.hero:after{background:linear-gradient(90deg,#041729fa 0,#041729bc 43%,#04172905 97%)}.brand{width:166px}h1{font-size:2.03rem}#job{max-width:170px}.dark.order .block{padding:10px}.grid .label{max-width:calc(100% - 83px)}.grid{padding:14px 12px}.pill{padding:5px 8px}.dark.order{padding:14px}.dark.order .block svg{display:none}}
 @media(max-width:350px){.brand{width:151px}.languages button{padding:8px}.dark .total{flex-direction:column;align-items:flex-start;gap:0}.grid .label .tile{display:none}.grid{gap:8px}.grid .label{font-size:.94rem}.dark.order .block{font-size:.87rem}nav button{font-size:.8rem}.control button{width:35px}.summary{gap:9px}}
+.preview-only{font-size:.95rem;font-weight:700;color:#075f56;padding:12px 14px;background:#e5f8f5;border-radius:10px;margin:14px 0 0}
 @media print{
-body{color:black;background:white;font:12pt/1.45 Arial,sans-serif}header,main,dialog,dialog[open],.sr{display:none!important}dialog::backdrop{display:none!important;background:white}#paper{display:block}#paper .detail{background:white;border:1px solid #aaa;break-inside:avoid}#paper h2{margin-bottom:10px}.muted{color:#333}.detail{margin:10px 0}#paper .dialogbuttons{display:none}@page{margin:15mm}
+body{color:black;background:white;font:12pt/1.45 Arial,sans-serif}
+header,main,dialog,dialog[open],.sr,footer,.bottom{display:none!important}
+dialog::backdrop{display:none!important;background:white}
+#paper{display:block}@page{margin:15mm}
 }
 @media(max-width:535px){
  #tagline{display:block;max-width:164px;line-height:1.25}
