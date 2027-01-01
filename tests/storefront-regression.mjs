@@ -292,7 +292,7 @@ test('all seven offline catalog cards link to safe, distinctive sample previews'
    assert.match(p,new RegExp('<section id="template-demo" data-tool="'+id+'"[^>]*\\bhidden></section>'));
    assert.match(p,/Free demo · Sample data[\s\S]*Demo gratis · Datos de ejemplo/);
    assert.match(p,/href="#template-demo"/);
-   assert.match(p,/href="template-demo\.css\?v=1"/);
+   assert.match(p,/href="template-demo\.css\?v=2"/);
    assert.match(p,/<div id="demo-fallback">[\s\S]*?Sample results/);
    assert.match(p,/#5eead4/);
    assert.match(p,/Buy on Gumroad/);

@@ -69,3 +69,5 @@
 }
 @media(max-width:365px){.td-row:has(select),.td-row:has(input[type=date]){grid-template-columns:minmax(0,1fr)}}
 @media print{.demo-jump,.td-actions{display:none!important}.td-result{break-inside:avoid}}
+
+.pm-buy .sale-terms{color:#93ffec;text-decoration:underline;display:inline-block;margin-top:4px;font-weight:700}

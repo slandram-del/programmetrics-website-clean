@@ -346,3 +346,5 @@ summary:focus-visible{outline:3px solid #207ad2;outline-offset:4px}
  .hero,.landing .promo{background-color:#0c314a}
  .hero:after{background-color:rgba(35,132,159,.115)}
 }
+
+.buybox .sale-terms{color:#93ffec;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:5px 0;font-size:.88rem}.bottom{flex-wrap:wrap}

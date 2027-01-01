@@ -165,3 +165,14 @@ test('custom inquiries carry only the chosen product and interface language',()=
    }
  }
 });
+
+test('every paid download discloses the refund exceptions in both languages',()=>{
+ for(const page of [...products.map(([key])=>'preview-'+key+'.html'),...crewPages]){
+  const s=read(page);
+  assert.match(s,/class="sale-terms"[^>]*href="(?:\.\.\/)?refund-liability-policy\.html"/,page);
+  assert.match(s,/Final sale · Refund exceptions/,page);
+  assert.match(s,/Venta final · Excepciones de reembolso/,page);
+ }
+ const policy=read('refund-liability-policy.html');
+ for(const text of ['changes of mind','cambio de opinión','duplicate charges','cobros duplicados','mandatory rights','derechos irrenunciables','Earlier purchases','compras anteriores'])assert.ok(policy.includes(text),text);
+});
