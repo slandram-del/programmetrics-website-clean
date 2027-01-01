@@ -424,7 +424,7 @@ $approvedScripts = @(
     "pm-series.js", "pm-analysis.js", "pm-ask.js", "samples.js", "paths.js",
     "return.js", "pm-language.js", "pm-analysis-es.js", "price-compare.js", "welcome.js",
     "crew-gear/demo.js", "crew-gear/language.js", "crew-gear/sectors.js",
-    "resources/shift-sheets.js", "resources/review-sheet.js", "custom.js", "template-demo.js"
+    "resources/shift-sheets.js", "resources/review-sheet.js", "custom.js", "template-demo.js", "template-print.js"
 )
 Add-Check (-not ($trackedFiles | Where-Object { [System.IO.Path]::GetExtension($_) -eq ".js" -and $_ -cnotin $approvedScripts })) "Public repository scope" "only reviewed public scripts are tracked"
 Add-Check (-not ($trackedFiles | Where-Object { $_ -match '(?i)^images/.*(?:screenshot|chatbot|prompt).*\.(?:png|jpe?g|webp)$' })) "Public repository scope" "internal working screenshots are not tracked"

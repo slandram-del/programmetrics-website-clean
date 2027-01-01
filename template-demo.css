@@ -1,4 +1,7 @@
 /* The browser demo shares the product page’s colors and type. */
+.pm-skip:not(:focus){clip-path:inset(50%)}
+#td-paper .td-scroll-note{margin:0 0 7px;color:#12645d;font-size:.83rem}
+#td-paper .td-scroll-note[hidden]{display:none}
 .preview:not(:has(#template-demo:not([hidden]))) .demo-jump {display:none}
 .preview .demo-jump {
  display:inline-flex; align-items:center; margin-top:18px; min-height:48px;
@@ -71,3 +74,52 @@
 @media print{.demo-jump,.td-actions{display:none!important}.td-result{break-inside:avoid}}
 
 .pm-buy .sale-terms{color:#93ffec;text-decoration:underline;display:inline-block;margin-top:4px;font-weight:700}
+
+/* Extend a sample without opening an account or entering real records. */
+#template-demo #td-add{background:#effbf8;color:#00695d;border:1px dashed #55a599;width:100%;margin:3px 0 5px}
+#template-demo #td-add:hover{background:#dcf6ef}
+#template-demo button:disabled{cursor:default;opacity:.65}
+.td-row.td-extra{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.td-extra-head{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.td-extra-head .td-name{padding:0}
+.td-choice{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0;font-weight:700;font-size:.95rem}
+#template-demo button.td-remove{font-size:.91rem;background:transparent;color:#8a391a;padding-inline:8px;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.td-output{display:flex;align-items:center;flex-wrap:wrap;gap:10px 17px;margin-top:22px;padding-top:19px;border-top:1px solid #dbe9eb;scroll-margin-top:10px}
+#template-demo #td-print-preview{background:#0c344a;border:1px solid #0c344a;color:#fff}
+#template-demo #td-print-preview:hover{background:#175772}
+.td-output-note,.td-disclaimer{font-size:.95rem;color:#406070}
+#td-paper{margin:18px 0 0;border-radius:12px;background:#edf5f7;border:1px solid #d9e7ea;padding:clamp(10px,2.8vw,32px)}
+#td-paper[hidden]{display:none!important}
+.td-print-label{display:flex;gap:5px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#215666;font-size:.93rem;font-weight:700;margin:0 auto 15px;max-width:814px}
+.td-print-label strong{color:#04665b}
+.td-sheet{color:#172033;background:white;max-width:814px;margin:auto;padding:clamp(18px,3.1vw,43px) clamp(12px,3vw,43px) clamp(33px,5vw,78px);box-shadow:0 3px 13px #09273e15;border:1px solid #dce7ec;font-family:Arial,sans-serif}
+#template-demo .td-sheet h3{color:inherit;font-size:clamp(1.05rem,2vw,1.47rem);line-height:1.21;font-weight:bold;letter-spacing:0;margin:0}
+.td-sheet h4{font-size:1.08rem;margin:16px 0 13px}
+.td-paper-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 17px}
+.td-paper-metrics div{border:1px solid #c4d3e3;border-radius:7px;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+.td-paper-metrics dt{font-size:.84rem;line-height:1.3}
+.td-paper-metrics dd{font-size:clamp(1.05rem,1.9vw,1.46rem);font-weight:700;margin:5px 0 0;line-height:1.2}
+.td-table-wrap{max-width:100%;overflow:auto}
+.td-table-wrap:focus-visible{outline:3px solid #007669;outline-offset:3px}
+#td-paper table{display:table;width:100%;border-collapse:collapse;margin:0;color:inherit;font-size:.86rem;line-height:1.35;text-align:left}
+#td-paper :is(th,td){padding:9px 6px;text-align:left;border:0;border-bottom:1px solid #c4d3e3;font-weight:400;background:white;color:inherit;white-space:normal;letter-spacing:0;font-size:inherit;word-break:normal;overflow-wrap:normal}
+#td-paper thead th{font-weight:700}
+#td-paper .td-disclaimer{max-width:814px;margin:16px auto 0}
+@media(max-width:780px){
+ .td-output{margin-top:14px;padding-top:15px}
+ .td-output-note{font-size:.88rem}
+ #td-paper{margin-inline:-8px}
+ .td-paper-metrics{gap:5px}.td-paper-metrics div{padding:9px}
+ .td-print-label{font-size:.86rem}
+ .td-choice{flex:1 1 135px}
+ .td-choice select{width:100%}
+}
+@media(max-width:570px){
+ #template-demo #td-print-preview{width:100%}
+ #td-paper table{font-size:.78rem}
+ #td-paper :is(th,td){padding:8px 4px}
+ .td-extra-head{gap:3px}
+ .td-row.td-extra{gap:6px 8px}
+}
+@media(max-width:365px){.td-row.td-extra:has(input[type=date]){grid-template-columns:100%}}
+@media print{#template-demo,.demo-jump,.td-paper-frame{display:none!important}}

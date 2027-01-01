@@ -17,7 +17,7 @@ const policies=['privacy-policy.html','terms-of-service.html','refund-liability-
 const refreshed=[...pages,'pricing.html',...policies,...previews];
 const resources=['resources/monthly-report-planner.txt','resources/data-quality-checklist.txt'];
 const accessScript='<script src="accessibility.js?v=1" defer></script>';
-const previewScripts=['<script src="return.js?v=1" defer></script>','<script src="template-demo.js?v=1" defer></script>'];
+const previewScripts=['<script src="return.js?v=1" defer></script>','<script src="template-print.js?v=1" defer></script>','<script src="template-demo.js?v=2" defer></script>'];
 const digest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'accessibility.js'))).digest('base64');
 const languageDigest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'pm-language.js'))).digest('base64');
 const languageScript='<script src="pm-language.js?v=2" defer></script>';
@@ -285,14 +285,14 @@ test('all seven offline catalog cards link to safe, distinctive sample previews'
  const ids=['kpi','monthly','survey','business','grant','project','complete-toolkit'];
  const cards=[...h.matchAll(/class="sf-card sf-product-link" href="preview-([^"]+)\.html"/g)].map(m=>m[1]);
  assert.deepEqual(cards,ids);
- const demo=read('template-demo.js');
+ const demo=read('template-demo.js')+read('template-print.js');
  assert.doesNotMatch(demo,/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|caches|serviceWorker|importScripts)\b|\beval\s*\(|document\.cookie|https?:\/\//i);
  for(const id of ids){
    const p=read('preview-'+id+'.html');
    assert.match(p,new RegExp('<section id="template-demo" data-tool="'+id+'"[^>]*\\bhidden></section>'));
    assert.match(p,/Free demo · Sample data[\s\S]*Demo gratis · Datos de ejemplo/);
    assert.match(p,/href="#template-demo"/);
-   assert.match(p,/href="template-demo\.css\?v=2"/);
+   assert.match(p,/href="template-demo\.css\?v=3"/);
    assert.match(p,/<div id="demo-fallback">[\s\S]*?Sample results/);
    assert.match(p,/#5eead4/);
    assert.match(p,/Buy on Gumroad/);
