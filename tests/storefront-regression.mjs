@@ -1,3 +1,4 @@
+import './commerce-test.mjs';
 import './intent-test.mjs';
 import './series-test.mjs';
 import './analysis-test.mjs';
@@ -39,6 +40,19 @@ test('all public pages use the local accessibility panel, with no trackers or ne
    if(sample)assert.ok(html.includes(languageDigest),file);
    let remaining=html.replace(script,'').replace(langScript,'');
    if(formScripts[file])remaining=remaining.replace(formScripts[file],'');
+   if(file==='pricing.html'){
+     const calculator='<script defer src="price-compare.js?v=2"></script>';
+     assert.equal(remaining.split(calculator).length,2,'one local price calculator');
+     remaining=remaining.replace(calculator,'');
+     const source=read('price-compare.js');
+     assert.doesNotMatch(source,/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq|localStorage|sessionStorage|indexedDB|caches|serviceWorker|innerHTML|eval|importScripts)\b|document\.cookie|https?:\/\//i);
+     assert.doesNotMatch(html,/<(?:iframe|form)\b|type=["'](?:file|email|password)["']/i);
+     const comparison=html.match(/<section\b[^>]*id="compare"[\s\S]*?<\/section>/)?.[0];
+     assert.ok(comparison,'pricing comparison');
+     const previews=[...comparison.matchAll(/href="preview-([a-z-]+)\.html"/g)].map(m=>m[1]);
+     assert.deepEqual(previews,['kpi','monthly','survey','business','grant','project','complete-toolkit']);
+     assert.doesNotMatch(comparison,/gumroad\.com|checkout\.html/i,'comparison routes only to previews and on-page details');
+   }
    if(file==='index.html'){
      assert.ok(html.includes("connect-src 'none'; form-action 'none'"));
      for(const part of ['intent','series','analysis','analysis-es','ask']){
@@ -66,11 +80,21 @@ test('all public pages use the local accessibility panel, with no trackers or ne
  }
 });
 
-test('insights-first navigation and existing product boundaries',()=>{
- const h=read('index.html');assert.match(h,/Try AI insights/);assert.match(h,/Browse examples/);
- assert.match(h,/Essential Insights/);assert.match(h,/\$49 per analysis order/);assert.match(h,/unrestricted public checkout is not yet available/);
- const g=read('templates-workflow-apps.html');assert.match(g,/Starter workbook catalog/);assert.match(g,/Downloads are not yet available/);assert.match(g,/preparing free delivery by verified email/);assert.match(g,/will not include an Essential Insights analysis/);
- for(const path of ['program-evaluation-dashboard-sample.html','monthly-reporting-automation-sample.html','survey-reporting-sample.html','referral-service-tracker-sample.html'])assert.ok(g.includes(path));
+test('inventory and reporting each have a free entry point, separate from paid tools',()=>{
+ const h=read('index.html');
+ assert.match(h,/class="market-hero"[\s\S]*?class="primary" href="crew-gear\/index.html"/);
+ assert.match(h,/href="#reports"/);
+ assert.match(h,/id="reports"[\s\S]*?href="#ask"[^>]*>Try AI insights/);
+ assert.match(h,/No names or personal details/);
+ assert.match(h,/href="security-data-use.html"/);
+ assert.doesNotMatch(h,/href="checkout.html"|activate Studio|choose a Studio subscription/i);
+ const g=read('templates-workflow-apps.html');
+ const workbook=g.match(/<section id="catalog">[\s\S]+?<\/section>/)?.[0];
+ assert.ok(workbook);
+ assert.match(workbook,/Excel workbook previews/);
+ assert.match(workbook,/Workbook downloads are not yet available/);
+ assert.doesNotMatch(workbook,/gumroad|checkout\.html|download=|\.xlsx/i);
+ for(const path of ['program-evaluation-dashboard-sample.html','monthly-reporting-automation-sample.html','survey-reporting-sample.html','referral-service-tracker-sample.html'])assert.ok(workbook.includes(path+'?v=3'));
 });
 test('download destinations are local, actual, distinct text aids',()=>{
  const h=read('reporting-quick-start.html');for(const p of resources){assert.ok(existsSync(resolve(root,p)));assert.ok(h.includes('href="'+p+'" download='));const body=read(p);assert.ok(body.length>500);assert.match(body,/PROGRAMMETRICS/);assert.match(body,/not (?:a formula-driven workbook|automated checking)/);}
@@ -78,7 +102,7 @@ test('download destinations are local, actual, distinct text aids',()=>{
  assert.doesNotMatch(h.replace(accessScript,'').replace(languageScript,''),/<(?:form|input|script)\b/i);
  assert.match(h,/not formula-driven workbooks, automated analysis or compliance certification/);
 });
-test('no active checkout, uploads, or workbook links on storefront pages',()=>{
+test('no embedded checkout, uploads, or workbook links on storefront pages',()=>{
  for(const p of pages){const h=read(p);assert.doesNotMatch(h,/<input\b[^>]*type="file"/i);assert.doesNotMatch(h,/href="[^"]+\.xlsx(?:[?#][^"]*)?"/i);assert.doesNotMatch(h,/(?:src|href|action)="https?:\/\/(?:checkout\.stripe\.com|buy\.stripe\.com|js\.stripe\.com|paypal\.com)/i);}
 });
 test('template feedback route and required safety agreements retained',()=>{
@@ -101,23 +125,46 @@ test('free offline tool is available without exposing paid modes or network acce
  assert.equal(result.invalid,2);assert.equal(result.details[0][3],'90%');assert.equal(result.details[1][3],'Not available');
 });
 
-test('storefront uses the classic shared site header, footer and brand stylesheet',()=>{
- for(const p of pages){const h=read(p);assert.match(h,/href="styles-20260610\.css\?v=20260804-visible-content"/);assert.match(h,/<header class="site-header">/);assert.ok(h.includes(brandLink) && h.includes(brandHead),p);assert.match(h,/<nav class="footer-legal"/);assert.match(h,/storefront\.css\?v=20261230-mobile/);}
- const css=read('storefront.css');assert.match(css,/linear-gradient\(135deg,var\(--navy\),var\(--navy-2\)\)/);
- assert.match(css,/\.sf-hero h1 em\{color:#5eead4\}/);
+test('shared brand and locally hosted styles cover home, catalog, prices and previews',()=>{
+ for(const p of [...pages,'pricing.html',...readdirSync(root).filter(name=>/^preview-.*\.html$/.test(name))]){
+   const h=read(p);
+   assert.match(h,/<header class="site-header">/);
+   assert.ok(h.includes(brandLink) && h.includes(brandHead),p);
+   assert.match(h,/<nav class="footer-legal"/);
+   const css=p==='index.html'?'market.css':p==='reporting-quick-start.html'?'storefront.css':'catalog-refresh.css';
+   assert.ok(h.includes('href="'+css+'?v='),p);
+   assert.ok(existsSync(resolve(root,css)));
+ }
+ for(const weight of ['regular','bold'])assert.ok(existsSync(resolve(root,'fonts/dm-sans-'+weight+'.woff')));
 });
 
-test('catalog grouping and classic-themed bundle emphasis preserve all seven purchasable products',()=>{
+test('catalog grouping and bundle emphasis preserve all seven purchasable products',()=>{
  const h=read('templates-workflow-apps.html');for(const anchor of ['free-resources','offline-catalog','catalog']){assert.ok(h.includes('href="#'+anchor+'"'));assert.ok(h.includes('id="'+anchor+'"'))}
  const section=h.slice(h.indexOf('id="offline-catalog"'),h.indexOf('id="catalog"'));
  assert.equal([...section.matchAll(/Offline download/g)].length,7);
  assert.match(section,/one-time purchases through Gumroad/);
- const css=read('storefront.css');assert.match(css,/#offline-catalog \.sf-card:last-child\{grid-column:1\/-1/);
+ const css=read('catalog-refresh.css');assert.match(css,/#offline-catalog \.sf-card:last-child\{grid-column:1\/-1/);
 });
 test('compact navigation keeps every public destination and no-script controls',()=>{
  const paths=["index.html","templates-workflow-apps.html","reporting-quick-start.html","beta-testers.html","checkout.html","contact.html","monthly-reporting-automation-template.html","one-time-analytics.html","pricing.html","privacy-policy.html","program-evaluation-dashboard-template.html","program-evaluation-demo.html","referral-service-tracker-template.html","refund-liability-policy.html","security-data-use.html","studio-subscriptions.html","studio.html","survey-reporting-template.html","terms-of-service.html"];
- for(const p of paths){const h=read(p);assert.match(h,/<details class="pm-mobile-menu">/);assert.match(h,/<summary><span>Menu<\/span>/);assert.match(h,/site-navigation\.css\?v=20261231-pm/);assert.match(h,/<nav class="pm-desktop-nav" aria-label="Primary navigation">/);for(const href of ['index.html#top','templates-workflow-apps.html','reporting-quick-start.html','pricing.html','one-time-analytics.html','studio-subscriptions.html','security-data-use.html','contact.html'])assert.ok(h.includes('href="'+href+'"'),p+' '+href);}
- assert.match(read('index.html'),/href="templates-workflow-apps.html#offline-catalog">Templates/);
+ for(const p of paths){
+   const h=read(p);
+   assert.match(h,/<details class="pm-mobile-menu">/);
+   assert.match(h,/<summary><span>Menu<\/span>/);
+   assert.match(h,/site-navigation\.css\?v=20261231-pm/);
+   assert.match(h,/<nav class="pm-desktop-nav" aria-label="Primary navigation">/);
+   const hrefs=['index.html#top','templates-workflow-apps.html','reporting-quick-start.html','pricing.html','security-data-use.html','contact.html'];
+   if(p!=='index.html')hrefs.push('one-time-analytics.html','studio-subscriptions.html');
+   for(const href of hrefs)assert.ok(h.includes('href="'+href+'"'),p+' '+href);
+   if(['index.html','pricing.html','templates-workflow-apps.html'].includes(p)){
+     const prefix=p==='index.html'?'':'index.html';
+     const navs=[...h.match(/<header\b[\s\S]*?<\/header>/)[0].matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)];
+     assert.equal(navs.length,2,p);
+     for(const [,nav] of navs)for(const url of ['crew-gear/index.html','templates-workflow-apps.html#offline-catalog',prefix+'#examples','pricing.html',prefix+'#ask']){
+       assert.ok(nav.includes('href="'+url+'"'),p+' '+url);
+     }
+   }
+ }
 });
 
 test('all seven offline catalog cards link to safe, distinctive sample previews',()=>{

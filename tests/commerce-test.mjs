@@ -34,12 +34,56 @@ for(const [id,slug,amount] of products){
   assert.ok(preview.includes('$'+amount+' USD'));
  });
 }
-test('only the seven reviewed Gumroad links occur and no hosted payment controls are introduced',()=>{
+const crewPages=['index','construction','hospital','schools','hotels','fleet','events'].map(name=>'crew-gear/'+name+'.html');
+const listing='https://programmetrics.gumroad.com/l/';
+const crewURL=listing+'jzeynt';
+test('only the seven reporting listings and Crew Gear are linked, in the approved locations',()=>{
  const root=new URL('../',import.meta.url);
- const links=readdirSync(root).filter(f=>f.endsWith('.html')).flatMap(f=>[...read(f).matchAll(/href="(https:\/\/programmetrics\.gumroad\.com\/l\/[^"]+)"/g)].map(x=>x[1]));
- assert.deepEqual(links.sort(),products.map(p=>'https://programmetrics.gumroad.com/l/'+p[1]).sort());
- assert.match(read('index.html'),/connect-src 'none'; form-action 'none'/);
+ const expected=new Map(products.map(([id,slug])=>['preview-'+id+'.html',[listing+slug]]));
+ for(const page of ['index.html',...crewPages])expected.set(page,[crewURL,crewURL]);
+ for(const page of ['pricing.html','templates-workflow-apps.html'])expected.set(page,[crewURL]);
+ const files=['','crew-gear/','resources/'].flatMap(dir=>readdirSync(new URL(dir,root)).filter(f=>f.endsWith('.html')).map(f=>dir+f));
+ for(const page of files){
+   const html=read(page);
+   const destinations=[...html.matchAll(/\b(?:href|action|src)\s*=\s*["']([^"']*gumroad[^"']*)["']/gi)].map(m=>m[1]);
+   assert.deepEqual(destinations,expected.get(page)||[],page);
+   assert.doesNotMatch(html,/<(?:iframe|form|script)\b[^>]*\bgumroad\b/i,page);
+   assert.doesNotMatch(html,/(?:src|action|href)\s*=\s*["'](?:https?:)?\/\/(?:checkout\.stripe\.com|buy\.stripe\.com|js\.stripe\.com|(?:www\.)?paypal\.(?:me|com))\b/i,page);
+ }
+ for(const file of expected.keys())assert.ok(files.includes(file),file);
+ assert.match(home,/connect-src 'none'; form-action 'none'/);
  assert.match(read('checkout.html'),/Essential Insights and Studio public payment controls remain disabled/);
+});
+test('Crew Gear has direct bilingual purchase actions and separate free inventory demos',()=>{
+ for(const page of ['index.html',...crewPages,'pricing.html','templates-workflow-apps.html']){
+   const html=read(page);
+   const links=[...html.matchAll(/<a\b[^>]*href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"[^>]*>[\s\S]*?<\/a>/g)].map(m=>m[0]);
+   if(crewPages.includes(page)||page==='index.html'){
+     assert.equal(links.length,2,page);
+     assert.match(links[0],page==='index.html'?/class="home-buy"/:/class="buy-now"/);
+     assert.match(html,page==='index.html'?/class="market-offer"[\s\S]*?href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"/:/class="buybox"><a class="action" href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"/);
+     for(const link of links){
+       assert.match(link,/Buy(?: Crew Gear)? · \$49 USD/,page);
+       assert.match(link,/Comprar(?: Crew Gear)? · 49 USD/,page);
+     }
+     assert.match(html,/connect-src 'none'/);
+     assert.match(html,/form-action 'none'/);
+     assert.doesNotMatch(html,/<input\b[^>]*type=["']file["']|<iframe\b/i);
+   }else{
+     assert.equal(links.length,1,page);
+     assert.match(html,/\$49 USD one-time/);
+     assert.match(links[0],/Buy on Gumroad[\s\S]*Comprar en Gumroad/);
+     assert.match(html,/href="crew-gear\/index.html"><span class="txt-en">Try free demos/);
+   }
+ }
+ for(const page of crewPages.slice(1)){
+   const slug=page.slice('crew-gear/'.length);
+   assert.ok(read('crew-gear/index.html').includes('href="'+slug+'"'),slug);
+   assert.ok(read('crew-gear/index.html').includes('href="'+slug+'?view=checkout"'),slug);
+ }
+ for(const script of ['language','demo','sectors']){
+   assert.doesNotMatch(read('crew-gear/'+script+'.js'),/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|gtag|dataLayer|fbq)\b|document\.cookie/);
+ }
 });
 test('all campaign destinations stay public, bilingual and out of the payment flow',()=>{
  for(const [id] of products){

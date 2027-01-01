@@ -44,9 +44,9 @@ export async function checkDisplaySettings(browser, origin) {
     await page.screenshot({path:'visual-verification/display-contrast.png'});
     await done.tap();
     assert.equal(await mainScale(),1.3);
-    assert.equal(await page.locator('.lead-zone').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
-    assert(await page.locator('a.browse').evaluate(el=>getComputedStyle(el).textDecorationLine.includes('underline')));
-    assert(await page.locator('.lead-text .intro').evaluate(el=>parseFloat(getComputedStyle(el).lineHeight)/parseFloat(getComputedStyle(el).fontSize)>1.8));
+    assert.equal(await page.locator('.market-hero').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
+    assert(await page.locator('.market-hero .secondary').evaluate(el=>getComputedStyle(el).textDecorationLine.includes('underline')));
+    assert(await page.locator('.market-hero .market-blurb').evaluate(el=>parseFloat(getComputedStyle(el).lineHeight)/parseFloat(getComputedStyle(el).fontSize)>1.8));
     assert.equal(await page.locator('.reading:visible .curve').evaluate(el=>getComputedStyle(el).animationName),'none');
     await page.locator('.pm-mobile-menu summary').tap();
     await page.locator('.pm-mobile-menu a[href="#examples"]').tap();

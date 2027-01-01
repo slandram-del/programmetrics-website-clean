@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="paths.css?v=1">
 <link rel="stylesheet" href="commerce.css?v=1">
 <script defer src="paths.js?v=1"></script>
-<link rel="stylesheet" href="market.css?v=5">
+<link rel="stylesheet" href="market.css?v=7">
 <link rel="canonical" href="https://programmetrics.io/">
 </head>
 <body class="storefront home">
@@ -168,52 +168,74 @@
 </section>
   <section id="examples" tabindex="-1" aria-labelledby="gallery-title"><div class="page-width">
     <div class="findbar">
-      <h2 id="gallery-title">Explore examples</h2>
-      <div role="group" aria-label="Filter examples by topic" id="filters" hidden><button type="button" aria-pressed="true" data-topic="business" aria-controls="set-business">Business</button><button type="button" aria-pressed="false" data-topic="projects" aria-controls="set-projects">Projects</button><button type="button" aria-pressed="false" data-topic="surveys" aria-controls="set-surveys">Surveys</button><button type="button" aria-pressed="false" data-topic="programs" aria-controls="set-programs">Programs</button></div></div><p class="visually-hidden" aria-live="polite" id="result-count"></p><div id="set-business" class="result-set" aria-label="Business examples" role="group">
+      <div><p class="micro"><span class="txt-en">Reporting tools</span><span class="txt-es" lang="es">Herramientas de informes</span></p><h2 id="gallery-title">Explore examples</h2></div>
+      <div role="group" aria-label="Filter examples by topic" id="filters" hidden><button type="button" aria-pressed="true" data-topic="business" aria-controls="set-business">Business</button><button type="button" aria-pressed="false" data-topic="projects" aria-controls="set-projects">Projects</button><button type="button" aria-pressed="false" data-topic="surveys" aria-controls="set-surveys">Surveys</button><button type="button" aria-pressed="false" data-topic="programs" aria-controls="set-programs">Programs</button></div></div><p class="sample-info"><span class="txt-en">Try a dashboard for free or preview a download. All figures are examples. Reporting downloads are in English.</span><span class="txt-es" lang="es">Prueba un panel gratis o consulta una vista previa. Las cifras son de ejemplo. Los archivos de informes están en inglés.</span></p><p class="visually-hidden" aria-live="polite" id="result-count"></p><div id="set-business" class="result-set" aria-label="Business examples" role="group">
    <a class="example" href="preview-business.html">
-      <div class="mini"><div><span>Revenue less costs</span><strong>3,400</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><rect width="29" x="18" y="15.22" height="57.78" rx="4.5" fill="currentColor" opacity="0.48"/><rect width="29" x="55" y="8.00" height="65.00" rx="4.5" fill="currentColor" opacity="1.0"/></svg></div></div>
-      <div class="explain"><h3>Small business performance</h3><p>1,600 in January and 1,800 in February.</p><span>Preview tool</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/business.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>Revenue less costs</span><strong>3,400</strong></div></div>
+      <div class="explain"><h3>Small business performance</h3><p><span class="txt-en">How much was left after costs in January and February?</span><span class="txt-es" lang="es">¿Cuánto quedó después de los costos de enero y febrero?</span></p>
+        <div class="example-actions"><div class="example-price"><b>$29 USD</b><small><span class="txt-en">Pay once</span><span class="txt-es" lang="es">Pago único</span></small></div><span class="example-button">Preview &amp; buy →</span></div>
+      </div>
     </a>
    <a class="example" href="preview-kpi.html">
-      <div class="mini"><div><span>Targets met</span><strong>1 of 3</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><rect width="96" x="1" y="10" height="13" rx="4" opacity=".12" fill="currentColor"/><rect width="70.2" x="1" y="10" height="13" rx="4" opacity="0.64" fill="currentColor"/><rect width="96" x="1" y="34" height="13" rx="4" opacity=".12" fill="currentColor"/><rect width="93.60000000000001" x="1" y="34" height="13" rx="4" opacity="1" fill="currentColor"/><rect width="96" x="1" y="58" height="13" rx="4" opacity=".12" fill="currentColor"/><rect width="70.2" x="1" y="58" height="13" rx="4" opacity="0.64" fill="currentColor"/><path d="M79 4V76" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg></div></div>
-      <div class="explain"><h3>KPI target dashboard</h3><p>Sessions beat the goal. Reports and tasks fell short.</p><span>Preview tool</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/kpi.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>Targets met</span><strong>1 of 3</strong></div></div>
+      <div class="explain"><h3>KPI target dashboard</h3><p><span class="txt-en">Which goal did the team beat, and which two fell short?</span><span class="txt-es" lang="es">¿Qué meta superó el equipo y cuáles dos quedaron pendientes?</span></p>
+        <div class="example-actions"><div class="example-price"><b>$15 USD</b><small><span class="txt-en">Pay once</span><span class="txt-es" lang="es">Pago único</span></small></div><span class="example-button">Preview &amp; buy →</span></div>
+      </div>
     </a>
    <a class="example" href="monthly-reporting-automation-sample.html">
-      <div class="mini"><div><span>On time</span><strong>94.4%</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><g stroke-width="10" fill="none"><circle cx="56" cy="40" r="31" stroke="currentColor" opacity=".14"/><circle cx="56" cy="40" r="31" stroke="currentColor" pathLength="100" stroke-dasharray="94.4 100" transform="rotate(-90 56 40)" stroke-linecap="round"/></g></svg></div></div>
-      <div class="explain"><h3>Monthly reporting</h3><p>Three open issues across six months.</p><span>Open dashboard</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/monthly.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>On time</span><strong>94.4%</strong></div></div>
+      <div class="explain"><h3>Monthly reporting</h3><p><span class="txt-en">Find the three open issues in six months of reports.</span><span class="txt-es" lang="es">Encuentra los tres pendientes en seis meses de informes.</span></p>
+        <div class="example-actions"><div class="example-price"><b><span class="txt-en">Free</span><span class="txt-es" lang="es">Gratis</span></b></div><span class="example-button">Open dashboard</span></div>
+      </div>
     </a></div><div id="set-projects" class="result-set" aria-label="Projects examples" role="group">
    <a class="example" href="preview-project.html">
-      <div class="mini"><div><span>Overdue</span><strong>1 of 3</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><g stroke-width="10" fill="none"><circle cx="56" cy="40" r="31" stroke="currentColor" opacity=".14"/><circle cx="56" cy="40" r="31" stroke="currentColor" pathLength="100" stroke-dasharray="33.33333333333333 100" transform="rotate(-90 56 40)" stroke-linecap="round"/></g></svg></div></div>
-      <div class="explain"><h3>Project and deadline tracker</h3><p>See what’s done, open or overdue on a given date.</p><span>Preview tool</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/project.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>Overdue</span><strong>1 of 3</strong></div></div>
+      <div class="explain"><h3>Project and deadline tracker</h3><p><span class="txt-en">Find the overdue job and see what’s due next.</span><span class="txt-es" lang="es">Identifica la tarea atrasada y lo que sigue.</span></p>
+        <div class="example-actions"><div class="example-price"><b>$15 USD</b><small><span class="txt-en">Pay once</span><span class="txt-es" lang="es">Pago único</span></small></div><span class="example-button">Preview &amp; buy →</span></div>
+      </div>
     </a>
    <a class="example" href="preview-monthly.html">
-      <div class="mini"><div><span>February on-time rate</span><strong>87.5%</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><rect width="29" x="18" y="8.00" height="65.00" rx="4.5" fill="currentColor" opacity="0.48"/><rect width="29" x="55" y="9.81" height="63.19" rx="4.5" fill="currentColor" opacity="1.0"/></svg></div></div>
-      <div class="explain"><h3>Monthly reporting tracker</h3><p>Compare 21 of 24 reports with 18 of 20 in January.</p><span>Preview tool</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/monthly.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>February on-time rate</span><strong>87.5%</strong></div></div>
+      <div class="explain"><h3>Monthly reporting tracker</h3><p><span class="txt-en">More reports came in on time. Why did the rate drop?</span><span class="txt-es" lang="es">Llegaron más informes a tiempo. ¿Por qué bajó el porcentaje?</span></p>
+        <div class="example-actions"><div class="example-price"><b>$29 USD</b><small><span class="txt-en">Pay once</span><span class="txt-es" lang="es">Pago único</span></small></div><span class="example-button">Preview &amp; buy →</span></div>
+      </div>
     </a>
    <a class="example" href="preview-kpi.html">
-      <div class="mini"><div><span>Tasks completed</span><strong>36 of 40</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><rect width="96" x="1" y="10" height="13" rx="4" opacity=".12" fill="currentColor"/><rect width="70.2" x="1" y="10" height="13" rx="4" opacity="0.64" fill="currentColor"/><rect width="96" x="1" y="34" height="13" rx="4" opacity=".12" fill="currentColor"/><rect width="93.60000000000001" x="1" y="34" height="13" rx="4" opacity="1" fill="currentColor"/><rect width="96" x="1" y="58" height="13" rx="4" opacity=".12" fill="currentColor"/><rect width="70.2" x="1" y="58" height="13" rx="4" opacity="0.64" fill="currentColor"/><path d="M79 4V76" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg></div></div>
-      <div class="explain"><h3>KPI target dashboard</h3><p>See which measures missed their targets.</p><span>Preview tool</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/kpi.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>Tasks completed</span><strong>36 of 40</strong></div></div>
+      <div class="explain"><h3>KPI target dashboard</h3><p><span class="txt-en">Check whether 36 completed tasks met the team’s goal.</span><span class="txt-es" lang="es">Revisa si las 36 tareas terminadas alcanzaron la meta del equipo.</span></p>
+        <div class="example-actions"><div class="example-price"><b>$15 USD</b><small><span class="txt-en">Pay once</span><span class="txt-es" lang="es">Pago único</span></small></div><span class="example-button">Preview &amp; buy →</span></div>
+      </div>
     </a></div><div id="set-surveys" class="result-set" aria-label="Surveys examples" role="group">
    <a class="example" href="survey-reporting-sample.html">
-      <div class="mini"><div><span>Follow-up score</span><strong>78.4</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><polyline stroke="currentColor" stroke-width="4" fill="none" points="7,66.00 50,17.00 93,46.32"/><circle cx="7" cy="66.00" r="5" fill="currentColor"/><circle cx="50" cy="17.00" r="5" fill="currentColor"/><circle cx="93" cy="46.32" r="5" fill="currentColor"/></svg></div></div>
-      <div class="explain"><h3>Survey results</h3><p>Compare scores across three survey waves.</p><span>Open dashboard</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/survey.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>Follow-up score</span><strong>78.4</strong></div></div>
+      <div class="explain"><h3>Survey results</h3><p><span class="txt-en">See how scores changed over three rounds of surveys.</span><span class="txt-es" lang="es">Compara los resultados de tres rondas de encuestas.</span></p>
+        <div class="example-actions"><div class="example-price"><b><span class="txt-en">Free</span><span class="txt-es" lang="es">Gratis</span></b></div><span class="example-button">Open dashboard</span></div>
+      </div>
     </a>
    <a class="example" href="preview-survey.html">
-      <div class="mini"><div><span>Satisfied</span><strong>84%</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><g stroke-width="10" fill="none"><circle cx="56" cy="40" r="31" stroke="currentColor" opacity=".14"/><circle cx="56" cy="40" r="31" stroke="currentColor" pathLength="100" stroke-dasharray="84 100" transform="rotate(-90 56 40)" stroke-linecap="round"/></g></svg></div></div>
-      <div class="explain"><h3>Survey response summary</h3><p>Check each question against its response count.</p><span>Preview tool</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/survey.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>Satisfied</span><strong>84%</strong></div></div>
+      <div class="explain"><h3>Survey response summary</h3><p><span class="txt-en">How many people answered each question? Check the counts behind the percentages.</span><span class="txt-es" lang="es">¿Cuántas personas respondieron cada pregunta? Revisa las cifras detrás de los porcentajes.</span></p>
+        <div class="example-actions"><div class="example-price"><b>$29 USD</b><small><span class="txt-en">Pay once</span><span class="txt-es" lang="es">Pago único</span></small></div><span class="example-button">Preview &amp; buy →</span></div>
+      </div>
     </a></div><div id="set-programs" class="result-set" aria-label="Programs examples" role="group">
    <a class="example" href="program-evaluation-dashboard-sample.html">
-      <div class="mini"><div><span>Average outcome</span><strong>76.5</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><polyline stroke="currentColor" stroke-width="4" fill="none" points="7,66.00 50,41.50 93,17.00"/><circle cx="7" cy="66.00" r="5" fill="currentColor"/><circle cx="50" cy="41.50" r="5" fill="currentColor"/><circle cx="93" cy="17.00" r="5" fill="currentColor"/></svg></div></div>
-      <div class="explain"><h3>Program evaluation</h3><p>Compare outcomes across three programs.</p><span>Open dashboard</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/program.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>Average outcome</span><strong>76.5</strong></div></div>
+      <div class="explain"><h3>Program evaluation</h3><p><span class="txt-en">Compare results across three programs. Which needs a closer look?</span><span class="txt-es" lang="es">Compara los resultados de tres programas. ¿Cuál requiere más atención?</span></p>
+        <div class="example-actions"><div class="example-price"><b><span class="txt-en">Free</span><span class="txt-es" lang="es">Gratis</span></b></div><span class="example-button">Open dashboard</span></div>
+      </div>
     </a>
    <a class="example" href="referral-service-tracker-sample.html">
-      <div class="mini"><div><span>Connection rate</span><strong>83.3%</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><g stroke-width="10" fill="none"><circle cx="56" cy="40" r="31" stroke="currentColor" opacity=".14"/><circle cx="56" cy="40" r="31" stroke="currentColor" pathLength="100" stroke-dasharray="83.3 100" transform="rotate(-90 56 40)" stroke-linecap="round"/></g></svg></div></div>
-      <div class="explain"><h3>Referral follow-up</h3><p>See how long connections took and how many follow-ups are overdue.</p><span>Open dashboard</span></div>
+      <div class="mini"><img class="report-art" src="images/reports/referral.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>Connection rate</span><strong>83.3%</strong></div></div>
+      <div class="explain"><h3>Referral follow-up</h3><p><span class="txt-en">Check how long referrals took and which follow-ups are overdue.</span><span class="txt-es" lang="es">Revisa cuánto tardaron las canalizaciones y qué seguimientos están atrasados.</span></p>
+        <div class="example-actions"><div class="example-price"><b><span class="txt-en">Free</span><span class="txt-es" lang="es">Gratis</span></b></div><span class="example-button">Open dashboard</span></div>
+      </div>
     </a>
    <a class="example" href="preview-grant.html">
-      <div class="mini"><div><span>People served</span><strong>72 of 80</strong></div><div aria-hidden="true"><svg viewBox="0 0 100 80"><rect width="96" x="1" y="10" height="13" rx="4" opacity=".12" fill="currentColor"/><rect width="70.2" x="1" y="10" height="13" rx="4" opacity="0.64" fill="currentColor"/><rect width="96" x="1" y="34" height="13" rx="4" opacity=".12" fill="currentColor"/><rect width="93.60000000000001" x="1" y="34" height="13" rx="4" opacity="1" fill="currentColor"/><path d="M79 4V52" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/></svg></div></div>
-      <div class="explain"><h3>Grant outcome tracker</h3><p>Review participation and workshop goals separately.</p><span>Preview tool</span></div>
-    </a></div><div class="below-set"><p>All examples use fictional data.</p><a href="preview-complete-toolkit.html">Preview the full toolkit</a><a href="templates-workflow-apps.html#offline-catalog">Shop reporting tools →</a></div>
+      <div class="mini"><img class="report-art" src="images/reports/grant.webp" alt="" loading="lazy" decoding="async"><div class="sample-value"><span>People served</span><strong>72 of 80</strong></div></div>
+      <div class="explain"><h3>Grant outcome tracker</h3><p><span class="txt-en">Separate the participation goal from the workshop goal.</span><span class="txt-es" lang="es">Compara la meta de participación con la meta de talleres.</span></p>
+        <div class="example-actions"><div class="example-price"><b>$39 USD</b><small><span class="txt-en">Pay once</span><span class="txt-es" lang="es">Pago único</span></small></div><span class="example-button">Preview &amp; buy →</span></div>
+      </div>
+    </a></div><div class="below-set"><a href="pricing.html#compare"><span class="txt-en">Compare prices</span><span class="txt-es" lang="es">Comparar precios</span></a><a href="preview-complete-toolkit.html"><span class="txt-en">All six reporting tools · $79</span><span class="txt-es" lang="es">Seis herramientas de informes · 79 USD</span></a><a href="templates-workflow-apps.html#offline-catalog">Shop reporting tools →</a></div>
   </div></section>
   <section id="kpi-challenge" aria-labelledby="kpi-question" class="page-width pm-campaign">
     <div class="pm-teaser">

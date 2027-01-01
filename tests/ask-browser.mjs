@@ -18,7 +18,7 @@ export async function checkAssistant(browser, origin) {
   page.setDefaultTimeout(6000);
   page.on('pageerror', error=>errors.push(error.message));
   page.on('websocket', ()=>requests.push('websocket'));
-  const open=page.locator('.lead-text .start');
+  const open=page.locator('#reports .start');
   const panel=page.locator('#ask');
   const source=page.locator('#ask-source');
   const values=page.locator('#ask-values');

@@ -42,3 +42,26 @@ if(categories){
  filterGroups(new URL(location.href).searchParams.get('type'));
  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{announce.textContent=''}));
 }
+
+// Carry only known public campaign labels from a demo to its checkout.
+// Never forward visitors' other query parameters, form values or project data.
+(function markOrganicLinks(){
+ const query=new URL(location.href).searchParams;
+ const source=query.get('utm_source');
+ if(!['pinterest','linkedin'].includes(source) ||
+    query.get('utm_medium')!=='organic_social' ||
+    query.get('utm_campaign')!=='crew_gear')return;
+ const creative=query.get('utm_content')||'';
+ const validCreative=/^(inventory|construction|hospital|schools|hotels|fleet|events|farms|restaurants|warehouses|cleaning|trades)_(en|es)$/.test(creative);
+ for(const a of document.querySelectorAll('a[data-local],a[href="https://programmetrics.gumroad.com/l/jzeynt"]')){
+  const destination=new URL(a.href);
+  const checkout=destination.origin==='https://programmetrics.gumroad.com' && destination.pathname==='/l/jzeynt';
+  if(!checkout && !(destination.origin===location.origin && destination.pathname.startsWith('/crew-gear/')))continue;
+  // Gumroad's two saved campaign URLs match these three fields exactly.
+  destination.searchParams.set('utm_source',source);
+  destination.searchParams.set('utm_medium','organic_social');
+  destination.searchParams.set('utm_campaign','crew_gear');
+  if(!checkout && validCreative)destination.searchParams.set('utm_content',creative);
+  a.href=destination.href;
+ }
+})();

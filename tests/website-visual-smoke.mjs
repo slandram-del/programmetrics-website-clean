@@ -20,8 +20,9 @@ const server=createServer((req,res)=>{
     const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
     if(!path.startsWith(root+'/')){res.writeHead(403).end();return;}
     const ext=path.split('.').pop();
-    const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',txt:'text/plain; charset=utf-8',svg:'image/svg+xml',png:'image/png',webp:'image/webp',woff:'font/woff'};
-    res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(readFileSync(path));
+    const types={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',txt:'text/plain; charset=utf-8',svg:'image/svg+xml',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',woff:'font/woff'};
+    const bytes=readFileSync(path);
+    res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(bytes);
   }catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -34,7 +35,7 @@ try {
   await checkDisplaySettings(browser,localOrigin);
   // Some phones report a desktop width in portrait. Check both the stacked
   // chart and the footer when a taller viewport has room for the entire page.
-  for (const [width,height] of [[980,1768],[1080,1920],[1024,1366]]) {
+  for (const [width,height] of [[780,1400],[980,1768],[1080,1920],[1024,1366]]) {
     const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce'});
     await page.goto(localOrigin+'/index.html');
     await page.evaluate(()=>document.fonts.ready);
@@ -43,16 +44,16 @@ try {
       return {
         gap:innerHeight-box('footer').bottom,
         overflow:document.documentElement.scrollWidth-innerWidth,
-        stacked:box('.snapshot').top>=box('.lead-text').bottom,
+        stacked:box('.snapshot').top>=box('#reports .market-copy').bottom,
       };
     });
-    if(layout.gap>1 || layout.overflow>1 || (width===980 && !layout.stacked)){
+    if(layout.gap>1 || layout.overflow>1 || layout.stacked!==(width<820)){
       throw new Error('Homepage layout at '+width+'x'+height+' '+JSON.stringify(layout));
     }
     if(width===980){
       await page.screenshot({path:'visual-verification/index-tall-portrait.png',fullPage:true});
       await page.locator('.snapshot').getByText('Costs',{exact:true}).tap();
-      if(await page.locator('.reading:visible strong').innerText()!=='$27,200')throw new Error('Portrait chart did not switch to Sessions');
+      if(await page.locator('.reading:visible strong').innerText()!=='$27,200')throw new Error('Portrait chart did not switch to Costs');
     }
     await page.close();
   }
@@ -60,8 +61,25 @@ try {
     const context = await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1});
     await context.route(/^https?:\/\//,route=>route.request().url().startsWith(localOrigin+'/')?route.continue():route.abort());
     // Verify the first tap from each public gallery, including real touch events.
-    const touch=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},isMobile:true,hasTouch:true});
+    const touch=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    await touch.route(/^https?:\/\//,route=>route.request().url().startsWith(localOrigin+'/')?route.continue():route.abort());
     const tab=await touch.newPage();
+    // Follow demo routes and inspect the exact payment URL without visiting a payment provider.
+    for(const file of ['index.html','pricing.html','templates-workflow-apps.html']){
+      await tab.goto(localOrigin+'/'+file);
+      const offer=tab.locator(file==='index.html'?'.market-hero .primary':'.gear-links a').first();
+      if(!await offer.isVisible() || await offer.getAttribute('href')!=='crew-gear/index.html')throw Error('Missing demo link: '+file);
+      for(const selector of file==='index.html'?['.home-buy','.market-offer a']:['.gear-links .buy-gear']){
+        const buy=tab.locator(selector);
+        if(!await buy.isVisible()||await buy.getAttribute('href')!=='https://programmetrics.gumroad.com/l/jzeynt')throw Error('Unexpected Crew Gear listing: '+file);
+      }
+      await Promise.all([tab.waitForURL(localOrigin+'/crew-gear/index.html'),offer.tap()]);
+      if(await tab.locator('#teams a.open-stock').count()!==6)throw Error('Six inventory demos required');
+      for(const selector of ['.buy-now','.buybox a.action']){
+        const buy=tab.locator(selector);
+        if(!await buy.isVisible()||await buy.getAttribute('href')!=='https://programmetrics.gumroad.com/l/jzeynt')throw Error('Missing inventory purchase action: '+selector);
+      }
+    }
     // The redesigned topic gallery exposes each dashboard in its own group.
     for(const [topic,stem] of [['business','monthly-reporting-automation'],['surveys','survey-reporting'],['programs','program-evaluation-dashboard'],['programs','referral-service-tracker']]){
       await tab.goto(localOrigin+'/index.html');
@@ -79,9 +97,9 @@ try {
       await tab.goto(localOrigin+'/index.html');
       await tab.locator('#filters [data-topic="'+topic+'"]').tap();
       const dest='preview-'+stem+'.html?topic='+topic;
-      await Promise.all([tab.waitForURL(localOrigin+'/'+dest),tab.locator('a[href="'+dest+'"]:visible').first().tap()]);
+      await Promise.all([tab.waitForURL(localOrigin+'/'+dest),tab.locator('#examples a[href$="'+dest+'"]:visible').tap()]);
       await tab.getByText('Sample results',{exact:true}).waitFor();
-      await tab.getByText('Back to examples',{exact:true}).first().tap();
+      await tab.locator('.preview-actions').getByText('Back to examples',{exact:true}).tap();
       await tab.waitForURL(localOrigin+'/index.html?topic='+topic+'#examples');
     }
     // A tap should switch the story in place, with the summary and points in sync.
@@ -93,14 +111,16 @@ try {
       if (await panel.count()!==1 || await panel.locator('strong').textContent()!==value ||
          !(await panel.locator('.delta').innerText()).includes(change))throw new Error('Inconsistent monthly example for '+name);
       await panel.getByText('What changed in June?',{exact:true}).tap();
-      if(!await snapshot.locator('.ask-open').isVisible())throw new Error('Follow-up action hidden');
+      await snapshot.locator('.ask-open').waitFor({state:'visible',timeout:5000});
       if(await tab.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw new Error('Sample overflow: '+name);
     }
     await tab.goto(localOrigin+'/index.html#resources');
     for (const file of ['monthly-report-planner','data-quality-checklist','quick-data-tools']){
       const tool=tab.locator('#resources a.tool[href^="resources/'+file+'.html"]');
-      await tool.tap();
-      await tab.waitForURL(localOrigin+'/resources/'+file+'.html*');
+      const destination=localOrigin+'/resources/'+file+'.html'+(file==='quick-data-tools'?'':'?v=fillable1');
+      await tab.evaluate(()=>document.fonts.ready);
+      await tool.scrollIntoViewIfNeeded();
+      await Promise.all([tab.waitForURL(destination),tool.tap()]);
       if(!await tab.locator('main h1').isVisible())throw new Error('Free tool did not open: '+file);
       await tab.goto(localOrigin+'/index.html#resources');
     }
@@ -108,6 +128,10 @@ try {
     for (const file of pages) {
       const page = await context.newPage();
       await page.goto('file://'+resolve(file),{waitUntil:'load'});
+      await page.evaluate(async()=>{
+        await document.fonts.ready;
+        await Promise.all(Array.from(document.images,img=>{img.loading='eager';return img.decode().catch(()=>{})}));
+      });
       const metrics=await page.evaluate(()=>{
         const heading=document.querySelector('h1');
         const visible=heading && !!(heading.getBoundingClientRect().width && heading.getBoundingClientRect().height);
@@ -118,7 +142,8 @@ try {
       results.push({file,viewport:viewport.name,pass,...metrics});
       if(viewport.name!=='tablet') await page.screenshot({path:'visual-verification/'+file.replaceAll('/','-').replace('.html','')+'-'+viewport.name+'.png',fullPage:true});
       if(file!=='resources/quick-data-tools.html'){
-        const mobile=viewport.width<=(file==='index.html'?1000:1320);
+        const refreshed=['index.html','pricing.html','templates-workflow-apps.html'].includes(file);
+        const mobile=viewport.width<=(file==='index.html'?1099:refreshed?1049:1320);
         const menu=page.locator('.pm-mobile-menu'),desktop=page.locator('.pm-desktop-nav');
         if(mobile){
           if(!await menu.isVisible()||await desktop.isVisible())throw new Error('Mobile navigation visibility: '+file);
@@ -126,16 +151,18 @@ try {
           if(height>80)throw new Error('Mobile header exceeds 80px: '+file+' '+height);
           if(await menu.locator('nav').isVisible())throw new Error('Menu must start closed: '+file);
           await menu.locator('summary').click();
-          if(!await menu.getByRole('link',{name:file==='index.html'?'Free tools':'Free resources',exact:true}).isVisible())throw new Error('Menu missing free resources: '+file);
+          const names=refreshed?['Inventory','Reporting','Examples','Pricing','Try AI insights']:['Free resources'];
+          if(file==='index.html')names.push('Free tools');
+          for(const name of names)if(!await menu.getByRole('link',{name,exact:true}).isVisible())throw new Error('Menu missing '+name+': '+file);
           await menu.locator('summary').click();
           if(await menu.locator('nav').isVisible())throw new Error('Menu did not close: '+file);
         }else if(!await desktop.isVisible()||await menu.isVisible())throw new Error('Desktop navigation visibility: '+file);
         if(file==='index.html'&&viewport.name==='mobile'){
-          const button=page.getByRole('link',{name:'Try AI insights',exact:true});
+          const button=page.locator('.market-hero .primary');
           const bottom=await button.evaluate(e=>e.getBoundingClientRect().bottom);
           if(bottom>viewport.height)throw new Error('Primary action is below fold');
           await menu.locator('summary').click();
-          await menu.getByRole('link',{name:'Templates',exact:true}).click();
+          await menu.getByRole('link',{name:'Reporting',exact:true}).click();
           if(!page.url().includes('templates-workflow-apps.html'))throw new Error('Mobile template navigation failed');
         }
       }
