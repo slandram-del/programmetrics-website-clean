@@ -1,0 +1,24 @@
+.cg-entry .cg-es,html:lang(es) .cg-entry .cg-en{display:none!important}
+html:lang(es) .cg-entry .cg-es{display:inline!important}
+section.cg-entry{width:min(1160px,92%);box-sizing:border-box;isolation:isolate;position:relative;border-radius:22px;overflow:hidden;margin:38px auto 48px;padding:clamp(24px,3.5vw,52px);background:#061a2b;color:white;text-align:left}
+.cg-entry:before,.cg-entry:after{content:"";position:absolute;inset:0;z-index:-1}
+.cg-entry:before{background:url(construction.webp) no-repeat right center/auto 106%}
+.cg-entry:after{background:linear-gradient(90deg,#061a2b 39%,#061a2bef 53%,#061a2b05 78%)}
+.cg-entry>div{max-width:57%}
+.cg-entry strong{color:#5df0d3;text-transform:uppercase;letter-spacing:.15em;font-size:.83rem}
+.cg-entry h2{font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.12;color:white;margin:11px 0;letter-spacing:-.035em}
+.cg-entry p{font-size:1.05rem;max-width:510px;line-height:1.5;margin:0;color:#d6e5eb}
+.cg-actions{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin-top:21px}
+.cg-actions a{color:#041d2d;text-decoration:none;background:#55efd1;border-radius:11px;padding:13px 18px;font-size:1rem;font-weight:700}
+.cg-actions a:hover{background:white;color:#071728}
+.cg-actions a:focus-visible{outline:3px solid white;outline-offset:4px}
+.cg-actions small{font-size:.88rem;color:#e5eff9}
+@media(max-width:760px){.cg-entry>div{max-width:100%}.cg-entry:before{background-position:right top;background-size:auto 205px}.cg-entry:after{background:linear-gradient(0deg,#061a2b calc(100% - 188px),transparent calc(100% - 88px)),linear-gradient(90deg,#061a2b 0%,transparent 66%)}section.cg-entry{padding-top:145px;margin:28px auto}.cg-entry p{font-size:1rem}}
+@media(min-width:1050px) and (max-width:1450px){.home .site-header .pm-desktop-nav{gap:5px!important}.home .site-header .pm-desktop-nav a{padding-inline:4px!important;font-size:14px!important}}
+@media(max-width:1320px){body.home .site-header:has(.pm-mobile-menu) .pm-desktop-nav{display:none}body.home .site-header .pm-mobile-menu{display:block}}
+@media(min-width:1321px){
+body.home .site-header .pm-desktop-nav{gap:clamp(5px,calc(4vw - 48px),13px)!important}
+body.home .site-header .pm-desktop-nav a{padding-inline:6px!important;font-size:14px!important}
+html:lang(es) body .site-header:has(.pm-mobile-menu) .pm-desktop-nav{gap:4px!important}
+html:lang(es) body .site-header:has(.pm-mobile-menu) .pm-desktop-nav a{font-size:13px!important;padding-inline:4px!important}
+}
