@@ -231,4 +231,4 @@ window.addEventListener('beforeprint',()=>{
  const order=view==='order';
  $('paper').innerHTML='<p>ProgramMetrics.io · Crew Gear · '+t('Sample data','Datos ficticios')+'</p><h2>'+(order?draftTitle():briefTitle())+'</h2>'+(order?orderBody():briefBody());
 });
-start();render();
+start();if(new URLSearchParams(location.search).get('view')==='checkout')page='tools';render();

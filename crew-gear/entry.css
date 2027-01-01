@@ -1,8 +1,8 @@
-.cg-entry .cg-es,html:lang(es) .cg-entry .cg-en{display:none!important}
-html:lang(es) .cg-entry .cg-es{display:inline!important}
+.cg-es,html:lang(es) .cg-en{display:none!important}
+html:lang(es) .cg-es{display:inline!important}
 section.cg-entry{width:min(1160px,92%);box-sizing:border-box;isolation:isolate;position:relative;border-radius:22px;overflow:hidden;margin:38px auto 48px;padding:clamp(24px,3.5vw,52px);background:#061a2b;color:white;text-align:left}
 .cg-entry:before,.cg-entry:after{content:"";position:absolute;inset:0;z-index:-1}
-.cg-entry:before{background:url(construction.webp) no-repeat right center/auto 106%}
+.cg-entry:before{background:url(inventory.webp) no-repeat right center/auto 106%}
 .cg-entry:after{background:linear-gradient(90deg,#061a2b 39%,#061a2bef 53%,#061a2b05 78%)}
 .cg-entry>div{max-width:57%}
 .cg-entry strong{color:#5df0d3;text-transform:uppercase;letter-spacing:.15em;font-size:.83rem}

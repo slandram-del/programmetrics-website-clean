@@ -17,3 +17,28 @@ chooseLanguage(crewLang);
 if(!document.body.dataset.sector)document.addEventListener('click',e=>{
  const button=e.target.closest('button[data-lang]');if(button)chooseLanguage(button.dataset.lang);
 });
+
+const categories=document.querySelector('#categories');
+if(categories){
+ const allCards=[...document.querySelectorAll('#examples .team')];
+ const announce=document.getElementById('announce');
+ function filterGroups(group){
+   if(!['all','tools','tech','supply'].includes(group))group='all';
+   for(const button of categories.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.group===group));
+   for(const card of allCards)card.hidden=group!=='all'&&card.dataset.group!==group;
+   const shown=allCards.filter(card=>!card.hidden).length;
+   announce.textContent=shown+(document.documentElement.lang==='es'?' ejemplos':' examples');
+ }
+ categories.hidden=false;
+ categories.addEventListener('click',e=>{
+  const button=e.target.closest('button');if(!button)return;
+  filterGroups(button.dataset.group);
+  try{
+   const dest=new URL(location.href);
+   if(button.dataset.group==='all')dest.searchParams.delete('type');else dest.searchParams.set('type',button.dataset.group);
+   history.replaceState(null,'',dest.href);
+  }catch{}
+ });
+ filterGroups(new URL(location.href).searchParams.get('type'));
+ document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{announce.textContent=''}));
+}
