@@ -363,7 +363,7 @@ Deadline check|Control de plazos
 Enter aggregate valid response counts for each question or subgroup. Count only responses meeting the selected response criterion. Do not combine overlapping respondents or enter individual responses.|Ingresa recuentos agregados de respuestas válidas por pregunta o subgrupo. Cuenta solo las respuestas que cumplan el criterio seleccionado. No combines encuestados superpuestos ni ingreses respuestas individuales.
 Question / subgroup|Pregunta o subgrupo
 Service satisfaction|Satisfacción con el servicio
-Criterion count|Recuento según criterio
+Criterion count|Respuestas que cumplen el criterio
 Valid responses|Respuestas válidas
 Would recommend|Recomendaría
 Enter aggregate actuals and targets for higher-is-better grant measures. Keep different units separate; this is not a compliance certification.|Ingresa resultados agregados y metas de métricas de subvenciones en las que mayor sea mejor. Mantén las unidades separadas; esto no certifica cumplimiento.
@@ -394,7 +394,6 @@ Monthly sales. Jan $38,000, Feb $42,000, Mar $39,000, Apr $48,000, May $51,000, 
 Operating costs. Jan $33,000, Feb $31,500, Mar $29,800, Apr $30,500, May $28,000, Jun $27,200.|Costos operativos. Ene $33,000, Feb $31,500, Mar $29,800, Abr $30,500, May $28,000, Jun $27,200.
 Customer satisfaction. Jan 78%, Feb 80%, Mar 83%, Apr 81%, May 85%, Jun 89%.|Satisfacción del cliente. Ene 78%, Feb 80%, Mar 83%, Abr 81%, May 85%, Jun 89%.
 Keep your current spreadsheet and use our free tools to check the numbers before a business review, client meeting or reporting deadline. Preview seven downloadable reporting tools and buy the ones you need through Gumroad.|Conserva tu hoja de cálculo y usa nuestras herramientas gratuitas para verificar cifras antes de una revisión, reunión con clientes o fecha de entrega. Explora siete herramientas de informes descargables y compra las que necesites en Gumroad.
-Explore each tool with fictional sample data. These are one-time purchases through Gumroad, separate from Excel workbooks and Essential Insights. The downloaded tools and instructions are in English.|Explora cada herramienta con datos ficticios. Son compras únicas en Gumroad, independientes de los libros de Excel y Essential Insights. Las herramientas descargadas y sus instrucciones están en inglés.
 Offline download|Descarga sin conexión
 · one-time|· pago único
 · one-time purchase|· pago único
@@ -402,12 +401,11 @@ Preview & buy →|Ver y comprar →
 Static preview with fictional data. Data entry and calculation are available in the purchased offline tool.|Vista previa estática con datos ficticios. La herramienta adquirida permite ingresar datos y calcular sin conexión.
 Purchase information|Información de compra
 Buy on Gumroad|Comprar en Gumroad
-ZIP download · English-language tool and instructions · No subscription|Descarga ZIP · Herramienta e instrucciones en inglés · Sin suscripción
+ZIP download · English and Spanish · No subscription|Descarga ZIP · Español e inglés · Sin suscripción
 Checkout and download are handled by Gumroad. Gumroad may display its own language and applicable taxes. Use a compatible desktop browser to open the extracted HTML tool.|Gumroad gestiona el pago y la descarga. Puede mostrar su propio idioma y los impuestos aplicables. Usa un navegador de escritorio compatible para abrir la herramienta HTML extraída.
 Not an Excel workbook, hosted analytics service or professional advice. For access or product defects, contact hello@programmetrics.io without sending data or payment details.|No es un libro de Excel, servicio de análisis alojado ni asesoría profesional. Para problemas de acceso o defectos, escribe a hello@programmetrics.io sin enviar datos ni detalles de pago.
 Shop reporting tools →|Comprar herramientas de informes →
 Downloadable reporting tools|Herramientas de informes descargables
-Seven offline tools, from $15 to $79 USD. One-time purchases through Gumroad. No subscription. Downloaded tools and instructions are in English.|Siete herramientas sin conexión, de USD 15 a 79. Compras únicas en Gumroad. Sin suscripción. Las herramientas descargadas y sus instrucciones están en inglés.
 See products and prices|Ver productos y precios
 External checkout for offline tools|Pago externo para herramientas sin conexión
 Buy offline reporting tools through Gumroad.|Compra herramientas de informes sin conexión en Gumroad.
@@ -416,13 +414,12 @@ This website links to Gumroad for one-time offline tool purchases. Essential Ins
 Offline tool purchases are separate from the Essential Insights controlled beta and Studio.|Las compras de herramientas sin conexión son independientes de la beta controlada de Essential Insights y de Studio.
 Seven offline reporting tools are available through Gumroad. Excel Starter downloads remain unavailable.|Siete herramientas de informes sin conexión están disponibles en Gumroad. Las descargas de Excel Starter aún no están disponibles.
 Use the structured form for controlled-beta authentication, test checkout, access, processing, export, or credit/refund-review questions. The public website does not accept files or activate customer access directly; Essential Insights public checkout is currently unavailable. Offline reporting tools are sold through Gumroad.|Usa el formulario para preguntas sobre autenticación de beta, pago de prueba, acceso, procesamiento, exportación o revisión de reembolso. El sitio público no acepta archivos ni activa acceso directamente; el pago público de Essential Insights no está disponible. Las herramientas sin conexión se venden en Gumroad.
-Shop all 7 tools from $15 USD →|Ver las 7 herramientas desde 15 USD →
 KPI challenge · Sample data|Reto de indicadores · Datos de ejemplo
 Three goals. Which one did we hit?|Tres metas. ¿Cuál alcanzamos?
 Compare the results with each target before your next team meeting.|Compara los resultados con cada meta antes de la próxima reunión de tu equipo.
 Check your answer →|Ver la respuesta →
 Actual / Target|Resultado / Meta
-Choose a tool, review the example and follow the purchase link to Gumroad. You’ll receive a ZIP file with the English tool and instructions. Open the extracted HTML file on a computer.|Elige una herramienta, revisa el ejemplo y sigue el enlace de compra a Gumroad. Recibirás un archivo ZIP con la herramienta y las instrucciones en inglés. Descomprímelo y abre el archivo HTML en tu computadora.
+Choose a tool and buy it on Gumroad. Unzip the file on your computer. The tool, guide and printed reports are available in English and Spanish.|Elige una herramienta y cómprala en Gumroad. Descomprime el archivo en tu computadora. La herramienta, la guía y los informes impresos están disponibles en español e inglés.
 Current purchase status|Disponibilidad de compra
 The launch price is $49 per analysis order. We are collecting interest in a no-charge invitation-only beta.|El precio de lanzamiento es de 49 USD por solicitud de análisis. Puedes registrar tu interés en la versión beta gratuita por invitación.
 Public purchase unavailable|Compra pública no disponible
@@ -477,8 +474,8 @@ const access=document.getElementById('pm-access-open'),brand=document.querySelec
 if(access)access.before(select());else if(brand)brand.after(select());
 const header=document.querySelector('#ask .ask-top')||document.querySelector('#ask-close')?.parentElement;
 if(header)header.insertBefore(select(),header.lastElementChild);
-if(!document.body.classList.contains('home')&&document.querySelector('main')){
- const note=document.createElement('p');note.id='pm-language-note';note.lang='es';note.textContent='Algunos textos, documentos legales, formularios y archivos descargables siguen disponibles solo en inglés.';document.querySelector('main').prepend(note);
+if(!document.body.matches('.home,.catalog-shell')&&document.querySelector('main')){
+ const note=document.createElement('p');note.id='pm-language-note';note.lang='es';note.textContent='Algunos formularios y recursos gratuitos solo están disponibles en inglés.';document.querySelector('main').prepend(note);
 }
 refresh();
 })();

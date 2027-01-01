@@ -225,7 +225,7 @@ $pricing = Read-RepoFile "pricing.html"
 $oneTime = Read-RepoFile "one-time-analytics.html"
 $tierCards = [regex]::Matches($oneTime, '(?is)<article\b[^>]*data-one-time-tier[^>]*>.*?</article>')
 Add-Check ($tierCards.Count -eq 1 -and $tierCards[0].Value.Contains("Essential Insights") -and $tierCards[0].Value.Contains('$49 per analysis order')) "One-time catalog" "one named Essential Insights order at the approved price"
-Add-Check ($pricing.Contains('$39 USD one-time') -and $pricing.Contains("Reporting downloads are in English") -and $pricing.Contains('href="crew-gear/index.html"')) "Pricing model" "the bilingual inventory app is separate from the English reporting tools"
+Add-Check ($pricing.Contains('$39 USD one-time') -and $pricing.Contains("Print reports in English or Spanish") -and $pricing.Contains('href="crew-gear/index.html"')) "Pricing model" "both inventory and reporting tools support two languages"
 Add-Check ($pricing.Contains('$' + $individualTotal + ' individually') -and $pricing.Contains('$' + $individualTotal + ' por separado') -and $pricing.Contains('saves $' + $bundleSavings) -and $pricing.Contains('ahorras $' + $bundleSavings)) "Pricing overview" "both languages show the sum of the six tools and correct toolkit savings"
 foreach ($page in @('one-time-analytics.html','studio-subscriptions.html','checkout.html')) {
     $content = Read-RepoFile $page
@@ -243,7 +243,7 @@ foreach ($button in $subscriptionButtons) {
 }
 
 $accessScript = '<script src="accessibility.js?v=1" defer></script>'
-$languageScript = '<script src="pm-language.js?v=2" defer></script>'
+$languageScript = '<script src="pm-language.js?v=3" defer></script>'
 $checkout = Read-RepoFile "checkout.html"
 Add-Check ($checkout.Contains("External checkout for offline tools")) "Checkout status" "unavailable state is explicit"
 Add-Check ($checkout.Contains("Essential Insights and Studio public payment controls remain disabled")) "Checkout status" "payment processing is inactive"
@@ -283,7 +283,7 @@ foreach ($redirectEntry in $legalRedirects.GetEnumerator()) {
 
 $templates = Read-RepoFile "templates-workflow-apps.html"
 $workbookSection = [regex]::Match($templates, '(?is)<section\b[^>]*id="catalog"[^>]*>.*?</section>').Value
-Add-Check ($templates.Contains('id="offline-catalog"') -and $templates.Contains('one-time purchases through Gumroad') -and $templates.Contains('instructions in English')) "Catalog" "offline reporting purchases have a separate section and explicit language"
+Add-Check ($templates.Contains('id="offline-catalog"') -and $templates.Contains('one-time purchases through Gumroad') -and $templates.Contains('instructions in English and Spanish')) "Catalog" "offline reporting purchases have a separate section and explicit language"
 Add-Check ($workbookSection.Contains('Excel workbook previews') -and $workbookSection.Contains('Workbook downloads are not yet available')) "Template availability" "workbooks are preview-only"
 Add-Check ($workbookSection -notmatch '(?i)gumroad|checkout\.html|\.xlsx|<form\b|\bdownload\s*=|Essential Insights') "Template boundary" "workbook previews grant no download, checkout or analytics entitlement"
 

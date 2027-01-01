@@ -46,9 +46,9 @@ Assert-Template ($feedbackScript.Contains("form.reset()") -and $feedbackScript.C
 Assert-Template ($feedbackScript.Contains("hello@programmetrics.io") -and $feedbackScript.Contains("without attaching files")) "feedback script provides a bounded fallback"
 
 $accessScript = '<script src="accessibility.js?v=1" defer></script>'
-$languageScript = '<script src="pm-language.js?v=2" defer></script>'
+$languageScript = '<script src="pm-language.js?v=3" defer></script>'
 $languageDigest = [Convert]::ToBase64String([System.Security.Cryptography.SHA256]::HashData([System.IO.File]::ReadAllBytes((Join-Path $root 'pm-language.js'))))
-$sampleLanguageScript = '<script src="pm-language.js?v=2" defer integrity="sha256-' + $languageDigest + '"></script>'
+$sampleLanguageScript = '<script src="pm-language.js?v=3" defer integrity="sha256-' + $languageDigest + '"></script>'
 $panelBytes = [System.IO.File]::ReadAllBytes((Join-Path $root 'accessibility.js'))
 $panelDigest = [Convert]::ToBase64String([System.Security.Cryptography.SHA256]::HashData($panelBytes))
 $sampleScript = '<script src="accessibility.js?v=1" defer integrity="sha256-' + $panelDigest + '"></script>'

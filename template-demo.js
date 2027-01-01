@@ -24,9 +24,9 @@
     },
     survey: {
       title:['Survey response summary','Resultados de encuesta'],
-      hint:['Change the positive and valid responses for each question. The groups may overlap.','Cambia las respuestas positivas y las válidas de cada pregunta. Una persona puede estar en varios grupos.'],
+      hint:['Change how many people chose an answer and how many gave valid responses. Groups may overlap.','Cambia cuántas personas eligieron una respuesta y cuántas dieron respuestas válidas. Una persona puede estar en varios grupos.'],
       names:[['Service satisfaction','Satisfacción con el servicio'],['Would recommend','Recomendarían el servicio']],
-      fields:[['Positive','Positivas'],['Valid responses','Respuestas válidas']],
+      fields:[['Chosen answer','Opción elegida'],['Valid responses','Respuestas válidas']],
       rows:[[42,50],[38,48]], focus:0,
       action:['Try 45 satisfied','Probar con 45 personas satisfechas'], change:[[0,0,45]]
     },

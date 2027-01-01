@@ -17,11 +17,11 @@ const policies=['privacy-policy.html','terms-of-service.html','refund-liability-
 const refreshed=[...pages,'pricing.html',...policies,...previews];
 const resources=['resources/monthly-report-planner.txt','resources/data-quality-checklist.txt'];
 const accessScript='<script src="accessibility.js?v=1" defer></script>';
-const previewScripts=['<script src="return.js?v=1" defer></script>','<script src="template-print.js?v=1" defer></script>','<script src="template-demo.js?v=2" defer></script>'];
+const previewScripts=['<script src="return.js?v=1" defer></script>','<script src="template-print.js?v=2" defer></script>','<script src="template-demo.js?v=3" defer></script>'];
 const digest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'accessibility.js'))).digest('base64');
 const languageDigest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'pm-language.js'))).digest('base64');
-const languageScript='<script src="pm-language.js?v=2" defer></script>';
-const sampleLanguageScript='<script src="pm-language.js?v=2" defer integrity="'+languageDigest+'"></script>';
+const languageScript='<script src="pm-language.js?v=3" defer></script>';
+const sampleLanguageScript='<script src="pm-language.js?v=3" defer integrity="'+languageDigest+'"></script>';
 const sampleScript='<script src="accessibility.js?v=1" defer integrity="'+digest+'"></script>';
 
 test('all public pages use the local accessibility panel, with no trackers or new network calls',()=>{
@@ -292,7 +292,7 @@ test('all seven offline catalog cards link to safe, distinctive sample previews'
    assert.match(p,new RegExp('<section id="template-demo" data-tool="'+id+'"[^>]*\\bhidden></section>'));
    assert.match(p,/Free demo · Sample data[\s\S]*Demo gratis · Datos de ejemplo/);
    assert.match(p,/href="#template-demo"/);
-   assert.match(p,/href="template-demo\.css\?v=3"/);
+   assert.match(p,/href="template-demo\.css\?v=4"/);
    assert.match(p,/<div id="demo-fallback">[\s\S]*?Sample results/);
    assert.match(p,/#5eead4/);
    assert.match(p,/Buy on Gumroad/);

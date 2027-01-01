@@ -248,7 +248,7 @@ try {
             fallbackHidden:document.querySelector('#demo-fallback').getClientRects().length===0,
             mobile:getComputedStyle(document.querySelector('#demo-fallback .mobile-results')).display,
           }));
-          const scripts=['accessibility.js?v=1','pm-language.js?v=2','return.js?v=1','template-demo.js?v=2','template-print.js?v=1'];
+          const scripts=['accessibility.js?v=1','pm-language.js?v=3','return.js?v=1','template-demo.js?v=3','template-print.js?v=2'];
           if(detail.width>detail.viewport+2||JSON.stringify(detail.scripts)!==JSON.stringify(scripts)||!detail.fallbackHidden||((viewport.width<=640)!==(detail.mobile!=='none')))throw new Error('Preview layout or isolation: '+id+' '+JSON.stringify(detail));
           if(viewport.name!=='tablet')await page.screenshot({path:'visual-verification/preview-'+id+'-'+viewport.name+'.png',fullPage:true});
           await page.getByRole('link',{name:'All reporting tools',exact:true}).click();

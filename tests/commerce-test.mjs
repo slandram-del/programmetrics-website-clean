@@ -21,21 +21,34 @@ for(const [id,slug,amount] of products){
   assert.ok(preview.includes('href="https://programmetrics.gumroad.com/l/'+slug+'"'));
   assert.ok(preview.includes('$'+amount+' USD'));
   assert.match(preview,/Buy on Gumroad/);
-  assert.match(preview,/English-language tool and instructions/);
+  assert.match(preview,/ZIP download · English and Spanish · No subscription/);
+  assert.match(preview,/quick guide in English and Spanish/);
+  assert.match(preview,/Choose a language at the top before printing or downloading a text summary/);
   assert.doesNotMatch(preview,/<form\b|<input\b|\bdownload=/i);
  });
  test('Spanish path: '+id+' has localized purchase controls and the same destination',()=>{
   const preview=read('preview-'+id+'.html');
-  assert.match(preview,/pm-language\.js\?v=2/);
-  assert.match(catalog,/pm-language\.js\?v=2/);
+  assert.match(preview,/pm-language\.js\?v=3/);
+  assert.match(catalog,/pm-language\.js\?v=3/);
   assert.match(card,/<span class="txt-es" lang="es">Probar demo →<\/span>/);
   assert.match(translations,/Buy on Gumroad\|Comprar en Gumroad/);
   assert.match(translations,/one-time purchase\|· pago único/);
-  assert.match(translations,/Herramienta e instrucciones en inglés/);
+  assert.match(translations,/Descarga ZIP · Español e inglés · Sin suscripción/);
+  assert.match(preview,/guía rápida en español e inglés/);
+  assert.match(preview,/Elige el idioma en la parte superior antes de imprimir o descargar un resumen de texto/);
   assert.ok(preview.includes('https://programmetrics.gumroad.com/l/'+slug));
   assert.ok(preview.includes('$'+amount+' USD'));
  });
 }
+test('paid downloads and reports are bilingual from the catalog through the purchase guide',()=>{
+ for(const path of ['templates-workflow-apps.html','reporting.html','terms-of-service.html','pricing.html','checkout.html','pm-language.js','template-print.js']){
+  const page=read(path);
+  assert.match(page,/English (?:or|and) Spanish/i,path);
+  if(path!=='checkout.html')assert.match(page,/español (?:o|e) inglés/i,path);
+  assert.doesNotMatch(page,/in English\.|English-language tool|English HTML tool|The English download|English tool and instructions|(?:instrucciones|informes|descargas) (?:están )?en inglés\./i,path);
+ }
+ assert.ok(translations.includes(read('checkout.html').match(/<p class="hero-subtitle">([^<]+)<\/p>/)[1]+'|'));
+});
 const crewPages=['index','construction','hospital','schools','hotels','fleet','events'].map(name=>'crew-gear/'+name+'.html');
 const listing='https://programmetrics.gumroad.com/l/';
 const crewURL=listing+'jzeynt';

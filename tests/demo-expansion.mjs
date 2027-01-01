@@ -71,11 +71,13 @@ export async function checkExpandedDemos(browser,localOrigin) {
           await preset.selectOption('1');
           assert.ok((await report(label)).includes(await preset.locator('option:checked').innerText()),label+' missing preset');
         }
+        assert.match(await paper.locator('.td-disclaimer').innerText(),/in English or Spanish/i);
         const english=await paper.innerText();
         await lang.selectOption('es');
         assert.equal(await edit.inputValue(),value,label+' lost edit in Spanish');
         assert.match(await $('#td-title').innerText(),/Prueba/);
-        assert.match(await paper.locator('.td-disclaimer').innerText(),/en inglés/i);
+        assert.match(await paper.locator('.td-disclaimer').innerText(),/en español o inglés/i);
+        if(mode==='survey')assert.match(await paper.innerText(),/Respuestas que cumplen el criterio/);
         assert.notEqual(await report(label),english,label+' untranslated paper');
         // CSV uses fixed choices, including deliberate blanks. All other modes accept edits.
         if(mode!=='csv'){
