@@ -200,7 +200,7 @@ test('buyers see the actual files in both languages before checkout',()=>{
   for(const term of ['Save as PDF','Guardar como PDF','.xlsx','.csv','.docx','saved project','proyecto guardado','LibreOffice','Windows, Mac','Linux'])assert.ok(html.includes(term),page+' '+term);
   assert.doesNotMatch(html,/href="[^"]+\.(csv|xlsx|zip|pdf)"/i,page);
  }
- for(const page of ['index.html','pricing.html','templates-workflow-apps.html','reporting.html','checkout.html']){
+ for(const page of ['pricing.html','templates-workflow-apps.html','reporting.html','checkout.html']){
   const html=read(page);
   for(const format of ['Excel','Word','PDF','CSV'])assert.ok(html.includes(format),page+' '+format);
  }
@@ -215,4 +215,10 @@ test('sample screens cannot deliver a printable order or a paid file',()=>{
  for (const page of [...crewPages,...products.map(([key])=>'preview-'+key+'.html'),'templates-workflow-apps.html']) {
   assert.doesNotMatch(read(page),/<(?:a|button)\b[^>]*\sdownload[ =>]|(?:href|src)="[^"]*\.(?:csv|xlsx|zip|docx|pdf)(?:[?#"][^"]*)?"|resources\/(?:shift-sheets|review-sheet)\.html|download(?:ing)? the sample order CSV/i,page);
  }
+});
+
+test('homepage sample values lead to previews or product comparisons before checkout',()=>{
+ assert.equal((home.match(/class="pm-mini"/g)||[]).length,2);
+ for(const text of ['In stock','En stock','After costs','Saldo','23 / 26','$3,400','crew-gear/index.html#full','templates-workflow-apps.html#offline-catalog'])assert.ok(home.includes(text));
+ assert.doesNotMatch(home,/programmetrics\.gumroad\.com/);
 });
