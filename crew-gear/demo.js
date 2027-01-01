@@ -202,7 +202,15 @@ function render(){
 }
 const detail=(title,str)=>'<section class="detail"><h3>'+title+'</h3>'+str+'</section>';
 const sampleLine=()=>'<p class="muted">'+job()+' · '+date(0)+'</p>';
-const buyButton=()=>act('full',t('Buy Crew Gear · $39 USD','Comprar Crew Gear · 39 USD'),'primary');
+// Use the app offer itself so the price, language and campaign URL stay in sync.
+function buyButton(){
+ const app=document.querySelector('#full a[data-crew-app]');
+ if(!app)return act('close',t('Close','Cerrar'),'secondary');
+ const link=app.cloneNode(true);
+ link.removeAttribute('data-crew-app');
+ link.className='action app-checkout';
+ return link.outerHTML;
+}
 const previewOnly=()=>'<p class="preview-only">'+t('Sample preview. Buy the app to export files and print your reports.','Vista de ejemplo. Compra la aplicación para exportar archivos e imprimir tus informes.')+'</p>';
 function orderBody(){
  const {total,lines}=totals();
@@ -283,7 +291,7 @@ document.addEventListener('click',e=>{
  case 'apply-kit':applyKit();break;
  case 'confirm':$('modal').close();start();page='gear';render();$('reset').focus();break;
  case 'close':$('modal').close();break;
- case 'full':document.querySelector('#full a.action').click();break;
+
  case 'loan':case 'flag':{
  let msg;
  if(action==='loan'){

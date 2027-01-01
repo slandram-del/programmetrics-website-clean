@@ -412,3 +412,27 @@ summary:focus-visible{outline:3px solid #207ad2;outline-offset:4px}
  #inside #kitCount+.dialogbuttons{margin-top:12px;gap:6px}
  #inside #kitCount+.dialogbuttons button{padding-inline:8px}
 }
+
+
+/* Small previews of the public samples on each offer. */
+.gear-samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px;scroll-margin-top:92px}
+.gear-samples .samples-head{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:1.15rem;font-weight:700}
+.gear-samples small{display:block;font-size:.87rem;color:#c2e4e9;font-weight:400}
+.gear-samples a{display:block;text-decoration:none;color:#95ffeb;font-size:1rem;font-weight:700;line-height:1.3}
+.gear-samples a:hover>span{text-decoration:underline}
+.gear-samples img{display:block;width:100%;height:clamp(92px,15vw,165px);object-fit:cover;object-position:center top;border-radius:9px;margin-bottom:8px;background:#f5f9fc;border:2px solid #ffffff40}
+.gear-samples a:is(:hover,:focus-visible) img{border-color:#57efd3}
+.gear-samples .app-image img{object-position:center 8%}
+.gear-samples a small{margin-top:3px}
+.dialogbuttons a.app-checkout{gap:8px;background:var(--mint);color:var(--navy);line-height:1.25}
+.dialogbuttons a.app-checkout svg{width:18px;flex:none}
+.dialogbuttons a.app-checkout:hover{background:#90ffea}
+@media(max-width:540px){
+ .gear-samples{gap:10px 8px}
+ .gear-samples .samples-head{font-size:1.06rem}
+ .gear-samples a{font-size:.85rem;overflow-wrap:anywhere}
+ .gear-samples img{height:clamp(65px,20vw,92px);border-radius:5px}
+ .gear-samples a small{font-size:.76rem}
+ .gear-samples a>span>span{display:none}
+ .dialogbuttons a.app-checkout{width:100%}
+}

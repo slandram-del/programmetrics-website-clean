@@ -1,0 +1,18 @@
+.help-page main{width:min(720px,90%);padding-block:clamp(28px,4vw,52px)}
+.help-page main h2{font-size:1.5rem;letter-spacing:-.03em;margin:28px 0 12px}
+.help-page main p{margin:0;line-height:1.55}
+.help-page main a{color:#00665e;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.help-page main :is(a,summary):focus-visible{outline:3px solid #1578b1;outline-offset:4px}
+.help-contact{background:linear-gradient(120deg,#08273e,#074354);border-radius:17px;color:#e0eff7;padding:clamp(17px,3vw,27px);margin:20px 0}
+.help-page .help-contact a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;gap:9px;letter-spacing:-.025em;font-size:clamp(1.04rem,4.9vw,1.57rem);color:#6ff4d9;text-decoration:none}
+.help-page .help-contact a:focus-visible{outline-color:#ffe18a}
+.help-page .help-contact a:hover{text-decoration:underline}
+.help-page main .help-contact p{margin-top:7px;color:#ecf6fa}
+.help-page main details{background:white;border:1px solid #cfdee5;border-radius:12px;margin:9px 0}
+.help-page main summary{cursor:pointer;font-weight:700;padding:16px 18px;line-height:1.35;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.help-page main summary::-webkit-details-marker{display:none}
+.help-page main summary::after{font-size:1.35rem;content:"+";color:#00766c}
+.help-page main details[open] summary::after{content:"−"}
+.help-page main details p{color:#29465a;padding:0 18px 20px}
+.help-links{display:flex;align-items:center;justify-content:space-between;gap:2px 20px;flex-wrap:wrap;margin-top:18px}
+.help-links a{min-height:44px;display:inline-flex;align-items:center}

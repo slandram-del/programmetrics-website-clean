@@ -6,7 +6,7 @@
     const here = new URL(location.href);
     const dest = new URL('reporting.html', here);
     const topic = here.searchParams.get('topic');
-    const lang = here.searchParams.get('lang');
+    const lang = here.searchParams.get('lang') || window.PMLang?.lang;
     if (['business','surveys','projects','programs'].includes(topic)) dest.searchParams.set('topic', topic);
     if (lang === 'en' || lang === 'es') dest.searchParams.set('lang', lang);
     dest.hash = hash;

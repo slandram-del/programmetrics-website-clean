@@ -253,7 +253,17 @@
     event.preventDefault();
     show(link.closest('.pm-mobile-menu') ? document.querySelector('.pm-mobile-menu summary') : link);
   });
-  function handleLink(){if(location.hash==='#ask') show(document.querySelector('.start'));}
+  function handleLink(){
+    if(location.hash!=='#ask')return;
+    const requested=new URLSearchParams(location.search).get('metric');
+    const index=['sales','costs','satisfaction'].indexOf(requested);
+    if(index<0){show(document.querySelector('.start'));return;}
+    const radio=document.getElementById('metric-'+(3+index));
+    radio.checked=true;
+    const detail=document.querySelector('#view-'+radio.value+' .reveal');
+    if(detail)detail.open=true;
+    show(launcher);
+  }
   window.addEventListener('hashchange',handleLink);
   window.addEventListener('pagehide',()=>{
     if(panel.open) panel.close();

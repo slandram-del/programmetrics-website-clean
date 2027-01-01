@@ -228,3 +228,10 @@
   .pr-paper .pr-table tbody tr{padding:9px}.pr-paper .pr-table tbody tr td.pr-value{font-size:12px}
  }
 }
+
+@media screen {
+ .preview #download-options{scroll-margin-top:94px}
+ .preview .offer-return {margin:20px 0}
+ .preview .offer-return .demo-jump {margin:0;text-align:center;justify-content:center}
+ @media(max-width:540px){.preview .offer-return .demo-jump{width:100%;padding-inline:10px;font-size:.97rem}}
+}
