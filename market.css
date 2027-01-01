@@ -229,52 +229,71 @@ body.home{--ink:#061c2e;--sea:#007165;--mint:#50ebcf;--muted:#405969;--line:#d9e
   .home .market-reports{background:radial-gradient(ellipse at 100% 76%,#027d7a7a,transparent 72%),#0d344e}
   .home #examples{background:#f5fbfc}
   .home .lead-text .intro .market-blurb{color:inherit;font:inherit;text-wrap:pretty}
-  .home.welcome .lead-text .start-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,414px);align-items:start}
-  .home.welcome .lead-text .start-links a{padding-inline:8px;min-width:0;text-align:center}
-  .home .start-links a.primary{color:#002629;background:var(--mint);border-radius:11px;box-shadow:0 8px 33px #00eece27}
-  .home .start-links a.primary:hover{background:#91ffe9}
-  .home .start-links a.secondary{border-radius:11px;border:1px solid #92b1c6;color:white;background:#0b233783}
-  .home .start-links a.secondary:hover{border-color:var(--mint);color:var(--mint)}
-  .home.welcome .lead-text .start-links .home-buy{color:#d4f8f5;font-size:.91rem;min-height:44px;padding-block:8px;gap:6px;text-underline-offset:4px;text-decoration:underline}
-  .home .start-links a.home-buy .glyph{width:1em}
-  .home .start-links .work-action{display:flex;justify-content:center;align-items:center}
-  .home.welcome .lead-text .reassurance{margin-top:8px;flex-wrap:wrap;color:#cee3eb}
   .home .lead-zone a:focus-visible{outline-color:#ffde85}
   .home.welcome .snapshot .reveal .ask-more{display:inline-flex;align-items:center;min-height:44px;color:var(--mint);text-decoration:underline}
-  @media(max-width:860px){.home.welcome .lead-text .start-links{margin-inline:auto}}
-  @media(max-width:385px){.home.welcome .lead-text .start-links a{padding-inline:4px}}
 }
 
-@media screen{
- .home.welcome .lead-text .intro{font-size:clamp(1rem,1.35vw,1.14rem);line-height:1.45;max-width:26em;margin-block:14px 20px}
- .home.welcome .lead-text .start-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:424px;width:100%;align-items:stretch}
- .home.welcome .start-links>div{min-width:0;display:flex;flex-direction:column}
- .home.welcome .lead-text .start-links a:is(.primary,.secondary){display:flex;flex-direction:column;justify-content:space-between;gap:0;flex-grow:1;box-shadow:none;background:#09293fab;border:1px solid #487487;border-radius:13px;color:#fff;overflow:hidden;padding:0;width:100%}
- .home.welcome .start-links .pm-mini{display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.12;width:100%;padding:13px 5px 12px}
- .pm-mini svg{width:40px;height:40px;color:#5ce9ce;flex-shrink:0}
- .pm-mini .mini-caption{display:grid;gap:4px;text-align:left}
- .pm-mini strong{font-size:1.25rem;letter-spacing:-.025em;color:white}
- .pm-mini small{font-size:.79rem;color:#c4dce7;font-weight:400}
- .home.welcome .start-links .work-action{width:100%;font-size:.93rem;min-height:41px;padding:8px 6px;letter-spacing:-.01em;background:#184960;border-top:1px solid #487487}
- .home.welcome .start-links .primary .work-action{color:#052936;background:#57e5cc;border-color:#57e5cc}
- .home.welcome .lead-text .start-links a:is(.primary,.secondary):hover{border-color:#60ffe1;background:#0d3a51}
- .home.welcome .lead-text .start-links .home-buy{min-height:44px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:#cdeae9;font-weight:500;font-size:.81rem;padding:6px 2px;text-decoration:none}
- .home.welcome .lead-text .start-links .home-buy:hover{text-decoration:underline;color:white}
- .home.welcome .lead-text .reassurance{font-size:.8rem;gap:6px 16px;margin:0}
- .home.welcome .start-links .home-buy .glyph{width:13px;height:13px}
+/* Homepage, using the examples and artwork from Crew Gear and Reporting. */
+@media screen {
+  .home.welcome .lead-text {min-width:0}
+  .home.welcome .lead-text .intro {
+    font-size:clamp(1rem,1.35vw,1.14rem);line-height:1.45;max-width:26em;margin-block:14px 20px
+  }
+  .home.welcome .lead-text .start-links {
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));
+    width:100%;max-width:610px;gap:12px 14px;align-items:stretch
+  }
+  .home.welcome .start-links>div {min-width:0;display:flex;flex-direction:column}
+  .home.welcome .lead-text .start-links a:is(.primary,.secondary) {
+    display:flex;flex-direction:column;justify-content:space-between;gap:0;flex-grow:1;
+    border:1px solid #4e788b;border-radius:15px;color:white;background:#061e32;
+    overflow:hidden;min-width:0;padding:0;width:100%;text-align:center;
+    box-shadow:0 8px 22px #02172a36
+  }
+  .tool-strip-preview {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;flex:1;
+    padding:10px 3px 12px;background:linear-gradient(#04172a 40%,#0c2d43)
+  }
+  .tool-example {
+    display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
+    color:#d6e8ef;font-weight:400;font-size:.845rem;line-height:1.22;
+    overflow-wrap:anywhere;text-wrap:balance
+  }
+  .tool-example+.tool-example {border-left:1px solid #93c5d02e}
+  .tool-example img {
+    display:block;box-sizing:border-box;width:100%;max-width:138px;height:auto;aspect-ratio:1.55;object-fit:contain;
+    margin-bottom:3px;mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent)
+  }
+  /* The wide inventory banners place the equipment on the right. */
+  #inventory-examples img {object-fit:cover;object-position:95% 50%;padding:6% 3%}
+  .tool-example strong {color:white;font-size:1.19rem;line-height:1.2;letter-spacing:-.025em}
+  #inventory-examples .tool-example:last-child strong {color:#ffca70}
+  .home.welcome .start-links .work-action {
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;font-size:.975rem;min-height:48px;padding:10px 9px;letter-spacing:-.01em;
+    color:#032738;background:#57e5cc;text-wrap:balance
+  }
+  .home.welcome .start-links .work-action .txt-es {max-width:14em}
+  .home.welcome .start-links .work-action .glyph {width:1.1em;height:1.1em}
+  .home.welcome .lead-text .start-links a:is(.primary,.secondary):is(:hover,:focus-visible) {
+    border-color:var(--mint);text-decoration:none
+  }
+  .home.welcome .start-links a:is(:hover,:focus-visible) .work-action {background:#90ffea}
+  .home.welcome .lead-text .start-links .home-buy {
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    min-height:44px;width:100%;padding:6px 2px;color:#d1edec;
+    font-size:.865rem;font-weight:500;text-decoration:none;text-underline-offset:4px
+  }
+  .home.welcome .lead-text .start-links .home-buy:hover {text-decoration:underline;color:white}
+  .home.welcome .start-links .home-buy .glyph {width:14px;height:14px}
+  .home.welcome .lead-text .reassurance {font-size:.8rem;gap:6px 16px;margin:0;flex-wrap:wrap;color:#cee3eb}
 }
-@media screen and (max-width:860px){.home.welcome .lead-text .intro{margin-inline:auto}}
-@media screen and (max-width:480px){
- .home.welcome .lead-text .intro{max-width:23em;margin:12px auto 16px}
- .home.welcome .lead-text .start-links{gap:9px}
- .home.welcome .start-links .pm-mini{gap:8px;padding:10px 4px}
- .pm-mini svg{width:34px;height:34px}.pm-mini strong{font-size:1.1rem}
- .home.welcome .start-links .work-action{font-size:.875rem}
- .home.welcome .lead-text .reassurance{gap:3px 10px;font-size:.73rem}
+@media screen and (max-width:860px), screen and (max-aspect-ratio:7/10) {
+  .home.welcome .lead-text {width:100%}
+  .home.welcome .lead-text .intro,.home.welcome .lead-text .start-links {margin-inline:auto}
 }
-@media screen and (max-width:355px){
- .home.welcome .start-links .pm-mini{gap:6px}.pm-mini svg{width:28px;height:28px}.pm-mini strong{font-size:1rem}
-}
-@media screen and (max-width:460px){
- html[data-pm-size="130"] .home.welcome .lead-text .start-links{grid-template-columns:1fr}
+@media screen and (max-width:480px) {
+  .home.welcome .lead-text .intro {max-width:23em;margin:12px auto 16px}
+  .home.welcome .lead-text .start-links {row-gap:4px}
+  .home.welcome .lead-text .reassurance {gap:3px 10px;font-size:.75rem}
 }

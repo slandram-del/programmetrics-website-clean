@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="language.css?v=1">
 <script src="pm-language.js?v=3" defer></script>
 <script defer src="welcome.js?v=1"></script>
-<link rel="stylesheet" href="market.css?v=11">
+<link rel="stylesheet" href="market.css?v=12">
 <link rel="stylesheet" href="paths.css?v=1">
 <link rel="canonical" href="https://programmetrics.io/">
 <link rel="stylesheet" href="custom-link.css?v=1"></head>
@@ -61,11 +61,51 @@
         <p class="intro"><span class="market-blurb"><span class="txt-en">See what’s in stock or how much you earned after costs. Try a free example.</span><span class="txt-es" lang="es">Revisa tus existencias o cuánto te queda después de los gastos. Prueba un ejemplo gratis.</span></span></p>
         <div class="start-links">
           <div id="inventory">
-            <a class="primary" href="crew-gear/index.html"><span class="pm-mini"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#2e5c6f" stroke-width="5"/><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="105.62 119.38" stroke-linecap="round" transform="rotate(-90 24 24)"/><path d="m16.5 24 5 5 10-11" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg><span class="mini-caption"><strong>23 / 26</strong><small><span class="txt-en">In stock</span><span class="txt-es" lang="es">En stock</span></small></span></span><span class="work-action"><span class="txt-en">Try inventory</span><span class="txt-es" lang="es">Probar inventario</span></span></a>
+            <a class="primary" href="crew-gear/index.html" aria-labelledby="inventory-action" aria-describedby="inventory-examples">
+              <span class="tool-strip-preview" id="inventory-examples">
+                <span class="visually-hidden"><span class="txt-en">Sample data</span><span class="txt-es" lang="es">Datos de ejemplo</span></span>
+                <span class="tool-example">
+                  <img src="crew-gear/construction.webp" width="2172" height="724" alt="" decoding="async">
+                  <strong>23 / 26</strong>
+                  <span class="txt-en">In stock</span><span class="txt-es" lang="es">En stock</span>
+                </span>
+                <span class="tool-example">
+                  <img src="crew-gear/schools.webp" width="1284" height="428" alt="" decoding="async">
+                  <strong>2</strong>
+                  <span class="txt-en">On loan</span><span class="txt-es" lang="es">En préstamo</span>
+                </span>
+                <span class="tool-example">
+                  <img src="crew-gear/events.webp" width="1536" height="512" alt="" decoding="async">
+                  <strong>1</strong>
+                  <span class="txt-en">Overdue</span><span class="txt-es" lang="es">Con retraso</span>
+                </span>
+              </span>
+              <span class="work-action" id="inventory-action"><span class="txt-en">Available Inventory Tools</span><span class="txt-es" lang="es">Herramientas de inventario disponibles</span><svg aria-hidden="true" class="glyph"><use href="#forward"/></svg></span>
+            </a>
             <a class="home-buy" href="crew-gear/index.html#full"><span class="txt-en">$19 or $39</span><span class="txt-es" lang="es">$19 o $39</span><svg aria-hidden="true" class="glyph"><use href="#forward"/></svg></a>
           </div>
           <div>
-            <a class="secondary" href="reporting.html"><span class="pm-mini"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="10.5" width="9" height="31.5" rx="2" fill="currentColor"/><rect x="13" y="22.5" width="9" height="19.5" rx="2" fill="#80b6cb"/><rect x="27" y="7.5" width="9" height="34.5" rx="2" fill="currentColor"/><rect x="37" y="21" width="9" height="21" rx="2" fill="#80b6cb"/></svg><span class="mini-caption"><strong>$3,400</strong><small><span class="txt-en">After costs</span><span class="txt-es" lang="es">Saldo</span></small></span></span><span class="work-action"><span class="txt-en">Try reporting</span><span class="txt-es" lang="es">Probar informes</span></span></a>
+            <a class="secondary" href="reporting.html" aria-labelledby="reporting-action" aria-describedby="reporting-examples">
+              <span class="tool-strip-preview" id="reporting-examples">
+                <span class="visually-hidden"><span class="txt-en">Sample data</span><span class="txt-es" lang="es">Datos de ejemplo</span></span>
+                <span class="tool-example">
+                  <img src="images/reports/business.webp" width="510" height="340" alt="" decoding="async">
+                  <strong>$3,400</strong>
+                  <span class="txt-en">After costs</span><span class="txt-es" lang="es">Tras gastos</span>
+                </span>
+                <span class="tool-example">
+                  <img src="images/reports/kpi.webp" width="510" height="340" alt="" decoding="async">
+                  <strong>1 / 3</strong>
+                  <span class="txt-en">Goals met</span><span class="txt-es" lang="es">Metas logradas</span>
+                </span>
+                <span class="tool-example">
+                  <img src="images/reports/survey.webp" width="510" height="340" alt="" decoding="async">
+                  <strong>84%</strong>
+                  <span class="txt-en">Satisfied</span><span class="txt-es" lang="es">Satisfechos</span>
+                </span>
+              </span>
+              <span class="work-action" id="reporting-action"><span class="txt-en">Available Reporting Tools</span><span class="txt-es" lang="es">Herramientas de informes disponibles</span><svg aria-hidden="true" class="glyph"><use href="#forward"/></svg></span>
+            </a>
             <a class="home-buy" href="templates-workflow-apps.html#offline-catalog"><span class="txt-en">From $12</span><span class="txt-es" lang="es">Desde $12</span><svg aria-hidden="true" class="glyph"><use href="#forward"/></svg></a>
           </div>
         </div>
