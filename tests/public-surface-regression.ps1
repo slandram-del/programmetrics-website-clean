@@ -121,15 +121,28 @@ Add-Check ($homepageContent.Contains("Essential Insights") -and $homepageContent
 Add-Check (-not [regex]::IsMatch($homepageContent, '(?i)\b(?:purchase a fixed package|use the private Studio workspace|choose a Studio subscription|choose a template or workflow app)\b')) "Homepage availability" "no current purchase or access claims"
 
 
-# Only the Essential Insights launch price may be published. Include older routes
+# Check approved storefront prices separately from Essential Insights. Include older routes
 # and nested pages so an unlinked catalog cannot bypass this check.
 $publicHtml = @(& git -C $repoRoot ls-files -- '*.html')
 Add-Check ($LASTEXITCODE -eq 0 -and $publicHtml.Count -gt 0) "Pricing scan" "public HTML inventory is available"
 foreach ($page in $publicHtml) {
     $content = [Net.WebUtility]::HtmlDecode((Read-RepoFile $page))
-    $offScopePrice = @([regex]::Matches($content, '\$\s*\d[\d,]*(?:\.\d+)?') |
-        Where-Object { $_.Value -notmatch '^\$\s*49(?:\.00)?$' })
-    Add-Check ($offScopePrice.Count -eq 0) "Public pricing" "$page contains only the approved dollar amount"
+    $priceText = $content
+    $allowedPrices = @('49')
+    if ($page -eq 'index.html') {
+        # Exclude only the fictional monthly chart and its sample inputs.
+        $priceText = [regex]::Replace($content, '(?is)<section class="snapshot".*?</section>', '')
+        $allowedPrices += '15'
+    }
+    if ($page -eq 'pricing.html') { $allowedPrices += @('15','79') }
+    if ($page -eq 'templates-workflow-apps.html') { $allowedPrices = @('15','29','39','79') }
+    if ($page -in @('preview-kpi.html','preview-project.html')) { $allowedPrices = @('15') }
+    if ($page -in @('preview-business.html','preview-monthly.html','preview-survey.html')) { $allowedPrices = @('29') }
+    if ($page -eq 'preview-grant.html') { $allowedPrices = @('39') }
+    if ($page -eq 'preview-complete-toolkit.html') { $allowedPrices = @('79') }
+    $offScopePrice = @([regex]::Matches($priceText, '\$\s*\d[\d,]*(?:\.\d+)?') |
+        Where-Object { ($_.Value -replace '^\$\s*','' -replace '\.00$','') -notin $allowedPrices })
+    Add-Check ($offScopePrice.Count -eq 0) "Public pricing" "$page contains only approved dollar amounts"
     Add-Check ($content -notmatch '(?i)>\s*(?:Data Readiness Check|Decision Package|Dashboard Summary|Trend Analysis|Leadership Report|Core Metrics Report)\s*</h[1-6]>') "Public catalog" "$page excludes retired product offers"
     Add-Check ($content -notmatch '(?i)\$\s*49(?:\.00)?\s*(?:/\s*(?:mo|month|year)|per\s+(?:month|year)|monthly|annually)') "Purchase unit" "$page excludes recurring pricing"
     Add-Check ($content -notmatch '(?i)(?:href|src|action)\s*=\s*["''](?:https?:)?//(?:checkout\.stripe\.com|buy\.stripe\.com|js\.stripe\.com|(?:www\.)?paypal\.(?:com|me))\b') "Public payments" "$page exposes no payment provider link, script or form"
@@ -153,10 +166,10 @@ foreach ($button in $subscriptionButtons) {
 }
 
 $accessScript = '<script src="accessibility.js?v=1" defer></script>'
-$languageScript = '<script src="pm-language.js?v=1" defer></script>'
+$languageScript = '<script src="pm-language.js?v=2" defer></script>'
 $checkout = Read-RepoFile "checkout.html"
-Add-Check ($checkout.Contains("Public checkout unavailable")) "Checkout status" "unavailable state is explicit"
-Add-Check ($checkout.Contains("not accepting live public payments")) "Checkout status" "payment processing is inactive"
+Add-Check ($checkout.Contains("External checkout for offline tools")) "Checkout status" "unavailable state is explicit"
+Add-Check ($checkout.Contains("Essential Insights and Studio public payment controls remain disabled")) "Checkout status" "payment processing is inactive"
 Add-Check (-not [regex]::IsMatch($checkout.Replace($accessScript, '').Replace($languageScript, ''), '(?i)<script\b')) "Checkout controls" "no checkout or payment scripts load"
 Add-Check (-not [regex]::IsMatch($checkout, '(?i)<(?:form|input|select)\b')) "Checkout controls" "no form, input, or selector can transact"
 $checkoutButtons = [regex]::Matches($checkout, '(?is)<button\b[^>]*>')
@@ -256,7 +269,7 @@ foreach ($page in $legalPages) {
         Add-Check (-not [regex]::IsMatch($content, $claim.Value)) "Retired legal claim" "$page excludes $($claim.Key)"
     }
 }
-Add-Check ((Read-RepoFile "refund-liability-policy.html").Contains("no real customer charge to refund")) "Refund status" "no current website payment or active refund process exists"
+Add-Check ((Read-RepoFile "refund-liability-policy.html").Contains("no real customer charge to refund")) "Refund status" "beta still has no real charge"
 
 $contact = Read-RepoFile "contact.html"
 Add-Check ($contact.Contains("English-only")) "Contact language" "contact page is explicitly English-only"

@@ -14,8 +14,8 @@ const resources=['resources/monthly-report-planner.txt','resources/data-quality-
 const accessScript='<script src="accessibility.js?v=1" defer></script>';
 const digest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'accessibility.js'))).digest('base64');
 const languageDigest='sha256-'+createHash('sha256').update(readFileSync(resolve(root,'pm-language.js'))).digest('base64');
-const languageScript='<script src="pm-language.js?v=1" defer></script>';
-const sampleLanguageScript='<script src="pm-language.js?v=1" defer integrity="'+languageDigest+'"></script>';
+const languageScript='<script src="pm-language.js?v=2" defer></script>';
+const sampleLanguageScript='<script src="pm-language.js?v=2" defer integrity="'+languageDigest+'"></script>';
 const sampleScript='<script src="accessibility.js?v=1" defer integrity="'+digest+'"></script>';
 
 test('all public pages use the local accessibility panel, with no trackers or new network calls',()=>{
@@ -107,11 +107,11 @@ test('storefront uses the classic shared site header, footer and brand styleshee
  assert.match(css,/\.sf-hero h1 em\{color:#5eead4\}/);
 });
 
-test('catalog grouping and classic-themed bundle emphasis preserve all seven planned products',()=>{
+test('catalog grouping and classic-themed bundle emphasis preserve all seven purchasable products',()=>{
  const h=read('templates-workflow-apps.html');for(const anchor of ['free-resources','offline-catalog','catalog']){assert.ok(h.includes('href="#'+anchor+'"'));assert.ok(h.includes('id="'+anchor+'"'))}
  const section=h.slice(h.indexOf('id="offline-catalog"'),h.indexOf('id="catalog"'));
- assert.equal([...section.matchAll(/Planned offline download/g)].length,7);
- assert.match(section,/not available for purchase yet/);
+ assert.equal([...section.matchAll(/Offline download/g)].length,7);
+ assert.match(section,/one-time purchases through Gumroad/);
  const css=read('storefront.css');assert.match(css,/#offline-catalog \.sf-card:last-child\{grid-column:1\/-1/);
 });
 test('compact navigation keeps every public destination and no-script controls',()=>{
@@ -125,7 +125,7 @@ test('all seven offline catalog cards link to safe, distinctive sample previews'
  const ids=['kpi','monthly','survey','business','grant','project','complete-toolkit'];
  const cards=[...h.matchAll(/class="sf-card sf-product-link" href="preview-([^"]+)\.html"/g)].map(m=>m[1]);
  assert.deepEqual(cards,ids);
- for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/not available for purchase yet/i);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p.replace(accessScript,'').replace(languageScript,'').replace('<script src="return.js?v=1" defer></script>',''),/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
+ for(const id of ids){const p=read('preview-'+id+'.html');assert.match(p,/Preview · fictional data/);assert.match(p,/Sample results/);assert.match(p,/Buy on Gumroad/);assert.match(p,/templates-workflow-apps\.html#offline-catalog/);assert.match(p,/#5eead4/);assert.doesNotMatch(p.replace(accessScript,'').replace(languageScript,'').replace('<script src="return.js?v=1" defer></script>',''),/<(?:script|form|input|button)\b|function summarize|\bdownload=/i);}
  assert.match(read('preview-business.html'),/8,800/);
  assert.match(read('preview-business.html'),/3,400/);
 });

@@ -172,13 +172,13 @@ try {
           if(!await page.getByRole('heading',{name:'Sample results'}).isVisible())throw new Error('Missing sample results: '+id);
           const detail=await page.evaluate(()=>({
             width:document.documentElement.scrollWidth,viewport:innerWidth,
-            panelOnly:document.scripts.length===1 && document.scripts[0].outerHTML==='<script src="accessibility.js?v=1" defer=""></script>',
+            panelOnly:document.scripts.length===3 && [...document.scripts].every((s,i)=>s.defer && s.getAttribute('src')===['accessibility.js?v=1','pm-language.js?v=2','return.js?v=1'][i]),
             table:getComputedStyle(document.querySelector('.table-wrap')).display,
             mobile:getComputedStyle(document.querySelector('.mobile-results')).display,
           }));
           if(detail.width>detail.viewport+2||!detail.panelOnly||((viewport.width<=640)!==(detail.mobile!=='none')))throw new Error('Preview layout or isolation: '+id+' '+JSON.stringify(detail));
           if(viewport.name!=='tablet')await page.screenshot({path:'visual-verification/preview-'+id+'-'+viewport.name+'.png',fullPage:true});
-          await page.getByRole('link',{name:'← All reporting tools',exact:true}).click();
+          await page.getByRole('link',{name:'All reporting tools',exact:true}).click();
           if(!page.url().includes('templates-workflow-apps.html#offline-catalog'))throw new Error('Preview return link failed: '+id);
         }
       }
