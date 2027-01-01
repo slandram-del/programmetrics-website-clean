@@ -26,3 +26,9 @@
 .pm-score strong{color:#a2ffee;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.home .pm-campaign{grid-template-columns:1fr;gap:18px}.pm-campaign .pm-teaser{display:contents}.pm-campaign .pm-reveal{order:3}.home .pm-campaign .pm-reveal,.home .pm-campaign h2{margin:0}.pm-score>div{padding-block:12px;font-size:.94rem}}
 @media print{.home .pm-campaign,.home .lead-text .pm-shop{display:none}}
+.pm-cart-guide{display:none}
+html[lang="es"] .pm-cart-guide{display:block;flex-basis:100%;color:#edf6ff;font-size:.94rem}
+.pm-cart-guide summary{cursor:pointer;font-weight:700;color:#85f7e4;min-height:44px;padding:10px 0}
+.pm-cart-guide summary:focus-visible{outline:2px solid white;outline-offset:3px}
+.pm-cart-guide ol{padding-left:1.3em;margin:.15em 0 .5em}
+.pm-cart-guide li+li{margin-top:.5em}

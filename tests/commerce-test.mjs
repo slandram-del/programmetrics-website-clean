@@ -41,3 +41,18 @@ test('only the seven reviewed Gumroad links occur and no hosted payment controls
  assert.match(read('index.html'),/connect-src 'none'; form-action 'none'/);
  assert.match(read('checkout.html'),/Essential Insights and Studio public payment controls remain disabled/);
 });
+test('all campaign destinations stay public, bilingual and out of the payment flow',()=>{
+ for(const [id] of products){
+   const page='preview-'+id+'.html';
+   const html=read(page);
+   assert.ok(read('sitemap.xml').includes('<loc>https://programmetrics.io/'+page+'</loc>'));
+   assert.match(html,/<details class="pm-cart-guide" lang="es">/);
+   assert.match(html,/I want this![\s\S]*No Tip[\s\S]*Remove[\s\S]*Pay<\/strong>/);
+   assert.match(html,/commerce\.css\?v=2/);
+ }
+ assert.ok(read('commerce.css').includes('html[lang="es"] .pm-cart-guide'));
+ assert.match(home,/id="kpi-challenge"[\s\S]*href="preview-kpi\.html"/);
+ assert.match(translations,/Tres metas\. ¿Cuál alcanzamos\?/);
+ assert.match(read('robots.txt'),/Sitemap: https:\/\/programmetrics.io\/sitemap.xml/);
+ assert.doesNotMatch(read('sitemap.xml'),/checkout|private|\.zip|beta-testers/);
+});
