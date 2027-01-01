@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-const products=[['kpi','gvhjlb',15],['monthly','waczcb',29],['survey','srdhon',29],['business','uxtsgr',29],['grant','umjzdn',39],['project','wneth',15],['complete-toolkit','cmrkkn',79]];
+const products=[['kpi','gvhjlb',15],['monthly','waczcb',19],['survey','srdhon',19],['business','uxtsgr',19],['grant','umjzdn',29],['project','wneth',12],['complete-toolkit','cmrkkn',59]];
 const catalog=read('templates-workflow-apps.html');
 const translations=read('pm-language.js');
 const home=read('index.html');
@@ -63,15 +63,15 @@ test('Crew Gear has direct bilingual purchase actions and separate free inventor
      assert.match(links[0],page==='index.html'?/class="home-buy"/:/class="buy-now"/);
      assert.match(html,page==='index.html'?/class="market-offer"[\s\S]*?href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"/:/class="buybox"><a class="action" href="https:\/\/programmetrics\.gumroad\.com\/l\/jzeynt"/);
      for(const link of links){
-       assert.match(link,/Buy(?: Crew Gear)? · \$49 USD/,page);
-       assert.match(link,/Comprar(?: Crew Gear)? · 49 USD/,page);
+       assert.match(link,/Buy(?: Crew Gear)? · \$39 USD/,page);
+       assert.match(link,/Comprar(?: Crew Gear)? · 39 USD/,page);
      }
      assert.match(html,/connect-src 'none'/);
      assert.match(html,/form-action 'none'/);
      assert.doesNotMatch(html,/<input\b[^>]*type=["']file["']|<iframe\b/i);
    }else{
      assert.equal(links.length,1,page);
-     assert.match(html,/\$49 USD one-time/);
+     assert.match(html,/\$39 USD one-time/);
      assert.match(links[0],/Buy on Gumroad[\s\S]*Comprar en Gumroad/);
      assert.match(html,/href="crew-gear\/index.html"><span class="txt-en">Try free demos/);
    }
@@ -99,4 +99,22 @@ test('all campaign destinations stay public, bilingual and out of the payment fl
  assert.match(translations,/Tres metas\. ¿Cuál alcanzamos\?/);
  assert.match(read('robots.txt'),/Sitemap: https:\/\/programmetrics.io\/sitemap.xml/);
  assert.doesNotMatch(read('sitemap.xml'),/checkout|private|\.zip|beta-testers/);
+});
+
+test('every preview, sample card and comparison shows the current USD prices',()=>{
+ const pricing=read('pricing.html');
+ const items=products.slice(0,-1);
+ const sum=items.reduce((a,x)=>a+x[2],0);
+ const bundle=products.at(-1)[2];
+ for(const [id,,price] of products){
+   const page=read('preview-'+id+'.html');
+   assert.ok(page.includes('itemprop="price" content="'+price+'"'),id);
+   const checkLink=a=>a.includes('href="preview-'+id+'.html"')&&a.includes('$'+price+' USD');
+   assert.ok(pricing.split('</a>').some(checkLink),id);
+   if(id!=='complete-toolkit')assert.ok(home.split('</a>').some(checkLink),id);
+ }
+ assert.ok(pricing.includes('$'+sum+' individually'));
+ assert.ok(pricing.includes('$'+sum+' por separado'));
+ assert.ok(pricing.includes('saves $'+(sum-bundle)));
+ assert.ok(pricing.includes('ahorras $'+(sum-bundle)));
 });
