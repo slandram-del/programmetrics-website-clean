@@ -261,7 +261,7 @@ function paintReport(root,{mode,lang,title,metrics,headers,details,warning='',te
     hint.textContent=model.invalid?t('Correct the highlighted fields first.','Corrige los campos marcados primero.'):t('See how your sample would look on paper.','Mira cómo se vería tu ejemplo en papel.');
     if(!open){paper.replaceChildren();return}
     label.replaceChildren(el('span','',t('Print preview','Vista de impresión')),el('strong','',model.metric+' · '+model.summary));
-    foot.textContent=t('Sample only. The download lets you print the full report in English or Spanish.','Vista de ejemplo. Con la descarga puedes imprimir el informe completo en español o inglés.');
+    foot.textContent=t('Sample only. Print the full report in the language you choose on Gumroad.','Vista de ejemplo. Imprime el informe completo en el idioma que elijas en Gumroad.');
     report();
   }
   trigger.addEventListener('click',()=>{

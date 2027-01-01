@@ -10,6 +10,7 @@ function chooseLanguage(code) {
  for(const e of document.querySelectorAll('[data-alt-es]'))e.setAttribute('aria-label',e.getAttribute('data-alt-'+lang));
  if(document.body.dataset.pageTitle)document.title=(lang==='es'?document.body.dataset.spanishTitle:document.body.dataset.pageTitle)+' | ProgramMetrics';
  try {const self=new URL(location.href); self.searchParams.set('lang',lang);history.replaceState(null,'',self.href)}catch{}
+ window.dispatchEvent(new CustomEvent('pm-language-change'));
 }
 let crewLang=new URLSearchParams(location.search).get('lang');
 if(!['en','es'].includes(crewLang))try{crewLang=localStorage.getItem('pm-language')}catch{}
@@ -53,11 +54,11 @@ if(categories){
     query.get('utm_campaign')!=='crew_gear')return;
  const creative=query.get('utm_content')||'';
  const validCreative=/^(inventory|construction|hospital|schools|hotels|fleet|events|farms|restaurants|warehouses|cleaning|trades)_(en|es)$/.test(creative);
- for(const a of document.querySelectorAll('a[data-local],a[href="https://programmetrics.gumroad.com/l/jzeynt"],a[href="https://programmetrics.gumroad.com/l/uxpkvn"]')){
+ for(const a of document.querySelectorAll('a[data-local],a[href^="https://programmetrics.gumroad.com/l/"]')){
   const destination=new URL(a.href);
   const checkout=destination.origin==='https://programmetrics.gumroad.com' && ['/l/jzeynt','/l/uxpkvn'].includes(destination.pathname);
   if(!checkout && !(destination.origin===location.origin && destination.pathname.startsWith('/crew-gear/')))continue;
-  // Gumroad's two saved campaign URLs match these three fields exactly.
+  // Keep the three approved campaign fields alongside the product edition.
   destination.searchParams.set('utm_source',source);
   destination.searchParams.set('utm_medium','organic_social');
   destination.searchParams.set('utm_campaign','crew_gear');
