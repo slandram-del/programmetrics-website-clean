@@ -14,7 +14,14 @@ function chooseLanguage(code) {
 }
 let crewLang=new URLSearchParams(location.search).get('lang');
 if(!['en','es'].includes(crewLang))try{crewLang=localStorage.getItem('pm-language')}catch{}
-chooseLanguage(crewLang);
+// The free English guides preserve the visitor's demo and checkout language.
+if(document.body.dataset.guide){
+ for(const a of document.querySelectorAll('a[data-local]')){
+  const url=new URL(a.href);
+  url.searchParams.set('lang',crewLang==='es'?'es':'en');
+  a.href=url.href;
+ }
+}else chooseLanguage(crewLang);
 if(!document.body.dataset.sector)document.addEventListener('click',e=>{
  const button=e.target.closest('button[data-lang]');if(button)chooseLanguage(button.dataset.lang);
 });
@@ -44,12 +51,12 @@ if(categories){
  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{announce.textContent=''}));
 }
 
-// Carry only known public campaign labels from a demo to its checkout.
+// Carry only known public campaign labels through the guides and demos to checkout.
 // Never forward visitors' other query parameters, form values or project data.
 (function markOrganicLinks(){
  const query=new URL(location.href).searchParams;
  const source=query.get('utm_source');
- if(!['pinterest','linkedin'].includes(source) ||
+ if(!['pinterest','linkedin','youtube','reddit','heavyequipmentforums'].includes(source) ||
     query.get('utm_medium')!=='organic_social' ||
     query.get('utm_campaign')!=='crew_gear')return;
  const creative=query.get('utm_content')||'';

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Tool Replacement Cost Calculator for Construction | Crew Gear</title>
+  <meta name="description" content="Estimate what it would cost to replace missing tools and how much crew time went into the search. Free calculator with a drill battery example.">
+  <meta name="theme-color" content="#031527">
+  <link rel="canonical" href="https://programmetrics.io/crew-gear/tool-replacement-cost.html">
+  <meta property="og:title" content="Tool Replacement Cost Calculator | Crew Gear">
+  <meta property="og:description" content="Estimate the price of replacing a missing tool and the value of crew time spent looking for it.">
+  <meta property="og:url" content="https://programmetrics.io/crew-gear/tool-replacement-cost.html">
+  <meta property="og:image" content="https://programmetrics.io/crew-gear/preview.jpg?v=2">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="../images/pm-icon.svg">
+  <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="cost.css">
+  <script defer src="cost.js"></script>
+  <script defer src="language.js?v=8"></script>
+</head>
+<body data-guide="en">
+  <a class="skip" href="#estimate">Skip to calculator</a>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="../index.html?lang=en"><img width="48" height="24" src="../images/pm-arrow.svg" alt="">ProgramMetrics.io</a>
+      <a data-local href="index.html?lang=en">Crew Gear</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div class="wrap">
+        <p class="label">Crew Gear &nbsp; / &nbsp; Construction</p>
+        <h1>Tool replacement cost calculator</h1>
+        <p class="lead">What would you spend to replace a missing tool? Estimate the purchase and the value of the crew’s search time separately.</p>
+      </div>
+    </div>
+    <div class="wrap calculator" id="estimate">
+      <section class="inputs" aria-labelledby="inputs-title">
+        <h2 id="inputs-title">One missing drill battery</h2>
+        <p>Start with this fictional example or enter your own figures. Use one type of item per estimate.</p>
+        <noscript><p>Enable JavaScript to change the example. Multiply quantity by unit price for the purchase. For search time, multiply people by minutes each and the hourly rate, then divide by 60.</p></noscript>
+        <fieldset disabled>
+          <legend>Replacement purchase</legend>
+          <div class="pair">
+            <label>Items to replace
+              <input id="quantity" inputmode="numeric" autocomplete="off" value="1" aria-describedby="quantity-error">
+              <span class="error" id="quantity-error"></span>
+            </label>
+            <label>Price per item (USD)
+              <input id="price" inputmode="decimal" autocomplete="off" value="89.95" aria-describedby="price-error">
+              <span class="error" id="price-error"></span>
+            </label>
+          </div>
+          <p>Include any tax or shipping in the unit price. Enter zero items if you found the tool.</p>
+        </fieldset>
+        <fieldset disabled>
+          <legend>Time spent searching</legend>
+          <div class="trio">
+            <label>People
+              <input id="people" inputmode="numeric" autocomplete="off" value="2" aria-describedby="people-error">
+              <span class="error" id="people-error"></span>
+            </label>
+            <label>Minutes each
+              <input id="minutes" inputmode="numeric" autocomplete="off" value="15" aria-describedby="minutes-error">
+              <span class="error" id="minutes-error"></span>
+            </label>
+            <label>USD per hour
+              <input id="rate" inputmode="decimal" autocomplete="off" value="32.50" aria-describedby="rate-error">
+              <span class="error" id="rate-error"></span>
+            </label>
+          </div>
+          <p>Use the average hourly rate per person. Count the search once, even if several tools went missing together.</p>
+        </fieldset>
+        <button type="button" id="reset" hidden>Reset example</button>
+      </section>
+      <section class="results" aria-labelledby="results-title">
+        <h2 id="results-title">Estimate in USD</h2>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <h3>Cash needed for replacements</h3>
+          <strong id="cash">$89.95</strong>
+          <p id="purchase">1 item × $89.95</p>
+          <h3>Value of search time</h3>
+          <strong id="labor">$16.25</strong>
+          <p id="search">30 person-minutes × $32.50 per hour ÷ 60</p>
+        </div>
+        <p class="note">If the crew searched during a regular paid shift, those minutes may already be in payroll. Keep that time separate from the purchase when budgeting for a replacement.</p>
+      </section>
+    </div>
+    <p class="wrap privacy">Calculations stay in this tab. This page doesn’t send or save your entries.</p>
+    <section class="wrap next" aria-labelledby="next-title">
+      <h2 id="next-title">Before you order a replacement</h2>
+      <p>Check the missing item’s ID against the sign-out sheet. In the drill kit example, the crew returned battery B-21. Ask them to check van 2 for B-22 before buying another battery.</p>
+      <div class="actions">
+        <a data-local href="tool-checkout-checklist.html">Print a free tool checkout sheet <span aria-hidden="true">→</span></a>
+        <a data-local href="construction.html?lang=en&amp;view=checkout#tabs">Try the construction demo <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="../index.html?lang=en">ProgramMetrics.io</a>
+      <a href="../privacy-policy.html?lang=en">Privacy</a>
+      <a href="../terms-of-service.html?lang=en">Terms</a>
+      <a href="../refund-liability-policy.html?lang=en">Refunds</a>
+    </div>
+  </footer>
+</body>
+</html>
